@@ -9,6 +9,8 @@ describe('scrubUrl', () => {
     ['/x?mfa_token=abc&a=1', `/x?mfa_token=${FILTERED}&a=1`],
     ['/login?returnUrl=%2Fsite%2F1', `/login?returnUrl=${FILTERED}`],
     ['/x?access=a&refresh=r&password=p', `/x?access=${FILTERED}&refresh=${FILTERED}&password=${FILTERED}`],
+    ['https://wpia.foxugly.com/fr/invite/MQ-abc-123', `https://wpia.foxugly.com/fr/invite/${FILTERED}`],
+    ['from /nl/reset/MQ-k?x=1 to /login', `from /nl/reset/${FILTERED}?x=1 to /login`],
   ])('%s', (input, expected) => {
     expect(scrubUrl(input)).toBe(expected);
   });
@@ -20,7 +22,7 @@ describe('scrubUrl', () => {
 });
 
 describe('scrubEvent', () => {
-  it.each(['mfa_token', 'code', 'totp_code', 'totpCode', 'password', 'refresh', 'access', 'recovery_codes', 'secret'])(
+  it.each(['key', 'new_password', 'current_password', 'turnstile_token', 'mfa_token', 'code', 'totp_code', 'totpCode', 'password', 'refresh', 'access', 'recovery_codes', 'secret'])(
     'masks %s in the request body, extra and breadcrumb data',
     (key) => {
       const event = {
@@ -67,4 +69,14 @@ describe('scrubBreadcrumb', () => {
     const b = scrubBreadcrumb({ message: 'GET /x?code=1', data: { url: '/x?token=t', refresh: 'R' } });
     expect(JSON.stringify(b)).not.toMatch(/"R"|=1|=t/);
   });
+});
+
+it('a mailed link key never leaves in the page URL, the Referer or a navigation breadcrumb', () => {
+  const url = 'https://wpia.foxugly.com/fr/invite/MQ-SECRET';
+  const event = {
+    request: { url, headers: { Referer: url } },
+    transaction: '/fr/reset/MQ-SECRET',
+    breadcrumbs: [{ category: 'navigation', data: { from: '/fr/invite/MQ-SECRET', to: '/login' } }],
+  } as unknown as Event;
+  expect(JSON.stringify(scrubEvent(event))).not.toContain('SECRET');
 });
