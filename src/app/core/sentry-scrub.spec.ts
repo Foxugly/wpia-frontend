@@ -80,3 +80,13 @@ it('a mailed link key never leaves in the page URL, the Referer or a navigation 
   } as unknown as Event;
   expect(JSON.stringify(scrubEvent(event))).not.toContain('SECRET');
 });
+
+it('a mailed link key never leaves in a stack frame (inline script: filename = page URL)', () => {
+  const url = 'https://wpia.foxugly.com/fr/invite/MQ-SECRET';
+  const event = {
+    exception: { values: [{ value: 'x', stacktrace: { frames: [{ filename: url, abs_path: url, lineno: 3 }] } }] },
+  } as unknown as Event;
+  const out = JSON.stringify(scrubEvent(event));
+  expect(out).not.toContain('SECRET');
+  expect(out).toContain('"lineno":3');
+});

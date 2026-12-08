@@ -103,6 +103,11 @@ export function scrubEvent<T extends Event>(event: T): T {
   }
   for (const ex of event.exception?.values ?? []) {
     if (ex.value) ex.value = scrubUrl(ex.value);
+    // An inline script's frames carry the page URL, link key included.
+    for (const frame of ex.stacktrace?.frames ?? []) {
+      frame.filename = scrubUrl(frame.filename);
+      frame.abs_path = scrubUrl(frame.abs_path);
+    }
   }
   if (event.message) event.message = scrubUrl(event.message);
   return event;
