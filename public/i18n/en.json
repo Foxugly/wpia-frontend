@@ -1,0 +1,129 @@
+{
+  "app": {
+    "title": "WPIA",
+    "tagline": "The water polo rules assistant"
+  },
+  "common": {
+    "skip_to_content": "Skip to content",
+    "language_switcher": {
+      "aria": "Change language"
+    },
+    "cancel": "Cancel",
+    "save": "Save",
+    "add": "Add",
+    "delete": "Delete",
+    "edit": "Edit",
+    "loading": "Loading…",
+    "back": "Back",
+    "confirm": "Confirm",
+    "close": "Close",
+    "saved": "Saved",
+    "remove": "Remove",
+    "n_selected": "{0} selected"
+  },
+  "chrome": {
+    "nav": {
+      "chat": "Questions",
+      "aria_main": "Main navigation",
+      "aria_mobile": "Mobile navigation"
+    },
+    "theme": {
+      "toggle": "Toggle theme"
+    },
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu"
+    },
+    "user": {
+      "logout": "Sign out",
+      "menu_aria": "User menu",
+      "sign_in": "Sign in",
+      "profile": "My profile"
+    }
+  },
+  "footer": {
+    "version_label": "Version {{version}}",
+    "author": "Foxugly",
+    "rights": "All rights reserved"
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email address",
+    "password": "Password",
+    "remember": "Remember me",
+    "submit": "Sign in",
+    "forgot": "Forgot your password?",
+    "reason_mfa": "Sign in again with your verification code to open the administration."
+  },
+  "auth": {
+    "error": {
+      "invalid_credentials": "Invalid credentials.",
+      "invalid_code": "Invalid code.",
+      "token_expired": "Your sign-in expired, enter your password again.",
+      "already_enabled": "Two-step verification is already enabled, sign in.",
+      "locked": "Too many invalid codes: two-step verification is locked, try again later.",
+      "too_many": "Too many attempts, try again later.",
+      "unavailable": "Service unavailable.",
+      "ack_required": "Tick « I have saved these codes somewhere safe » before leaving this page: they will not be shown again.",
+      "qr_unavailable": "QR code unavailable, use the secret key."
+    },
+    "mfa": {
+      "verify_title": "Verification code",
+      "verify_intro": "Enter the 6-digit code from your authenticator app, or a recovery code.",
+      "code": "Code",
+      "validate": "Verify",
+      "setup_title": "Enable two-step verification",
+      "setup_intro": "Scan this QR code with your authenticator app, then enter the 6-digit code.",
+      "qr_alt": "Two-step verification QR code",
+      "secret": "Secret key",
+      "copy": "Copy",
+      "copied": "Copied",
+      "activate": "Enable",
+      "recovery_title": "Recovery codes",
+      "recovery_intro": "These codes will not be shown again. Each works once, if you lose your app.",
+      "recovery_ack": "I have saved these codes somewhere safe",
+      "continue": "Continue"
+    }
+  },
+  "mfa": {
+    "title": "Two-step verification"
+  },
+  "errors": {
+    "network": "Service unavailable, try again later.",
+    "generic": "Something went wrong.",
+    "throttled": "Too many requests, try again in a moment.",
+    "forbidden": "You are not allowed to do this.",
+    "invalid_password": "Wrong password.",
+    "superadmin_protected": "The administrator account cannot be deleted."
+  },
+  "account": {
+    "first_name": "First name",
+    "last_name": "Last name",
+    "password_again": "Confirm the password",
+    "passwords_differ": "The passwords do not match.",
+    "password_invalid": "Password refused: at least 12 characters, not a common password, not only digits, and not too close to your name or email address.",
+    "captcha_failed": "The anti-robot check failed, try again.",
+    "forgot_title": "Forgot your password",
+    "forgot_sent": "If an account exists for this address, we sent you a link.",
+    "send_link": "Send the link",
+    "back_to_login": "Back to sign in",
+    "invalid_link": "This link is invalid or has expired.",
+    "reset_title": "Choose a new password",
+    "new_password": "New password",
+    "reset_submit": "Save the password",
+    "reset_done": "Your password has been changed.",
+    "invite_title": "Activate my account",
+    "invite_done": "Your account is active. You can sign in.",
+    "invite_expired": "Link expired? Ask the administrator for a new invitation."
+  },
+  "profile": {
+    "change_password": "Change password",
+    "delete_title": "Delete my account",
+    "delete_intro": "Your account and your conversations will be permanently deleted.",
+    "delete_confirm": "Delete permanently"
+  },
+  "chat": {
+    "empty_title": "Coming soon",
+    "empty_subtitle": "Questions about the rules will appear here."
+  }
+}

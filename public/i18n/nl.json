@@ -1,0 +1,129 @@
+{
+  "app": {
+    "title": "WPIA",
+    "tagline": "De assistent voor het waterpoloreglement"
+  },
+  "common": {
+    "skip_to_content": "Naar de inhoud",
+    "language_switcher": {
+      "aria": "Taal wijzigen"
+    },
+    "cancel": "Annuleren",
+    "save": "Opslaan",
+    "add": "Toevoegen",
+    "delete": "Verwijderen",
+    "edit": "Bewerken",
+    "loading": "Laden…",
+    "back": "Terug",
+    "confirm": "Bevestigen",
+    "close": "Sluiten",
+    "saved": "Opgeslagen",
+    "remove": "Verwijderen",
+    "n_selected": "{0} geselecteerd"
+  },
+  "chrome": {
+    "nav": {
+      "chat": "Vragen",
+      "aria_main": "Hoofdnavigatie",
+      "aria_mobile": "Mobiele navigatie"
+    },
+    "theme": {
+      "toggle": "Thema wisselen"
+    },
+    "menu": {
+      "open": "Menu openen",
+      "close": "Menu sluiten"
+    },
+    "user": {
+      "logout": "Afmelden",
+      "menu_aria": "Gebruikersmenu",
+      "sign_in": "Aanmelden",
+      "profile": "Mijn profiel"
+    }
+  },
+  "footer": {
+    "version_label": "Versie {{version}}",
+    "author": "Foxugly",
+    "rights": "Alle rechten voorbehouden"
+  },
+  "login": {
+    "title": "Aanmelden",
+    "email": "E-mailadres",
+    "password": "Wachtwoord",
+    "remember": "Aangemeld blijven",
+    "submit": "Aanmelden",
+    "forgot": "Wachtwoord vergeten?",
+    "reason_mfa": "Meld u opnieuw aan met uw verificatiecode om het beheer te openen."
+  },
+  "auth": {
+    "error": {
+      "invalid_credentials": "Ongeldige gegevens.",
+      "invalid_code": "Ongeldige code.",
+      "token_expired": "Uw aanmelding is verlopen, voer uw wachtwoord opnieuw in.",
+      "already_enabled": "Tweestapsverificatie is al actief, meld u aan.",
+      "locked": "Te veel ongeldige codes: tweestapsverificatie is vergrendeld, probeer het later opnieuw.",
+      "too_many": "Te veel pogingen, probeer het later opnieuw.",
+      "unavailable": "Dienst niet beschikbaar.",
+      "ack_required": "Vink « Ik heb deze codes veilig bewaard » aan voordat u deze pagina verlaat: ze worden niet meer getoond.",
+      "qr_unavailable": "QR-code niet beschikbaar, gebruik de geheime sleutel."
+    },
+    "mfa": {
+      "verify_title": "Verificatiecode",
+      "verify_intro": "Voer de 6-cijferige code van uw authenticatie-app in, of een herstelcode.",
+      "code": "Code",
+      "validate": "Bevestigen",
+      "setup_title": "Tweestapsverificatie activeren",
+      "setup_intro": "Scan deze QR-code met uw authenticatie-app en voer daarna de 6-cijferige code in.",
+      "qr_alt": "QR-code voor tweestapsverificatie",
+      "secret": "Geheime sleutel",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "activate": "Activeren",
+      "recovery_title": "Herstelcodes",
+      "recovery_intro": "Deze codes worden niet meer getoond. Elke code werkt één keer, als u uw app kwijt bent.",
+      "recovery_ack": "Ik heb deze codes veilig bewaard",
+      "continue": "Doorgaan"
+    }
+  },
+  "mfa": {
+    "title": "Verificatie in twee stappen"
+  },
+  "errors": {
+    "network": "Dienst niet beschikbaar, probeer het later opnieuw.",
+    "generic": "Er is een fout opgetreden.",
+    "throttled": "Te veel verzoeken, probeer het zo opnieuw.",
+    "forbidden": "U hebt niet het recht om dit te doen.",
+    "invalid_password": "Onjuist wachtwoord.",
+    "superadmin_protected": "Het beheerdersaccount kan niet worden verwijderd."
+  },
+  "account": {
+    "first_name": "Voornaam",
+    "last_name": "Achternaam",
+    "password_again": "Wachtwoord bevestigen",
+    "passwords_differ": "De wachtwoorden komen niet overeen.",
+    "password_invalid": "Wachtwoord geweigerd: minstens 12 tekens, geen gangbaar wachtwoord, niet alleen cijfers, en niet te gelijkend op uw naam of e-mailadres.",
+    "captcha_failed": "De anti-robotcontrole is mislukt, probeer opnieuw.",
+    "forgot_title": "Wachtwoord vergeten",
+    "forgot_sent": "Als er voor dit adres een account bestaat, hebben we u een link gestuurd.",
+    "send_link": "Link versturen",
+    "back_to_login": "Terug naar aanmelden",
+    "invalid_link": "Deze link is ongeldig of verlopen.",
+    "reset_title": "Een nieuw wachtwoord kiezen",
+    "new_password": "Nieuw wachtwoord",
+    "reset_submit": "Wachtwoord opslaan",
+    "reset_done": "Uw wachtwoord is gewijzigd.",
+    "invite_title": "Mijn account activeren",
+    "invite_done": "Uw account is geactiveerd. U kunt zich aanmelden.",
+    "invite_expired": "Link verlopen? Vraag de beheerder om een nieuwe uitnodiging."
+  },
+  "profile": {
+    "change_password": "Wachtwoord wijzigen",
+    "delete_title": "Mijn account verwijderen",
+    "delete_intro": "Uw account en uw gesprekken worden definitief verwijderd.",
+    "delete_confirm": "Definitief verwijderen"
+  },
+  "chat": {
+    "empty_title": "Binnenkort beschikbaar",
+    "empty_subtitle": "Hier komen de vragen over het reglement."
+  }
+}

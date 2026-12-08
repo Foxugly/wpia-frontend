@@ -1,0 +1,23 @@
+.account-form {
+  display: grid;
+  gap: var(--space-3, 0.75rem);
+}
+
+.account-field {
+  display: grid;
+  gap: var(--space-1, 0.25rem);
+
+  :host ::ng-deep .p-password,
+  :host ::ng-deep .p-password-input {
+    width: 100%;
+  }
+}
+
+.account-submit {
+  width: 100%;
+}
+
+.account-below {
+  text-align: center;
+  margin-top: var(--space-4, 1rem);
+}

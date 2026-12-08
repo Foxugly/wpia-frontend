@@ -1,0 +1,129 @@
+{
+  "app": {
+    "title": "WPIA",
+    "tagline": "L'assistente del regolamento della pallanuoto"
+  },
+  "common": {
+    "skip_to_content": "Vai al contenuto",
+    "language_switcher": {
+      "aria": "Cambia lingua"
+    },
+    "cancel": "Annulla",
+    "save": "Salva",
+    "add": "Aggiungi",
+    "delete": "Elimina",
+    "edit": "Modifica",
+    "loading": "Caricamento…",
+    "back": "Indietro",
+    "confirm": "Conferma",
+    "close": "Chiudi",
+    "saved": "Salvato",
+    "remove": "Rimuovi",
+    "n_selected": "{0} selezionati"
+  },
+  "chrome": {
+    "nav": {
+      "chat": "Domande",
+      "aria_main": "Navigazione principale",
+      "aria_mobile": "Navigazione mobile"
+    },
+    "theme": {
+      "toggle": "Cambia tema"
+    },
+    "menu": {
+      "open": "Apri il menu",
+      "close": "Chiudi il menu"
+    },
+    "user": {
+      "logout": "Esci",
+      "menu_aria": "Menu utente",
+      "sign_in": "Accedi",
+      "profile": "Il mio profilo"
+    }
+  },
+  "footer": {
+    "version_label": "Versione {{version}}",
+    "author": "Foxugly",
+    "rights": "Tutti i diritti riservati"
+  },
+  "login": {
+    "title": "Accesso",
+    "email": "Indirizzo e-mail",
+    "password": "Password",
+    "remember": "Ricordami",
+    "submit": "Accedi",
+    "forgot": "Password dimenticata?",
+    "reason_mfa": "Accedi di nuovo con il codice di verifica per aprire l'amministrazione."
+  },
+  "auth": {
+    "error": {
+      "invalid_credentials": "Credenziali non valide.",
+      "invalid_code": "Codice non valido.",
+      "token_expired": "L'accesso è scaduto, inserisci di nuovo la password.",
+      "already_enabled": "La verifica in due passaggi è già attiva, accedi.",
+      "locked": "Troppi codici errati: la verifica in due passaggi è bloccata, riprova più tardi.",
+      "too_many": "Troppi tentativi, riprova più tardi.",
+      "unavailable": "Servizio non disponibile.",
+      "ack_required": "Seleziona « Ho salvato questi codici in un luogo sicuro » prima di lasciare la pagina: non saranno più mostrati.",
+      "qr_unavailable": "Codice QR non disponibile, usa la chiave segreta."
+    },
+    "mfa": {
+      "verify_title": "Codice di verifica",
+      "verify_intro": "Inserisci il codice a 6 cifre della tua app di autenticazione, o un codice di recupero.",
+      "code": "Codice",
+      "validate": "Verifica",
+      "setup_title": "Attiva la verifica in due passaggi",
+      "setup_intro": "Scansiona questo codice QR con la tua app di autenticazione, poi inserisci il codice a 6 cifre.",
+      "qr_alt": "Codice QR della verifica in due passaggi",
+      "secret": "Chiave segreta",
+      "copy": "Copia",
+      "copied": "Copiato",
+      "activate": "Attiva",
+      "recovery_title": "Codici di recupero",
+      "recovery_intro": "Questi codici non saranno più mostrati. Ognuno vale una sola volta, se perdi la tua app.",
+      "recovery_ack": "Ho salvato questi codici in un luogo sicuro",
+      "continue": "Continua"
+    }
+  },
+  "mfa": {
+    "title": "Verifica in due passaggi"
+  },
+  "errors": {
+    "network": "Servizio non disponibile, riprova più tardi.",
+    "generic": "Si è verificato un errore.",
+    "throttled": "Troppe richieste, riprova tra poco.",
+    "forbidden": "Non hai il permesso di farlo.",
+    "invalid_password": "Password errata.",
+    "superadmin_protected": "L'account amministratore non può essere eliminato."
+  },
+  "account": {
+    "first_name": "Nome",
+    "last_name": "Cognome",
+    "password_again": "Conferma la password",
+    "passwords_differ": "Le password non corrispondono.",
+    "password_invalid": "Password rifiutata: almeno 12 caratteri, non una password comune, non solo cifre e non troppo simile al tuo nome o indirizzo e-mail.",
+    "captcha_failed": "La verifica anti-robot non è riuscita, riprova.",
+    "forgot_title": "Password dimenticata",
+    "forgot_sent": "Se esiste un account per questo indirizzo, ti abbiamo inviato un link.",
+    "send_link": "Invia il link",
+    "back_to_login": "Torna all'accesso",
+    "invalid_link": "Questo link non è valido o è scaduto.",
+    "reset_title": "Scegli una nuova password",
+    "new_password": "Nuova password",
+    "reset_submit": "Salva la password",
+    "reset_done": "La password è stata cambiata.",
+    "invite_title": "Attiva il mio account",
+    "invite_done": "Il tuo account è attivo. Puoi accedere.",
+    "invite_expired": "Il link è scaduto? Chiedi un nuovo invito all'amministratore."
+  },
+  "profile": {
+    "change_password": "Cambia password",
+    "delete_title": "Elimina il mio account",
+    "delete_intro": "Il tuo account e le tue conversazioni saranno eliminati definitivamente.",
+    "delete_confirm": "Elimina definitivamente"
+  },
+  "chat": {
+    "empty_title": "Presto disponibile",
+    "empty_subtitle": "Le domande sul regolamento appariranno qui."
+  }
+}

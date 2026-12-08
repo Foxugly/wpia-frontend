@@ -1,0 +1,129 @@
+{
+  "app": {
+    "title": "WPIA",
+    "tagline": "El asistente del reglamento de waterpolo"
+  },
+  "common": {
+    "skip_to_content": "Ir al contenido",
+    "language_switcher": {
+      "aria": "Cambiar de idioma"
+    },
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "add": "Añadir",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "loading": "Cargando…",
+    "back": "Volver",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "saved": "Guardado",
+    "remove": "Quitar",
+    "n_selected": "{0} seleccionados"
+  },
+  "chrome": {
+    "nav": {
+      "chat": "Preguntas",
+      "aria_main": "Navegación principal",
+      "aria_mobile": "Navegación móvil"
+    },
+    "theme": {
+      "toggle": "Cambiar el tema"
+    },
+    "menu": {
+      "open": "Abrir el menú",
+      "close": "Cerrar el menú"
+    },
+    "user": {
+      "logout": "Cerrar sesión",
+      "menu_aria": "Menú de usuario",
+      "sign_in": "Iniciar sesión",
+      "profile": "Mi perfil"
+    }
+  },
+  "footer": {
+    "version_label": "Versión {{version}}",
+    "author": "Foxugly",
+    "rights": "Todos los derechos reservados"
+  },
+  "login": {
+    "title": "Inicio de sesión",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "remember": "Recordarme",
+    "submit": "Iniciar sesión",
+    "forgot": "¿Ha olvidado su contraseña?",
+    "reason_mfa": "Inicie sesión de nuevo con su código de verificación para abrir la administración."
+  },
+  "auth": {
+    "error": {
+      "invalid_credentials": "Credenciales no válidas.",
+      "invalid_code": "Código no válido.",
+      "token_expired": "Su sesión ha caducado, introduzca de nuevo la contraseña.",
+      "already_enabled": "La verificación en dos pasos ya está activada, inicie sesión.",
+      "locked": "Demasiados códigos erróneos: la verificación en dos pasos está bloqueada, inténtelo más tarde.",
+      "too_many": "Demasiados intentos, inténtelo más tarde.",
+      "unavailable": "Servicio no disponible.",
+      "ack_required": "Marque « He guardado estos códigos en un lugar seguro » antes de salir de esta página: no se volverán a mostrar.",
+      "qr_unavailable": "Código QR no disponible, use la clave secreta."
+    },
+    "mfa": {
+      "verify_title": "Código de verificación",
+      "verify_intro": "Introduzca el código de 6 cifras de su aplicación de autenticación, o un código de recuperación.",
+      "code": "Código",
+      "validate": "Verificar",
+      "setup_title": "Activar la verificación en dos pasos",
+      "setup_intro": "Escanee este código QR con su aplicación de autenticación y luego introduzca el código de 6 cifras.",
+      "qr_alt": "Código QR de la verificación en dos pasos",
+      "secret": "Clave secreta",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "activate": "Activar",
+      "recovery_title": "Códigos de recuperación",
+      "recovery_intro": "Estos códigos no se volverán a mostrar. Cada uno sirve una sola vez, si pierde su aplicación.",
+      "recovery_ack": "He guardado estos códigos en un lugar seguro",
+      "continue": "Continuar"
+    }
+  },
+  "mfa": {
+    "title": "Verificación en dos pasos"
+  },
+  "errors": {
+    "network": "Servicio no disponible, inténtelo más tarde.",
+    "generic": "Se ha producido un error.",
+    "throttled": "Demasiadas solicitudes, inténtelo en un momento.",
+    "forbidden": "No tiene permiso para hacer esto.",
+    "invalid_password": "Contraseña incorrecta.",
+    "superadmin_protected": "La cuenta de administrador no se puede eliminar."
+  },
+  "account": {
+    "first_name": "Nombre",
+    "last_name": "Apellidos",
+    "password_again": "Confirmar la contraseña",
+    "passwords_differ": "Las contraseñas no coinciden.",
+    "password_invalid": "Contraseña rechazada: al menos 12 caracteres, que no sea común, ni solo cifras, ni demasiado parecida a su nombre o correo electrónico.",
+    "captcha_failed": "La verificación antirrobot ha fallado, inténtelo de nuevo.",
+    "forgot_title": "Contraseña olvidada",
+    "forgot_sent": "Si existe una cuenta con esta dirección, le hemos enviado un enlace.",
+    "send_link": "Enviar el enlace",
+    "back_to_login": "Volver al inicio de sesión",
+    "invalid_link": "Este enlace no es válido o ha caducado.",
+    "reset_title": "Elegir una nueva contraseña",
+    "new_password": "Nueva contraseña",
+    "reset_submit": "Guardar la contraseña",
+    "reset_done": "Su contraseña ha sido cambiada.",
+    "invite_title": "Activar mi cuenta",
+    "invite_done": "Su cuenta está activada. Ya puede iniciar sesión.",
+    "invite_expired": "¿El enlace ha caducado? Pida una nueva invitación al administrador."
+  },
+  "profile": {
+    "change_password": "Cambiar la contraseña",
+    "delete_title": "Eliminar mi cuenta",
+    "delete_intro": "Su cuenta y sus conversaciones se eliminarán definitivamente.",
+    "delete_confirm": "Eliminar definitivamente"
+  },
+  "chat": {
+    "empty_title": "Próximamente",
+    "empty_subtitle": "Las preguntas sobre el reglamento aparecerán aquí."
+  }
+}

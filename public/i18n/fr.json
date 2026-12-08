@@ -1,0 +1,129 @@
+{
+  "app": {
+    "title": "WPIA",
+    "tagline": "L'assistant du règlement de water-polo"
+  },
+  "common": {
+    "skip_to_content": "Aller au contenu",
+    "language_switcher": {
+      "aria": "Changer de langue"
+    },
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "add": "Ajouter",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "loading": "Chargement…",
+    "back": "Retour",
+    "confirm": "Confirmer",
+    "close": "Fermer",
+    "saved": "Enregistré",
+    "remove": "Retirer",
+    "n_selected": "{0} sélectionnés"
+  },
+  "chrome": {
+    "nav": {
+      "chat": "Questions",
+      "aria_main": "Navigation principale",
+      "aria_mobile": "Navigation mobile"
+    },
+    "theme": {
+      "toggle": "Basculer le thème"
+    },
+    "menu": {
+      "open": "Ouvrir le menu",
+      "close": "Fermer le menu"
+    },
+    "user": {
+      "logout": "Déconnexion",
+      "menu_aria": "Menu utilisateur",
+      "sign_in": "Se connecter",
+      "profile": "Mon profil"
+    }
+  },
+  "footer": {
+    "version_label": "Version {{version}}",
+    "author": "Foxugly",
+    "rights": "Tous droits réservés"
+  },
+  "login": {
+    "title": "Connexion",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "remember": "Se souvenir de moi",
+    "submit": "Se connecter",
+    "forgot": "Mot de passe oublié ?",
+    "reason_mfa": "Reconnectez-vous avec votre code de vérification pour accéder à l'administration."
+  },
+  "auth": {
+    "error": {
+      "invalid_credentials": "Identifiants invalides.",
+      "invalid_code": "Code invalide.",
+      "token_expired": "Votre connexion a expiré, saisissez de nouveau votre mot de passe.",
+      "already_enabled": "La double authentification est déjà activée, connectez-vous.",
+      "locked": "Trop de codes invalides : la double authentification est verrouillée, réessayez plus tard.",
+      "too_many": "Trop de tentatives, réessayez plus tard.",
+      "unavailable": "Service indisponible.",
+      "ack_required": "Cochez « J'ai noté ces codes en lieu sûr » avant de quitter cette page : ils ne seront plus affichés.",
+      "qr_unavailable": "QR code indisponible, utilisez la clé secrète."
+    },
+    "mfa": {
+      "verify_title": "Code de vérification",
+      "verify_intro": "Saisissez le code à 6 chiffres de votre application d'authentification, ou un code de secours.",
+      "code": "Code",
+      "validate": "Valider",
+      "setup_title": "Activer la double authentification",
+      "setup_intro": "Scannez ce QR code avec votre application d'authentification, puis saisissez le code à 6 chiffres.",
+      "qr_alt": "QR code de la double authentification",
+      "secret": "Clé secrète",
+      "copy": "Copier",
+      "copied": "Copié",
+      "activate": "Activer",
+      "recovery_title": "Codes de secours",
+      "recovery_intro": "Ces codes ne seront plus affichés. Chacun ne sert qu'une fois, si vous perdez votre application.",
+      "recovery_ack": "J'ai noté ces codes en lieu sûr",
+      "continue": "Continuer"
+    }
+  },
+  "mfa": {
+    "title": "Vérification en deux étapes"
+  },
+  "errors": {
+    "network": "Service indisponible, réessayez plus tard.",
+    "generic": "Une erreur est survenue.",
+    "throttled": "Trop de requêtes, réessayez dans un instant.",
+    "forbidden": "Vous n'avez pas le droit de faire cela.",
+    "invalid_password": "Mot de passe incorrect.",
+    "superadmin_protected": "Le compte administrateur ne peut pas être supprimé."
+  },
+  "account": {
+    "first_name": "Prénom",
+    "last_name": "Nom",
+    "password_again": "Confirmer le mot de passe",
+    "passwords_differ": "Les mots de passe ne correspondent pas.",
+    "password_invalid": "Mot de passe refusé : 12 caractères minimum, pas un mot de passe courant, pas uniquement des chiffres, et pas trop proche de votre nom ou de votre adresse e-mail.",
+    "captcha_failed": "La vérification anti-robot a échoué, réessayez.",
+    "forgot_title": "Mot de passe oublié",
+    "forgot_sent": "Si un compte existe pour cette adresse, un lien vous a été envoyé.",
+    "send_link": "Envoyer le lien",
+    "back_to_login": "Retour à la connexion",
+    "invalid_link": "Ce lien est invalide ou a expiré.",
+    "reset_title": "Choisir un nouveau mot de passe",
+    "new_password": "Nouveau mot de passe",
+    "reset_submit": "Enregistrer le mot de passe",
+    "reset_done": "Votre mot de passe a été changé.",
+    "invite_title": "Activer mon compte",
+    "invite_done": "Votre compte est activé. Vous pouvez vous connecter.",
+    "invite_expired": "Le lien a expiré ? Demandez une nouvelle invitation à l'administrateur."
+  },
+  "profile": {
+    "change_password": "Changer de mot de passe",
+    "delete_title": "Supprimer mon compte",
+    "delete_intro": "Votre compte et vos conversations seront supprimés définitivement.",
+    "delete_confirm": "Supprimer définitivement"
+  },
+  "chat": {
+    "empty_title": "Bientôt disponible",
+    "empty_subtitle": "Les questions sur le règlement arrivent ici."
+  }
+}
