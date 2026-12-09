@@ -1,6 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { featureTestProviders } from '../../../testing/feature-test.testing';
@@ -70,11 +70,88 @@ describe('rules', () => {
       included: false,
       children: [],
       interpretations: [{ id: 1, title: 'Case 7', text: 'Juggling', origin: '', date: null }],
+      ancestors: [{ id: 2, number: '2', title: 'Teams' }],
+      previous: null,
+      next: null,
     });
     await flush();
     expect(el.textContent).toContain('Text 5');
     expect(el.textContent).toContain('Case 7');
     expect(el.querySelector('.old-version')).not.toBeNull();
+    // An old edition cannot be read in full: its places are named, not linked.
+    expect(el.querySelector('.crumbs')!.textContent).toContain('2 Teams');
+    expect(el.querySelectorAll('.crumbs a').length).toBe(1);
+    expect(el.querySelector('.crumbs a')!.getAttribute('href')).toBe('/rules');
+    expect(el.querySelector('.pager')).toBeNull();
+  });
+});
+
+describe('article navigation', () => {
+  const placed = {
+    ...article(5, 'A', '2.2.3'),
+    title: 'Other rule',
+    version: V,
+    included: false,
+    interpretations: [],
+    children: [],
+    ancestors: [
+      { id: 2, number: '2', title: 'Teams' },
+      { id: 3, number: '2.2', title: 'Start list' },
+    ],
+    previous: { id: 4, number: '2.2.2', title: '' },
+    next: { id: 6, number: '2.3', title: 'Caps' },
+  };
+
+  it('shows where the article is: rulebook, chapter, …, the article', async () => {
+    const { el, http, flush } = await setup('/rules/article/5');
+    http.expectOne((r) => r.url.endsWith('/articles/5/')).flush(placed);
+    await flush();
+    const crumbs = [...el.querySelectorAll('.crumbs li')];
+    expect(crumbs.map((c) => c.textContent!.trim())).toEqual(['Règlement', '2 Teams', '2.2 Start list', '2.2.3 Other rule']);
+    const links = [...el.querySelectorAll('.crumbs a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/rules?v=1', '/rules/article/2', '/rules/article/3']);
+    expect(crumbs[3].querySelector('[aria-current=page]')).not.toBeNull();
+  });
+
+  it('leads to the previous and next rules', async () => {
+    const { el, http, flush } = await setup('/rules/article/5');
+    http.expectOne((r) => r.url.endsWith('/articles/5/')).flush(placed);
+    await flush();
+    const prev = el.querySelector<HTMLAnchorElement>('.pager a[rel=prev]')!;
+    const next = el.querySelector<HTMLAnchorElement>('.pager a[rel=next]')!;
+    expect(prev.getAttribute('href')).toBe('/rules/article/4');
+    expect(prev.textContent).toContain('2.2.2');
+    expect(next.getAttribute('href')).toBe('/rules/article/6');
+    expect(next.textContent).toContain('2.3 Caps');
+  });
+
+  it('turns the page with the arrow keys, but not while typing', async () => {
+    const { el, http, flush } = await setup('/rules/article/5');
+    http.expectOne((r) => r.url.endsWith('/articles/5/')).flush(placed);
+    await flush();
+    const router = TestBed.inject(Router);
+    const input = document.createElement('input');
+    el.appendChild(input);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true }));
+    await flush();
+    expect(router.url).toBe('/rules/article/5');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    await flush();
+    expect(router.url).toBe('/rules/article/6');
+    http.expectOne((r) => r.url.endsWith('/articles/6/')).flush({ ...placed, id: 6, previous: placed.previous, next: null });
+    await flush();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    await flush();
+    expect(router.url).toBe('/rules/article/4');
+  });
+
+  it('shows only the side there is', async () => {
+    const { el, http, flush } = await setup('/rules/article/5');
+    http.expectOne((r) => r.url.endsWith('/articles/5/')).flush({ ...placed, previous: null });
+    await flush();
+    expect(el.querySelector('.pager a[rel=prev]')).toBeNull();
+    expect(el.querySelector('.pager a[rel=next]')).not.toBeNull();
   });
 });
 
@@ -84,6 +161,9 @@ describe('sub-articles', () => {
     version: V,
     interpretations: [],
     included: false,
+    ancestors: [],
+    previous: null,
+    next: null,
     children: [
       { id: 6, number: '2.2.1', title: '', included: true, text: 'Twelve players.' },
       { id: 7, number: '2.2.2', title: 'Caps', included: false, text: 'White caps.' },
