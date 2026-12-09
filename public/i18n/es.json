@@ -232,11 +232,14 @@
     },
     "interpretations": {
       "version": "Reglamento",
-      "number": "Número del artículo",
+      "number": "Artículo",
       "unknown_article": "Ningún artículo tiene este número.",
       "title": "Título",
       "text": "Texto",
-      "origin": "Origen (opcional)"
+      "origin": "Origen (opcional)",
+      "pick": "Elige un artículo",
+      "find": "Buscar (número o palabra)",
+      "no_article": "Ningún artículo"
     },
     "versions": {
       "articles": "{{n}} artículos",

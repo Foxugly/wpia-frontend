@@ -232,11 +232,14 @@
     },
     "interpretations": {
       "version": "Rulebook",
-      "number": "Article number",
+      "number": "Article",
       "unknown_article": "No article has this number.",
       "title": "Title",
       "text": "Text",
-      "origin": "Origin (optional)"
+      "origin": "Origin (optional)",
+      "pick": "Pick an article",
+      "find": "Search (number or word)",
+      "no_article": "No article"
     },
     "versions": {
       "articles": "{{n}} articles",

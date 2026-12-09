@@ -232,11 +232,14 @@
     },
     "interpretations": {
       "version": "Reglement",
-      "number": "Artikelnummer",
+      "number": "Artikel",
       "unknown_article": "Geen artikel met dit nummer.",
       "title": "Titel",
       "text": "Tekst",
-      "origin": "Oorsprong (optioneel)"
+      "origin": "Oorsprong (optioneel)",
+      "pick": "Kies een artikel",
+      "find": "Zoeken (nummer of woord)",
+      "no_article": "Geen artikel"
     },
     "versions": {
       "articles": "{{n}} artikelen",

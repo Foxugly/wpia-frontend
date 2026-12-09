@@ -4,16 +4,52 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
+import { TreeNode } from '@openng/optimus-ui/api';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
+import { TreeSelectModule } from '@openng/optimus-ui/treeselect';
 
 import { AdminService, Article, Interpretation, RuleVersion, RulesService } from '../../api';
 import { AdminPage } from './admin-page';
+
+const short = (text: string): string => (text.length > 80 ? `${text.slice(0, 79)}…` : text);
+
+/**
+ * The articles of a version as a tree, by their parents, in the rulebook's order. A root in a
+ * section (an appendix) sits under a node of that section, which cannot be picked.
+ */
+export function articleTree(articles: Article[]): TreeNode<Article>[] {
+  const nodes = new Map<number, TreeNode<Article>>();
+  for (const a of articles) {
+    nodes.set(a.id, { key: String(a.id), label: `${a.number} ${short(a.title || a.text)}`.trim(), data: a, children: [], leaf: true });
+  }
+  const roots: TreeNode<Article>[] = [];
+  const sections = new Map<string, TreeNode<Article>>();
+  for (const a of articles) {
+    const node = nodes.get(a.id)!;
+    const parent = a.parent === null ? undefined : nodes.get(a.parent);
+    if (parent) {
+      parent.children!.push(node);
+      parent.leaf = false;
+    } else if (a.section) {
+      let section = sections.get(a.section);
+      if (!section) {
+        section = { key: `section:${a.section}`, label: a.section, selectable: false, children: [], leaf: false };
+        sections.set(a.section, section);
+        roots.push(section);
+      }
+      section.children!.push(node);
+    } else {
+      roots.push(node);
+    }
+  }
+  return roots;
+}
 
 /** `/admin/interpretations`: official readings attached to an article. */
 @Component({
   selector: 'app-admin-interpretations',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TextareaModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TextareaModule, TreeSelectModule],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <form class="admin-form" (ngSubmit)="submit()">
@@ -25,8 +61,22 @@ import { AdminPage } from './admin-page';
         <select id="i-version" name="version" [ngModel]="version()" (ngModelChange)="pick($event)">
           @for (v of versions(); track v.id) { <option [ngValue]="v.id">{{ v.source }} {{ v.edition }} ({{ v.language }})</option> }
         </select>
-        <label for="i-number">{{ 'admin.interpretations.number' | transloco }}</label>
-        <input pInputText id="i-number" name="number" [(ngModel)]="number" autocomplete="off" />
+        <label for="i-article">{{ 'admin.interpretations.number' | transloco }}</label>
+        <p-treeselect
+          inputId="i-article"
+          name="article"
+          [options]="tree()"
+          [(ngModel)]="picked"
+          [filter]="true"
+          filterBy="label"
+          [filterPlaceholder]="'admin.interpretations.find' | transloco"
+          [placeholder]="'admin.interpretations.pick' | transloco"
+          [emptyMessage]="'admin.interpretations.no_article' | transloco"
+          [showClear]="true"
+          scrollHeight="24rem"
+          [fluid]="true"
+          appendTo="body"
+        />
         @if (article(); as a) { <span class="muted found">{{ a.title || a.text }}</span> }
       }
       <label for="i-title">{{ 'admin.interpretations.title' | transloco }}</label>
@@ -64,10 +114,11 @@ export class InterpretationsComponent extends AdminPage {
   protected readonly versions = signal<RuleVersion[]>([]);
   protected readonly version = signal<number | null>(null);
   protected readonly editing = signal<Interpretation | null>(null);
-  protected readonly number = signal('');
   private readonly articles = signal<Article[]>([]);
-  /** The article the typed number names. */
-  protected readonly article = computed(() => this.articles().find((a) => a.number === this.number().trim()) ?? null);
+  protected readonly tree = computed(() => articleTree(this.articles()));
+  /** The node picked in the tree. */
+  protected readonly picked = signal<TreeNode<Article> | null>(null);
+  protected readonly article = computed(() => this.picked()?.data ?? null);
   protected title = '';
   protected text = '';
   protected origin = '';
@@ -85,6 +136,7 @@ export class InterpretationsComponent extends AdminPage {
   protected pick(id: number): void {
     this.version.set(id);
     this.articles.set([]);
+    this.picked.set(null);
     this.load(this.rules.rulesRetrieve({ id }), (v) => {
       if (this.version() === id) this.articles.set(v.articles);
     });
@@ -111,7 +163,7 @@ export class InterpretationsComponent extends AdminPage {
       : this.api.adminInterpretationsCreate({ interpretation: { ...body, article: article!.id } as Interpretation });
     this.save(call, () => {
       this.edit(null);
-      this.number.set('');
+      this.picked.set(null);
       this.fetch(1);
     });
   }
