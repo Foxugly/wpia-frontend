@@ -7,6 +7,7 @@ import { API, featureTestProviders } from '../../../testing/feature-test.testing
 import { InterpretationsComponent } from './interpretations.component';
 import { FeedbackComponent } from './feedback.component';
 import { QuestionsComponent } from './questions.component';
+import { formatExpected, parseExpected } from './replay.component';
 
 const ADMIN = `${API}/api/v1/admin/`;
 const page = (results: unknown[]) => ({ count: results.length, next: null, previous: null, results });
@@ -258,6 +259,12 @@ describe('an interpretation drafted by Claude', () => {
     t.el.querySelector<HTMLElement>('.validate button')!.click();
     const req = t.http.expectOne(`${ADMIN}interpretations/9/validate/`);
     expect([req.request.method, req.request.body]).toEqual(['POST', { title: 'Splash, excluded', text: 'Out.', origin: 'Claude', articles: [50] }]);
+    req.flush({ ...DRAFT, status: 'validated', translated_from: null });
+    await t.flush();
+    // Drafted from an answer: its question may be replayed.
+    const navigate = vi.spyOn(t.router, 'navigate').mockResolvedValue(true);
+    t.el.querySelector<HTMLElement>('.replay-open button')!.click();
+    expect(navigate).toHaveBeenCalledWith(['..', 'questions'], expect.objectContaining({ queryParams: { replay: 8 } }));
   });
 
   it('is listed with the drafts filter', async () => {
@@ -267,5 +274,68 @@ describe('an interpretation drafted by Claude', () => {
     await t.pick('.state-filter', 'draft');
     const req = t.http.expectOne((r) => r.url === `${ADMIN}interpretations/`);
     expect([req.request.params.get('status'), req.request.params.get('state')]).toEqual(['draft', null]);
+  });
+});
+
+describe('replaying a question', () => {
+  const REPLAYED = {
+    question: 'Who splashes?',
+    previous_text: 'Not covered [1].',
+    previous_citations: [{ position: 1, label: 'WA 2.2', article: 50, version: 1 }],
+    text: 'He is **excluded** [1].',
+    covered: true,
+    citations: [{ position: 1, label: 'WA 2.1', article: 49, version: 1 }],
+    expected: { wa: ['2.1'], frbn: ['2.1', '2.3'] },
+  };
+
+  it('asks it again, shows both answers, and adds it to the test set', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([GAP]));
+    await t.flush();
+    t.el.querySelector<HTMLElement>('.replay button')!.click();
+    await t.flush();
+    const req = t.http.expectOne(`${ADMIN}replay/`);
+    expect(req.request.body).toEqual({ question: 8 });
+    req.flush(REPLAYED);
+    await t.flush();
+    expect(t.el.querySelector('.side.old .text')!.textContent).toBe('Not covered.');
+    expect(t.el.querySelector('.side.new')!.textContent).toContain('WA 2.1');
+    const expected = t.el.querySelector<HTMLInputElement>('input.expected')!;
+    expect(expected.value).toBe('wa: 2.1; frbn: 2.1, 2.3');
+    expected.value = 'wa: 2.1, 2.4';
+    expected.dispatchEvent(new Event('input'));
+    await t.pick('select.language', 'en');
+    t.el.querySelector('.eval-form')!.dispatchEvent(new Event('submit'));
+    const add = t.http.expectOne(`${ADMIN}eval-cases/`);
+    expect(add.request.body).toEqual({ question: 'Who splashes?', language: 'en', articles: { wa: ['2.1', '2.4'] }, message: 8 });
+    add.flush({ id: 1 });
+    await t.flush();
+    expect(t.el.querySelector('.added')).not.toBeNull();
+  });
+
+  it('replays from a report too', async () => {
+    const t = await setup(FeedbackComponent);
+    const row = { id: 2, email: 'u@x.be', question: 'q?', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: [] };
+    t.http.expectOne((r) => r.url === `${ADMIN}feedback/`).flush(page([row]));
+    await t.flush();
+    t.el.querySelector<HTMLElement>('.replay button')!.click();
+    expect(t.http.expectOne(`${ADMIN}replay/`).request.body).toEqual({ feedback: 2 });
+  });
+
+  it('replays at once when opened from a validated interpretation', async () => {
+    const t = await setup(QuestionsComponent, '/questions?replay=8');
+    t.list().flush(page([]));
+    await t.flush();
+    expect(t.http.expectOne(`${ADMIN}replay/`).request.body).toEqual({ question: 8 });
+  });
+});
+
+describe('expected articles of a test case', () => {
+  it('reads and writes « source: numbers; … »', () => {
+    expect(formatExpected({ frbn: ['5.2', '5.3'], '*': ['1.1'] })).toBe('frbn: 5.2, 5.3; 1.1');
+    expect(parseExpected(' frbn: 5.2, 5.3 ; world-aquatics: 5.2; 5.2 5.4')).toEqual({ frbn: ['5.2', '5.3'], 'world-aquatics': ['5.2'], '*': ['5.2', '5.4'] });
+    expect(parseExpected('')).toEqual({});
+    expect(parseExpected('frbn:')).toBeNull();
+    expect(parseExpected(': 5.2')).toBeNull();
   });
 });

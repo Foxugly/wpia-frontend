@@ -12,12 +12,13 @@ import { plain } from './plain';
 import { CitedArticlesComponent } from './cited-articles.component';
 import { ProposeDraftComponent } from './propose-draft.component';
 import { onArticle } from './questions.component';
+import { ReplayComponent } from './replay.component';
 
 /** `/admin/feedback`: the answers users reported. */
 @Component({
   selector: 'app-admin-feedback',
   standalone: true,
-  imports: [DatePipe, TranslocoPipe, ButtonModule, MessageModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent],
+  imports: [DatePipe, TranslocoPipe, ButtonModule, MessageModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     @for (f of rows(); track f.id) {
@@ -29,6 +30,7 @@ import { onArticle } from './questions.component';
         <app-cited-articles [citations]="f.citations" (interpret)="interpret(f, $event)" />
         <p-button class="handle" size="small" severity="secondary" [outlined]="true" [label]="(f.handled ? 'admin.feedback.reopen' : 'admin.feedback.handle') | transloco" (onClick)="handle(f)" />
         <app-propose-draft [feedback]="f.id" />
+        <app-replay [feedback]="f.id" />
       </article>
     } @empty {
       <app-empty-state icon="pi-flag" tone="gray" [title]="'admin.feedback.none' | transloco" />

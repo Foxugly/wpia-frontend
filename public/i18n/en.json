@@ -126,7 +126,8 @@
     "carry_wrong_version": "Choose articles of the edition in force.",
     "draft_without_article": "No article to attach the interpretation to: name at least one article in your correction.",
     "interpretation_not_draft": "This interpretation is no longer a draft.",
-    "interpretation_not_validated": "Only a validated interpretation can be translated."
+    "interpretation_not_validated": "Only a validated interpretation can be translated.",
+    "question_gone": "The question of this answer no longer exists."
   },
   "account": {
     "first_name": "First name",
@@ -374,7 +375,8 @@
         "embed_document": "Indexing (Voyage)",
         "draft": "Interpretation draft (Claude)",
         "carry": "Interpretation update (Claude)",
-        "translate": "Interpretation translation (Claude)"
+        "translate": "Interpretation translation (Claude)",
+        "replay": "Replayed question (Claude)"
       }
     },
     "filter": "Filter the list",
@@ -471,6 +473,22 @@
       "stale_filter": "Translations to review",
       "repropose": "Propose the translation again (Claude)",
       "group": "Languages: ✓ validated, ✎ draft, ⚠ to review"
+    },
+    "replay": {
+      "title": "Question replayed",
+      "start": "Replay the question",
+      "running": "The assistant is answering…",
+      "offer": "This interpretation corrects an answer: replay the question to check the new answer.",
+      "before": "Answer given",
+      "after": "New answer",
+      "not_covered": "Not covered by the rules.",
+      "again": "Replay again",
+      "expected": "Expected articles",
+      "expected_help": "frbn: 5.2, 5.3; world-aquatics: 5.2 (empty: out of scope)",
+      "bad_expected": "Write « source: numbers » separated by « ; », e.g. « frbn: 5.2, 5.3 ».",
+      "language": "Language of the question",
+      "add": "Add to the test set",
+      "added": "Added to the test set (run_eval --from-db)."
     }
   }
 }

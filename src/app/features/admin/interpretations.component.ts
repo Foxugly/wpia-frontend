@@ -98,6 +98,12 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
         <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [ariaLabel]="'common.cancel' | transloco" (onClick)="offer.set(null)" />
       </div>
     }
+    @if (replayOf(); as answer) {
+      <div class="replay-offer admin-row">
+        <p-message severity="info" [text]="'admin.replay.offer' | transloco" />
+        <p-button class="replay-open" size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'admin.replay.start' | transloco" (onClick)="replay(answer)" />
+      </div>
+    }
     @if (translated(); as list) {
       <section class="translated" role="status">
         @if (!list.length) { <p class="muted">{{ 'admin.translations.none' | transloco }}</p> }
@@ -294,7 +300,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     .references ul { margin: 0; padding-left: 1.25rem; }
     .reference--none { color: var(--danger, inherit); }
     .reference--changed { font-weight: 600; }
-    .translate-offer { align-items: center; margin-bottom: 0.75rem; }
+    .translate-offer, .replay-offer { align-items: center; margin-bottom: 0.75rem; }
     .translated { margin-bottom: 0.75rem; }
     .translated ul { margin: 0; padding-left: 1.25rem; }
     .missing { color: var(--warn, inherit); }
@@ -326,6 +332,8 @@ export class InterpretationsComponent extends AdminPage {
   /** What Claude proposed, version by version. */
   protected readonly translated = signal<Translation[] | null>(null);
   protected readonly mark = languageMark;
+  /** Just validated, drafted from an answer: that question may be replayed. */
+  protected readonly replayOf = signal<number | null>(null);
   private readonly articles = signal<Article[]>([]);
   protected readonly tree = computed(() => articleTree(this.articles()));
   /** The nodes ticked in the tree (a section has no article: never kept). */
@@ -450,6 +458,7 @@ export class InterpretationsComponent extends AdminPage {
         // A translation (or one of a group) is not offered again: its group is done from the original.
         this.translated.set(null);
         this.offerTranslations(validated);
+        this.replayOf.set(validated.source_message ?? null);
         this.fetch(1);
         this.counts.refresh();
         // Out of the URL: a reload must not reopen it.
@@ -551,6 +560,11 @@ export class InterpretationsComponent extends AdminPage {
   /** Claude's proposed copy, in the form to edit and validate. */
   protected openDraft(id: number): void {
     this.load(this.api.adminInterpretationsRetrieve({ id }), (draft) => this.edit(draft));
+  }
+
+  /** « Rejouer la question », on the « À traiter » page. */
+  protected replay(answer: number): void {
+    void this.router.navigate(['..', 'questions'], { relativeTo: this.route, queryParams: { replay: answer } });
   }
 
   /** Just validated, an original whose edition exists in other languages: offer Claude's translations. */

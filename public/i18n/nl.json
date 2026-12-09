@@ -126,7 +126,8 @@
     "carry_wrong_version": "Kies artikels van de editie die van kracht is.",
     "draft_without_article": "Geen artikel om de interpretatie aan te koppelen: noem minstens één artikel in uw correctie.",
     "interpretation_not_draft": "Deze interpretatie is geen ontwerp meer.",
-    "interpretation_not_validated": "Alleen een goedgekeurde interpretatie kan worden vertaald."
+    "interpretation_not_validated": "Alleen een goedgekeurde interpretatie kan worden vertaald.",
+    "question_gone": "De vraag van dit antwoord bestaat niet meer."
   },
   "account": {
     "first_name": "Voornaam",
@@ -374,7 +375,8 @@
         "embed_document": "Indexering (Voyage)",
         "draft": "Ontwerp van interpretatie (Claude)",
         "carry": "Update van een interpretatie (Claude)",
-        "translate": "Vertaling van een interpretatie (Claude)"
+        "translate": "Vertaling van een interpretatie (Claude)",
+        "replay": "Opnieuw gestelde vraag (Claude)"
       }
     },
     "filter": "Lijst filteren",
@@ -471,6 +473,22 @@
       "stale_filter": "Na te kijken vertalingen",
       "repropose": "Vertaling opnieuw voorstellen (Claude)",
       "group": "Talen: ✓ goedgekeurd, ✎ ontwerp, ⚠ na te kijken"
+    },
+    "replay": {
+      "title": "Opnieuw gestelde vraag",
+      "start": "Vraag opnieuw stellen",
+      "running": "De assistent antwoordt…",
+      "offer": "Deze interpretatie verbetert een antwoord: stel de vraag opnieuw om het nieuwe antwoord te controleren.",
+      "before": "Gegeven antwoord",
+      "after": "Nieuw antwoord",
+      "not_covered": "Niet behandeld in het reglement.",
+      "again": "Nogmaals stellen",
+      "expected": "Verwachte artikelen",
+      "expected_help": "frbn: 5.2, 5.3; world-aquatics: 5.2 (leeg: buiten het reglement)",
+      "bad_expected": "Schrijf « bron: nummers » gescheiden door « ; », bijvoorbeeld « frbn: 5.2, 5.3 ».",
+      "language": "Taal van de vraag",
+      "add": "Toevoegen aan de testset",
+      "added": "Toegevoegd aan de testset (run_eval --from-db)."
     }
   }
 }
