@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { StateEnum } from './state-enum';
+import { EmbeddingJob } from './embedding-job';
 import { LanguageEnum } from './language-enum';
 
 
@@ -24,6 +25,7 @@ export interface AdminVersion {
     readonly active: boolean;
     readonly articles: number;
     readonly missing_embeddings: number;
+    readonly embedding: EmbeddingJob | null;
     readonly created_at: string;
 }
 

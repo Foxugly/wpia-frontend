@@ -37,6 +37,8 @@ model/conversation.ts
 model/delete-account.ts
 model/detail.ts
 model/email.ts
+model/embedding-job.ts
+model/embedding-state-enum.ts
 model/feedback.ts
 model/glossary.ts
 model/hit.ts

@@ -12,6 +12,8 @@ export * from './conversation-detail';
 export * from './delete-account';
 export * from './detail';
 export * from './email';
+export * from './embedding-job';
+export * from './embedding-state-enum';
 export * from './feedback';
 export * from './glossary';
 export * from './hit';

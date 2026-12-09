@@ -116,7 +116,10 @@
     "cannot_delete_self": "Non puoi eliminare il tuo account.",
     "invalid_filter": "Filtro sconosciuto.",
     "version_exists": "Questa fonte ha già questa edizione in questa lingua.",
-    "invalid_dates": "La data di fine precede la data di inizio."
+    "invalid_dates": "La data di fine precede la data di inizio.",
+    "embedding_running": "L'indicizzazione di questa versione è già in corso.",
+    "embedding_interrupted": "L'indicizzazione è stata interrotta (riavvio del server): riavviala.",
+    "embedding_failed": "L'indicizzazione non è riuscita: riavviala."
   },
   "account": {
     "first_name": "Nome",
@@ -279,7 +282,11 @@
       "priority": "Priorità",
       "valid_from": "Valido dal",
       "valid_to": "Valido fino al",
-      "edit": "Modifica il regolamento"
+      "edit": "Modifica il regolamento",
+      "job_running": "Indicizzazione: {{done}} / {{total}}",
+      "job_done": "Indicizzazione completata",
+      "job_failed": "Indicizzazione non riuscita",
+      "relaunch": "Riavvia"
     },
     "plans": {
       "name": "Nome",

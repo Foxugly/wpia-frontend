@@ -116,7 +116,10 @@
     "cannot_delete_self": "U kunt uw eigen account niet verwijderen.",
     "invalid_filter": "Onbekende filter.",
     "version_exists": "Deze bron heeft deze editie al in deze taal.",
-    "invalid_dates": "De einddatum ligt vóór de begindatum."
+    "invalid_dates": "De einddatum ligt vóór de begindatum.",
+    "embedding_running": "De indexering van deze versie is al bezig.",
+    "embedding_interrupted": "De indexering is onderbroken (herstart van de server): start ze opnieuw.",
+    "embedding_failed": "De indexering is mislukt: start ze opnieuw."
   },
   "account": {
     "first_name": "Voornaam",
@@ -279,7 +282,11 @@
       "priority": "Prioriteit",
       "valid_from": "Geldig vanaf",
       "valid_to": "Geldig tot",
-      "edit": "Reglement bewerken"
+      "edit": "Reglement bewerken",
+      "job_running": "Indexering: {{done}} / {{total}}",
+      "job_done": "Indexering voltooid",
+      "job_failed": "Indexering mislukt",
+      "relaunch": "Opnieuw starten"
     },
     "plans": {
       "name": "Naam",
