@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
 
 export interface Bar {
   /** Axis / row label. */
@@ -8,6 +8,7 @@ export interface Bar {
   detail: string;
 }
 
+/** Before the first measure (and in tests, which have no layout). */
 const WIDTH = 640;
 const PLOT_H = 160;
 const ROW_H = 22;
@@ -26,8 +27,8 @@ const LABEL_W = 180;
     <figure class="chart">
       <figcaption>{{ caption() }}</figcaption>
       @if (layout() === 'columns') {
-        <svg [attr.viewBox]="'0 0 ' + width + ' ' + (plotH + 24)" role="img" [attr.aria-label]="caption()">
-          <line class="axis" x1="0" [attr.x2]="width" [attr.y1]="plotH" [attr.y2]="plotH" />
+        <svg [attr.viewBox]="'0 0 ' + width() + ' ' + (plotH + 24)" [attr.width]="width()" [attr.height]="plotH + 24" role="img" [attr.aria-label]="caption()">
+          <line class="axis" x1="0" [attr.x2]="width()" [attr.y1]="plotH" [attr.y2]="plotH" />
           @for (b of bars(); track $index; let i = $index) {
             <g class="hit" tabindex="0" (mouseenter)="show(i)" (focus)="show(i)" (mouseleave)="hide()" (blur)="hide()">
               <rect class="slot" [attr.x]="i * slot()" y="0" [attr.width]="slot()" [attr.height]="plotH" />
@@ -39,11 +40,11 @@ const LABEL_W = 180;
           }
         </svg>
       } @else {
-        <svg [attr.viewBox]="'0 0 ' + width + ' ' + bars().length * rowH" role="img" [attr.aria-label]="caption()">
+        <svg [attr.viewBox]="'0 0 ' + width() + ' ' + bars().length * rowH" [attr.width]="width()" [attr.height]="bars().length * rowH" role="img" [attr.aria-label]="caption()">
           @for (b of bars(); track $index; let i = $index) {
             <g class="hit" tabindex="0" (mouseenter)="show(i)" (focus)="show(i)" (mouseleave)="hide()" (blur)="hide()">
-              <rect class="slot" x="0" [attr.y]="i * rowH" [attr.width]="width" [attr.height]="rowH" />
-              <text class="row-label" [attr.x]="labelW - 8" [attr.y]="i * rowH + 15" text-anchor="end">{{ short(b.label) }}</text>
+              <rect class="slot" x="0" [attr.y]="i * rowH" [attr.width]="width()" [attr.height]="rowH" />
+              <text class="row-label" [attr.x]="labelW() - 8" [attr.y]="i * rowH + 15" text-anchor="end">{{ short(b.label) }}</text>
               <path class="bar" [attr.d]="row(i, b.value)" />
             </g>
           }
@@ -59,7 +60,7 @@ const LABEL_W = 180;
   styles: `
     .chart { margin: 0 0 1rem; }
     figcaption { margin-bottom: 0.35rem; font-weight: 600; }
-    svg { display: block; width: 100%; height: auto; overflow: visible; }
+    svg { display: block; max-width: 100%; overflow: visible; }
     .axis { stroke: var(--border); stroke-width: 1; }
     .slot { fill: transparent; }
     .bar { fill: var(--accent-strong); }
@@ -76,10 +77,26 @@ export class BarChartComponent {
   readonly caption = input.required<string>();
   readonly layout = input<'columns' | 'rows'>('columns');
 
-  protected readonly width = WIDTH;
+  /** The chart is drawn at its real pixel width: text keeps its size on a phone, bars their height on a wide screen. */
+  protected readonly width = signal(WIDTH);
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(([entry]) => {
+        const w = Math.floor(entry.contentRect.width);
+        if (w > 0) this.width.set(w);
+      });
+      observer.observe(host);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
   protected readonly plotH = PLOT_H;
   protected readonly rowH = ROW_H;
-  protected readonly labelW = LABEL_W;
+  /** The row labels' column: at most 180px, less than half a phone's width. */
+  protected readonly labelW = computed(() => Math.min(LABEL_W, Math.floor(this.width() * 0.45)));
   private readonly index = signal<number | null>(null);
 
   protected readonly hovered = computed(() => {
@@ -87,10 +104,12 @@ export class BarChartComponent {
     return i === null ? null : (this.bars()[i] ?? null);
   });
   private readonly max = computed(() => Math.max(0, ...this.bars().map((b) => b.value)) || 1);
-  protected readonly slot = computed(() => WIDTH / Math.max(1, this.bars().length));
+  protected readonly slot = computed(() => this.width() / Math.max(1, this.bars().length));
   /** At most ~8 day labels under the columns. */
   protected readonly ticks = computed(() => {
-    const step = Math.max(1, Math.ceil(this.bars().length / 8));
+    // One day label per ~70px.
+    const room = Math.max(2, Math.floor(this.width() / 70));
+    const step = Math.max(1, Math.ceil(this.bars().length / room));
     return this.bars()
       .map((b, i) => ({ i, label: b.label.slice(5) }))
       .filter((t) => t.i % step === 0);
@@ -105,7 +124,9 @@ export class BarChartComponent {
   }
 
   protected short(label: string): string {
-    return label.length > 26 ? `${label.slice(0, 25)}…` : label;
+    // ~6.5px per character at 11px.
+    const max = Math.max(8, Math.floor((this.labelW() - 8) / 6.5));
+    return label.length > max ? `${label.slice(0, max - 1)}…` : label;
   }
 
   /** A column anchored on the axis, its top corners rounded (4px). */
@@ -122,12 +143,13 @@ export class BarChartComponent {
 
   /** A row anchored on the label side, its end rounded (4px). */
   protected row(i: number, value: number): string {
-    const room = WIDTH - LABEL_W;
+    const room = this.width() - this.labelW();
     const w = value > 0 ? Math.max(2, (value / this.max()) * room) : 0;
     if (!w) return '';
     const h = ROW_H - 6;
     const y = i * ROW_H + 3;
     const r = Math.min(4, h / 2, w);
-    return `M${LABEL_W},${y}H${LABEL_W + w - r}Q${LABEL_W + w},${y} ${LABEL_W + w},${y + r}V${y + h - r}Q${LABEL_W + w},${y + h} ${LABEL_W + w - r},${y + h}H${LABEL_W}Z`;
+    const x = this.labelW();
+    return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
   }
 }

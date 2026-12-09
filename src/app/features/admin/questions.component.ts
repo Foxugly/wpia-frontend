@@ -11,6 +11,7 @@ import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { AdminQuestionsListRequestParams, AdminService, Cited, QuestionGap } from '../../api';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { AdminPage } from './admin-page';
+import { plain } from './plain';
 import { CitedArticlesComponent } from './cited-articles.component';
 
 export type GapReason = NonNullable<AdminQuestionsListRequestParams['reason']>;
@@ -65,7 +66,7 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
           }
         </div>
         <p><strong>{{ q.question }}</strong></p>
-        <p class="muted">{{ q.answer }}</p>
+        <p class="muted">{{ plain(q.answer) }}</p>
         @if (q.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ q.comment }}</p> }
         <app-cited-articles [citations]="q.citations" (interpret)="interpret(q, $event)" />
         <div class="admin-row">
@@ -88,6 +89,7 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
 })
 export class QuestionsComponent extends AdminPage {
   private readonly api = inject(AdminService);
+  protected readonly plain = plain;
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly reasons = GAP_REASONS;

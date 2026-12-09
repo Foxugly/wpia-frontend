@@ -8,6 +8,7 @@ import { API, featureTestProviders } from '../../../testing/feature-test.testing
 import { AuthService } from '../../core/auth/auth.service';
 import { adminGuard } from './admin.guard';
 import { CostsComponent, usd } from './costs.component';
+import { plain } from './plain';
 import { FeedbackComponent } from './feedback.component';
 import { GlossaryComponent } from './glossary.component';
 import { InterpretationsComponent, articleTree } from './interpretations.component';
@@ -480,6 +481,15 @@ describe('costs', () => {
     return t;
   }
 
+  it('writes token counts grouped and right-aligned, dates on one line', async () => {
+    const t = await open();
+    const row = t.el.querySelector('p-tabpanel tbody tr')!;
+    const cells = [...row.querySelectorAll('td')];
+    expect(cells[0].classList).toContain('nowrap');
+    expect(cells[2].textContent!.trim()).toBe((1200).toLocaleString());
+    expect(cells[2].classList).toContain('num');
+  });
+
   it('writes dollars, or a dash without a price', () => {
     expect(usd('0.01080000')).toBe('$0.0108');
     expect(usd('12.5')).toBe('$12.50');
@@ -516,5 +526,11 @@ describe('costs', () => {
     expect(t.el.textContent).toContain('Who splashes?');
     await t.click('.account-of');
     expect(t.el.querySelector('tr.focus')!.textContent).toContain('ann@x.be');
+  });
+});
+
+describe('answers shown in the admin', () => {
+  it('drop the [n] citation markers', () => {
+    expect(plain('Yes [1]. No [2][3], see 2.1.')).toBe('Yes. No, see 2.1.');
   });
 });

@@ -12,6 +12,27 @@ p-tab.p-tab {
   display: block;
 }
 
+/* The Aura tab list and panels paint their own surface (zinc in dark mode), which shows as a
+   band behind the tabs and a box around the panels on the page background.
+   Prefixed by `p-tabs` to outrank the library's runtime-injected rules. */
+p-tabs .p-tablist,
+p-tabs .p-tablist-viewport,
+p-tabs .p-tablist-content,
+p-tabs .p-tablist-tab-list,
+p-tabs .p-tabpanels,
+p-tabs .p-tabpanel {
+  background: transparent;
+}
+
+p-tabs .p-tabpanels {
+  padding-inline: 0;
+}
+
+/* The scroll arrows of a long tab list sit on the page background too. */
+p-tabs .p-tablist-nav-button {
+  background: var(--surface-2);
+}
+
 html,
 body {
   height: 100%;

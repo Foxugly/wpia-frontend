@@ -40,6 +40,7 @@ export class CostsComponent extends AdminPage {
   private readonly api = inject(AdminService);
   private readonly words = inject(TranslocoService);
   protected readonly usd = usd;
+  protected readonly n = (value: number): string => value.toLocaleString();
   protected readonly periods = PERIODS.map((n) => ({ value: n, label: String(n) }));
 
   protected days = 30;
