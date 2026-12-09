@@ -1,0 +1,130 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { MessageModule } from '@openng/optimus-ui/message';
+import { TextareaModule } from '@openng/optimus-ui/textarea';
+
+import { AdminService, Article, Interpretation, RuleVersion, RulesService } from '../../api';
+import { AdminPage } from './admin-page';
+
+/** `/admin/interpretations`: official readings attached to an article. */
+@Component({
+  selector: 'app-admin-interpretations',
+  standalone: true,
+  imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TextareaModule],
+  template: `
+    @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+    <form class="admin-form" (ngSubmit)="submit()">
+      <h2>{{ (editing() ? 'common.edit' : 'common.add') | transloco }}</h2>
+      @if (editing(); as e) {
+        <span class="muted">{{ e.version }} · {{ e.article_number }}</span>
+      } @else {
+        <label for="i-version">{{ 'admin.interpretations.version' | transloco }}</label>
+        <select id="i-version" name="version" [ngModel]="version()" (ngModelChange)="pick($event)">
+          @for (v of versions(); track v.id) { <option [ngValue]="v.id">{{ v.source }} {{ v.edition }} ({{ v.language }})</option> }
+        </select>
+        <label for="i-number">{{ 'admin.interpretations.number' | transloco }}</label>
+        <input pInputText id="i-number" name="number" [(ngModel)]="number" autocomplete="off" />
+        @if (article(); as a) { <span class="muted found">{{ a.title || a.text }}</span> }
+      }
+      <label for="i-title">{{ 'admin.interpretations.title' | transloco }}</label>
+      <input pInputText id="i-title" name="title" [(ngModel)]="title" />
+      <label for="i-text">{{ 'admin.interpretations.text' | transloco }}</label>
+      <textarea pTextarea id="i-text" name="text" rows="5" [(ngModel)]="text"></textarea>
+      <label for="i-origin">{{ 'admin.interpretations.origin' | transloco }}</label>
+      <input pInputText id="i-origin" name="origin" [(ngModel)]="origin" />
+      <div class="admin-row">
+        <p-button type="submit" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" />
+        @if (editing()) { <p-button severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="edit(null)" /> }
+      </div>
+    </form>
+    @for (i of rows(); track i.id) {
+      <article class="card">
+        <span class="muted">{{ i.version }} · {{ i.article_number }} {{ i.origin }}</span>
+        <p><strong>{{ i.title }}</strong></p>
+        <p>{{ i.text }}</p>
+        <div class="admin-row">
+          <p-button size="small" severity="secondary" [text]="true" icon="pi pi-pencil" [ariaLabel]="'common.edit' | transloco" (onClick)="edit(i)" />
+          <p-button size="small" severity="danger" [text]="true" icon="pi pi-trash" [ariaLabel]="'common.delete' | transloco" (onClick)="remove(i)" />
+        </div>
+      </article>
+    }
+    @if (rows().length < count()) { <p-button severity="secondary" [label]="'admin.more' | transloco" (onClick)="fetch(page + 1)" /> }
+  `,
+  styleUrl: './admin.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InterpretationsComponent extends AdminPage {
+  private readonly api = inject(AdminService);
+  private readonly rules = inject(RulesService);
+  protected readonly rows = signal<Interpretation[]>([]);
+  protected readonly count = signal(0);
+  protected readonly versions = signal<RuleVersion[]>([]);
+  protected readonly version = signal<number | null>(null);
+  protected readonly editing = signal<Interpretation | null>(null);
+  protected readonly number = signal('');
+  private readonly articles = signal<Article[]>([]);
+  /** The article the typed number names. */
+  protected readonly article = computed(() => this.articles().find((a) => a.number === this.number().trim()) ?? null);
+  protected title = '';
+  protected text = '';
+  protected origin = '';
+  protected page = 1;
+
+  constructor() {
+    super();
+    this.fetch(1);
+    this.load(this.rules.rulesList(), (list) => {
+      this.versions.set(list);
+      if (list.length) this.pick(list[0].id);
+    });
+  }
+
+  protected pick(id: number): void {
+    this.version.set(id);
+    this.articles.set([]);
+    this.load(this.rules.rulesRetrieve({ id }), (v) => {
+      if (this.version() === id) this.articles.set(v.articles);
+    });
+  }
+
+  protected edit(i: Interpretation | null): void {
+    this.editing.set(i);
+    this.title = i?.title ?? '';
+    this.text = i?.text ?? '';
+    this.origin = i?.origin ?? '';
+  }
+
+  protected submit(): void {
+    const body = { title: this.title.trim(), text: this.text.trim(), origin: this.origin.trim() };
+    if (!body.title || !body.text) return;
+    const editing = this.editing();
+    const article = this.article();
+    if (!editing && !article) {
+      this.errorKey.set('admin.interpretations.unknown_article');
+      return;
+    }
+    const call = editing
+      ? this.api.adminInterpretationsPartialUpdate({ id: editing.id, patchedInterpretation: body })
+      : this.api.adminInterpretationsCreate({ interpretation: { ...body, article: article!.id } as Interpretation });
+    this.save(call, () => {
+      this.edit(null);
+      this.number.set('');
+      this.fetch(1);
+    });
+  }
+
+  protected remove(i: Interpretation): void {
+    this.confirmDelete(i.title, () => this.save(this.api.adminInterpretationsDestroy({ id: i.id }), () => this.fetch(1), false));
+  }
+
+  protected fetch(page: number): void {
+    this.page = page;
+    this.load(this.api.adminInterpretationsList({ page }), (p) => {
+      this.count.set(p.count);
+      this.rows.update((list) => (page === 1 ? p.results : [...list, ...p.results]));
+    });
+  }
+}

@@ -25,7 +25,9 @@
     "nav": {
       "chat": "Domande",
       "aria_main": "Navigazione principale",
-      "aria_mobile": "Navigazione mobile"
+      "aria_mobile": "Navigazione mobile",
+      "rules": "Regolamento",
+      "admin": "Amministrazione"
     },
     "theme": {
       "toggle": "Cambia tema"
@@ -94,7 +96,17 @@
     "throttled": "Troppe richieste, riprova tra poco.",
     "forbidden": "Non hai il permesso di farlo.",
     "invalid_password": "Password errata.",
-    "superadmin_protected": "L'account amministratore non può essere eliminato."
+    "superadmin_protected": "L'account amministratore non può essere eliminato.",
+    "ai_not_configured": "L'assistente non è ancora configurato.",
+    "ai_unavailable": "L'assistente non è disponibile, riprova più tardi.",
+    "ai_refused": "L'assistente non può rispondere a questa domanda.",
+    "ai_bad_output": "La risposta dell'assistente è inutilizzabile, riprova.",
+    "file_too_large": "File troppo grande.",
+    "invalid_file": "Questo file non può essere importato.",
+    "version_active": "Disattiva questa versione prima di eliminarla.",
+    "embeddings_missing": "L'indicizzazione di questa versione non è terminata.",
+    "version_not_ready": "Questa versione non è pronta.",
+    "account_exists": "Esiste già un account attivo per questo indirizzo."
   },
   "account": {
     "first_name": "Nome",
@@ -123,7 +135,92 @@
     "delete_confirm": "Elimina definitivamente"
   },
   "chat": {
-    "empty_title": "Presto disponibile",
-    "empty_subtitle": "Le domande sul regolamento appariranno qui."
+    "empty_title": "Fai la tua domanda sul regolamento",
+    "empty_subtitle": "La risposta cita gli articoli su cui si basa.",
+    "new": "Nuova domanda",
+    "placeholder": "La tua domanda",
+    "send": "Invia",
+    "thinking": "Ricerca nel regolamento…",
+    "not_covered": "Il regolamento non risponde a questa domanda.",
+    "read_article": "Leggi l'articolo",
+    "history": "Le mie domande",
+    "delete_confirm": "Eliminare questa conversazione?",
+    "report": "Risposta errata",
+    "report_comment": "Cosa c'è di errato? (facoltativo) L'amministratore vedrà la domanda e la risposta.",
+    "report_send": "Segnala",
+    "reported": "Segnalata",
+    "disclaimer": "L'assistente può sbagliare: fa fede solo il regolamento."
+  },
+  "rules": {
+    "search": "Cerca nel regolamento",
+    "back": "Torna al regolamento",
+    "no_hit": "Nessun articolo trovato",
+    "none": "Nessun regolamento in vigore",
+    "versions": "Regolamenti",
+    "untitled": "Senza titolo",
+    "old_version": "Questo articolo non è più in vigore.",
+    "parent": "Articolo superiore",
+    "interpretations": "Interpretazioni"
+  },
+  "admin": {
+    "nav": {
+      "versions": "Regolamenti",
+      "interpretations": "Interpretazioni",
+      "glossary": "Glossario",
+      "feedback": "Segnalazioni",
+      "users": "Utenti"
+    },
+    "delete_confirm": "Eliminare definitivamente?",
+    "language": "Lingua",
+    "state": "Stato",
+    "more": "Mostra altro",
+    "refresh": "Aggiorna",
+    "activate": "Attiva",
+    "deactivate": "Disattiva",
+    "users": {
+      "invite": "Invita qualcuno",
+      "invite_send": "Invia l'invito",
+      "search": "Cerca un utente",
+      "active": "Attivo",
+      "invited": "Invitato",
+      "blocked": "Bloccato",
+      "block": "Blocca",
+      "unblock": "Sblocca"
+    },
+    "feedback": {
+      "none": "Nessuna risposta segnalata",
+      "handle": "Segna come gestita",
+      "reopen": "Riapri"
+    },
+    "glossary": {
+      "term": "Termine francese",
+      "synonyms": "Sinonimi francesi, separati da virgole",
+      "english": "Termini inglesi, separati da virgole"
+    },
+    "interpretations": {
+      "version": "Regolamento",
+      "number": "Numero dell'articolo",
+      "unknown_article": "Nessun articolo con questo numero.",
+      "title": "Titolo",
+      "text": "Testo",
+      "origin": "Origine (facoltativo)"
+    },
+    "versions": {
+      "articles": "{{n}} articoli",
+      "missing": "{{n}} passaggi da indicizzare",
+      "in_force": "In vigore",
+      "importing": "Importazione in corso",
+      "ready": "Pronto",
+      "failed": "Non riuscito",
+      "embed": "Indicizza",
+      "import": "Importa un regolamento",
+      "file": "File (preferibilmente Markdown, o PDF)",
+      "source": "Fonte",
+      "edition": "Edizione",
+      "preview": "Anteprima",
+      "new_source": "Aggiungi una fonte",
+      "source_name": "Nome",
+      "priority": "Priorità"
+    }
   }
 }

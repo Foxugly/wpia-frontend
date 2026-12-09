@@ -12,13 +12,85 @@ import { HttpHeaders }                                       from '@angular/comm
 import { Observable }                                        from 'rxjs';
 
 import { AccountOut } from '../model/models';
+import { AdminFeedback } from '../model/models';
+import { AdminVersion } from '../model/models';
+import { Glossary } from '../model/models';
+import { Interpretation } from '../model/models';
 import { Invite } from '../model/models';
+import { LanguageEnum } from '../model/models';
 import { PaginatedAccountOutList } from '../model/models';
+import { PaginatedAdminFeedbackList } from '../model/models';
+import { PaginatedInterpretationList } from '../model/models';
 import { PatchedAccountPatch } from '../model/models';
+import { PatchedAdminFeedback } from '../model/models';
+import { PatchedGlossary } from '../model/models';
+import { PatchedInterpretation } from '../model/models';
+import { PatchedSource } from '../model/models';
+import { PatchedVersionPatch } from '../model/models';
+import { Preview } from '../model/models';
+import { Source } from '../model/models';
 
 
 import { Configuration }                                     from '../configuration';
 
+
+export interface AdminFeedbackListRequestParams {
+    page?: number;
+    pageSize?: number;
+}
+
+export interface AdminFeedbackPartialUpdateRequestParams {
+    id: number;
+    patchedAdminFeedback?: PatchedAdminFeedback;
+}
+
+export interface AdminGlossaryCreateRequestParams {
+    glossary: Glossary;
+}
+
+export interface AdminGlossaryDestroyRequestParams {
+    id: number;
+}
+
+export interface AdminGlossaryPartialUpdateRequestParams {
+    id: number;
+    patchedGlossary?: PatchedGlossary;
+}
+
+export interface AdminGlossaryRetrieveRequestParams {
+    id: number;
+}
+
+export interface AdminInterpretationsCreateRequestParams {
+    interpretation: Interpretation;
+}
+
+export interface AdminInterpretationsDestroyRequestParams {
+    id: number;
+}
+
+export interface AdminInterpretationsListRequestParams {
+    page?: number;
+    pageSize?: number;
+}
+
+export interface AdminInterpretationsPartialUpdateRequestParams {
+    id: number;
+    patchedInterpretation?: PatchedInterpretation;
+}
+
+export interface AdminInterpretationsRetrieveRequestParams {
+    id: number;
+}
+
+export interface AdminSourcesCreateRequestParams {
+    source: Source;
+}
+
+export interface AdminSourcesPartialUpdateRequestParams {
+    id: number;
+    patchedSource?: PatchedSource;
+}
 
 export interface AdminUsersInviteRequestParams {
     invite: Invite;
@@ -35,10 +107,154 @@ export interface AdminUsersUpdateRequestParams {
     patchedAccountPatch?: PatchedAccountPatch;
 }
 
+export interface AdminVersionsDeleteRequestParams {
+    id: number;
+}
+
+export interface AdminVersionsEmbedRequestParams {
+    id: number;
+}
+
+export interface AdminVersionsImportRequestParams {
+    file: string;
+    source: number;
+    edition: string;
+    language: LanguageEnum;
+    validFrom?: string;
+    validTo?: string;
+}
+
+export interface AdminVersionsPreviewRequestParams {
+    file: string;
+}
+
+export interface AdminVersionsUpdateRequestParams {
+    id: number;
+    patchedVersionPatch?: PatchedVersionPatch;
+}
+
 
 export interface AdminServiceInterface {
     defaultHeaders: HttpHeaders;
     configuration: Configuration;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/feedback/
+* @param requestParameters
+     */
+    adminFeedbackList(requestParameters: AdminFeedbackListRequestParams, extraHttpRequestParams?: any): Observable<PaginatedAdminFeedbackList>;
+
+    /**
+     * 
+     * 
+     * @endpoint patch /api/v1/admin/feedback/{id}/
+* @param requestParameters
+     */
+    adminFeedbackPartialUpdate(requestParameters: AdminFeedbackPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<AdminFeedback>;
+
+    /**
+     * 
+     * 
+     * @endpoint post /api/v1/admin/glossary/
+* @param requestParameters
+     */
+    adminGlossaryCreate(requestParameters: AdminGlossaryCreateRequestParams, extraHttpRequestParams?: any): Observable<Glossary>;
+
+    /**
+     * 
+     * 
+     * @endpoint delete /api/v1/admin/glossary/{id}/
+* @param requestParameters
+     */
+    adminGlossaryDestroy(requestParameters: AdminGlossaryDestroyRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/glossary/
+*/
+    adminGlossaryList(extraHttpRequestParams?: any): Observable<Array<Glossary>>;
+
+    /**
+     * 
+     * 
+     * @endpoint patch /api/v1/admin/glossary/{id}/
+* @param requestParameters
+     */
+    adminGlossaryPartialUpdate(requestParameters: AdminGlossaryPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<Glossary>;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/glossary/{id}/
+* @param requestParameters
+     */
+    adminGlossaryRetrieve(requestParameters: AdminGlossaryRetrieveRequestParams, extraHttpRequestParams?: any): Observable<Glossary>;
+
+    /**
+     * 
+     * 
+     * @endpoint post /api/v1/admin/interpretations/
+* @param requestParameters
+     */
+    adminInterpretationsCreate(requestParameters: AdminInterpretationsCreateRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
+     * 
+     * @endpoint delete /api/v1/admin/interpretations/{id}/
+* @param requestParameters
+     */
+    adminInterpretationsDestroy(requestParameters: AdminInterpretationsDestroyRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/interpretations/
+* @param requestParameters
+     */
+    adminInterpretationsList(requestParameters: AdminInterpretationsListRequestParams, extraHttpRequestParams?: any): Observable<PaginatedInterpretationList>;
+
+    /**
+     * 
+     * 
+     * @endpoint patch /api/v1/admin/interpretations/{id}/
+* @param requestParameters
+     */
+    adminInterpretationsPartialUpdate(requestParameters: AdminInterpretationsPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/interpretations/{id}/
+* @param requestParameters
+     */
+    adminInterpretationsRetrieve(requestParameters: AdminInterpretationsRetrieveRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
+     * 
+     * @endpoint post /api/v1/admin/sources/
+* @param requestParameters
+     */
+    adminSourcesCreate(requestParameters: AdminSourcesCreateRequestParams, extraHttpRequestParams?: any): Observable<Source>;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/sources/
+*/
+    adminSourcesList(extraHttpRequestParams?: any): Observable<Array<Source>>;
+
+    /**
+     * 
+     * 
+     * @endpoint patch /api/v1/admin/sources/{id}/
+* @param requestParameters
+     */
+    adminSourcesPartialUpdate(requestParameters: AdminSourcesPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<Source>;
 
     /**
      * 
@@ -63,5 +279,52 @@ export interface AdminServiceInterface {
 * @param requestParameters
      */
     adminUsersUpdate(requestParameters: AdminUsersUpdateRequestParams, extraHttpRequestParams?: any): Observable<AccountOut>;
+
+    /**
+     * 
+     * 
+     * @endpoint delete /api/v1/admin/versions/{id}/
+* @param requestParameters
+     */
+    adminVersionsDelete(requestParameters: AdminVersionsDeleteRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * Compute the missing embeddings, in the background.
+     * @endpoint post /api/v1/admin/versions/{id}/embed/
+* @param requestParameters
+     */
+    adminVersionsEmbed(requestParameters: AdminVersionsEmbedRequestParams, extraHttpRequestParams?: any): Observable<AdminVersion>;
+
+    /**
+     * 
+     * Import a rulebook, inactive. Its embeddings follow.
+     * @endpoint post /api/v1/admin/versions/
+* @param requestParameters
+     */
+    adminVersionsImport(requestParameters: AdminVersionsImportRequestParams, extraHttpRequestParams?: any): Observable<AdminVersion>;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/versions/
+*/
+    adminVersionsList(extraHttpRequestParams?: any): Observable<Array<AdminVersion>>;
+
+    /**
+     * 
+     * What an import would give. Writes nothing.
+     * @endpoint post /api/v1/admin/versions/preview/
+* @param requestParameters
+     */
+    adminVersionsPreview(requestParameters: AdminVersionsPreviewRequestParams, extraHttpRequestParams?: any): Observable<Preview>;
+
+    /**
+     * 
+     * 
+     * @endpoint patch /api/v1/admin/versions/{id}/
+* @param requestParameters
+     */
+    adminVersionsUpdate(requestParameters: AdminVersionsUpdateRequestParams, extraHttpRequestParams?: any): Observable<AdminVersion>;
 
 }

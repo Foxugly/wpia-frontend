@@ -25,7 +25,9 @@
     "nav": {
       "chat": "Preguntas",
       "aria_main": "Navegación principal",
-      "aria_mobile": "Navegación móvil"
+      "aria_mobile": "Navegación móvil",
+      "rules": "Reglamento",
+      "admin": "Administración"
     },
     "theme": {
       "toggle": "Cambiar el tema"
@@ -94,7 +96,17 @@
     "throttled": "Demasiadas solicitudes, inténtelo en un momento.",
     "forbidden": "No tiene permiso para hacer esto.",
     "invalid_password": "Contraseña incorrecta.",
-    "superadmin_protected": "La cuenta de administrador no se puede eliminar."
+    "superadmin_protected": "La cuenta de administrador no se puede eliminar.",
+    "ai_not_configured": "El asistente aún no está configurado.",
+    "ai_unavailable": "El asistente no está disponible, inténtalo más tarde.",
+    "ai_refused": "El asistente no puede responder a esta pregunta.",
+    "ai_bad_output": "La respuesta del asistente no es utilizable, inténtalo de nuevo.",
+    "file_too_large": "Archivo demasiado grande.",
+    "invalid_file": "Este archivo no se puede importar.",
+    "version_active": "Desactiva esta versión antes de eliminarla.",
+    "embeddings_missing": "La indexación de esta versión no ha terminado.",
+    "version_not_ready": "Esta versión no está lista.",
+    "account_exists": "Ya existe una cuenta activa para esta dirección."
   },
   "account": {
     "first_name": "Nombre",
@@ -123,7 +135,92 @@
     "delete_confirm": "Eliminar definitivamente"
   },
   "chat": {
-    "empty_title": "Próximamente",
-    "empty_subtitle": "Las preguntas sobre el reglamento aparecerán aquí."
+    "empty_title": "Haz tu pregunta sobre el reglamento",
+    "empty_subtitle": "La respuesta cita los artículos en los que se apoya.",
+    "new": "Nueva pregunta",
+    "placeholder": "Tu pregunta",
+    "send": "Enviar",
+    "thinking": "Buscando en el reglamento…",
+    "not_covered": "El reglamento no responde a esta pregunta.",
+    "read_article": "Leer el artículo",
+    "history": "Mis preguntas",
+    "delete_confirm": "¿Eliminar esta conversación?",
+    "report": "Respuesta incorrecta",
+    "report_comment": "¿Qué es incorrecto? (opcional) El administrador verá la pregunta y la respuesta.",
+    "report_send": "Notificar",
+    "reported": "Notificada",
+    "disclaimer": "El asistente puede equivocarse: solo el reglamento es válido."
+  },
+  "rules": {
+    "search": "Buscar en el reglamento",
+    "back": "Volver al reglamento",
+    "no_hit": "Ningún artículo encontrado",
+    "none": "Ningún reglamento vigente",
+    "versions": "Reglamentos",
+    "untitled": "Sin título",
+    "old_version": "Este artículo ya no está vigente.",
+    "parent": "Artículo superior",
+    "interpretations": "Interpretaciones"
+  },
+  "admin": {
+    "nav": {
+      "versions": "Reglamentos",
+      "interpretations": "Interpretaciones",
+      "glossary": "Glosario",
+      "feedback": "Notificaciones",
+      "users": "Usuarios"
+    },
+    "delete_confirm": "¿Eliminar definitivamente?",
+    "language": "Idioma",
+    "state": "Estado",
+    "more": "Mostrar más",
+    "refresh": "Actualizar",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "users": {
+      "invite": "Invitar a alguien",
+      "invite_send": "Enviar la invitación",
+      "search": "Buscar un usuario",
+      "active": "Activo",
+      "invited": "Invitado",
+      "blocked": "Bloqueado",
+      "block": "Bloquear",
+      "unblock": "Desbloquear"
+    },
+    "feedback": {
+      "none": "Ninguna respuesta notificada",
+      "handle": "Marcar como tratada",
+      "reopen": "Reabrir"
+    },
+    "glossary": {
+      "term": "Término francés",
+      "synonyms": "Sinónimos franceses, separados por comas",
+      "english": "Términos ingleses, separados por comas"
+    },
+    "interpretations": {
+      "version": "Reglamento",
+      "number": "Número del artículo",
+      "unknown_article": "Ningún artículo tiene este número.",
+      "title": "Título",
+      "text": "Texto",
+      "origin": "Origen (opcional)"
+    },
+    "versions": {
+      "articles": "{{n}} artículos",
+      "missing": "{{n}} pasajes por indexar",
+      "in_force": "Vigente",
+      "importing": "Importando",
+      "ready": "Listo",
+      "failed": "Fallido",
+      "embed": "Indexar",
+      "import": "Importar un reglamento",
+      "file": "Archivo (preferiblemente Markdown, o PDF)",
+      "source": "Fuente",
+      "edition": "Edición",
+      "preview": "Vista previa",
+      "new_source": "Añadir una fuente",
+      "source_name": "Nombre",
+      "priority": "Prioridad"
+    }
   }
 }

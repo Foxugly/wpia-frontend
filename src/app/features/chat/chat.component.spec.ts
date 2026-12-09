@@ -1,0 +1,127 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { Subject } from 'rxjs';
+
+import { featureTestProviders } from '../../../testing/feature-test.testing';
+import { AskEvent, AskStream } from './ask-stream';
+import { ChatComponent } from './chat.component';
+import { segments } from './segments';
+
+const CITATION = { position: 1, label: 'WA 2030, 2.1', quote: 'A player who splashes', article: 5, interpretation: null };
+const ANSWER = { id: 9, role: 'assistant', text: 'Oui. [1] [2]', covered: true, created_at: '', citations: [CITATION], reported: false };
+const page = (results: unknown[]) => ({ count: results.length, next: null, previous: null, results });
+
+it('splits an answer on its citations only', () => {
+  expect(segments('Oui. [1] [2]', [CITATION]).map((s) => [s.text, !!s.citation])).toEqual([
+    ['Oui. ', false],
+    ['[1]', true],
+    [' ', false],
+    ['[2]', false],
+  ]);
+});
+
+describe('ChatComponent', () => {
+  let streams: Subject<AskEvent>[];
+  let asked: unknown[][];
+
+  async function setup(url = '/chat') {
+    localStorage.setItem('lang', 'fr');
+    streams = [];
+    asked = [];
+    const ask = (...args: unknown[]) => {
+      asked.push(args);
+      const stream = new Subject<AskEvent>();
+      streams.push(stream);
+      return stream;
+    };
+    const routes = [{ path: 'chat', component: ChatComponent }];
+    TestBed.configureTestingModule({
+      providers: [
+        ...featureTestProviders(routes),
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: AskStream, useValue: { ask } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create(url);
+    const http = TestBed.inject(HttpTestingController);
+    const flush = async () => {
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    };
+    http.expectOne((r) => r.url.endsWith('/conversations/')).flush(page([{ id: 4, title: 'Ancienne' }]));
+    await flush();
+    const el = harness.fixture.nativeElement as HTMLElement;
+    const send = async (text: string) => {
+      const box = el.querySelector<HTMLTextAreaElement>('.ask textarea')!;
+      box.value = text;
+      box.dispatchEvent(new Event('input'));
+      el.querySelector('.ask')!.dispatchEvent(new Event('submit'));
+      await flush();
+    };
+    return { el, http, flush, send, harness };
+  }
+
+  it('streams an answer, then shows its citations', async () => {
+    const { el, http, flush, send } = await setup();
+    await send('  splashes ');
+    expect(asked).toEqual([['splashes', null]]);
+    streams[0].next({ kind: 'start', conversation: 7 });
+    streams[0].next({ kind: 'delta', text: 'Ou' });
+    await flush();
+    expect(el.querySelector('.msg--assistant')!.textContent).toContain('Ou');
+    streams[0].next({ kind: 'done', message: ANSWER as never });
+    streams[0].complete();
+    await flush();
+    http.expectOne((r) => r.url.endsWith('/conversations/')).flush(page([]));
+    expect(TestBed.inject(Router).url).toBe('/chat?c=7');
+    http.expectNone((r) => r.url.endsWith('/conversations/7/')); // already on screen
+    el.querySelector<HTMLButtonElement>('.cite')!.click();
+    await flush();
+    expect(el.querySelector('.citation')!.textContent).toContain('A player who splashes');
+    expect(el.querySelector('.citation a')!.getAttribute('href')).toBe('/rules/article/5');
+    await send('kicks');
+    expect(asked[1]).toEqual(['kicks', 7]);
+  });
+
+  it('says so and gives the question back on failure', async () => {
+    const { el, flush, send } = await setup();
+    await send('splashes');
+    streams[0].next({ kind: 'error', code: 'ai_unavailable' });
+    streams[0].complete();
+    await flush();
+    await flush();
+    expect(el.querySelector('[role=alert]')!.textContent).toContain('assistant');
+    expect(el.querySelector<HTMLTextAreaElement>('.ask textarea')!.value).toBe('splashes');
+    expect(el.querySelector('.msg')).toBeNull();
+  });
+
+  it('opens an old conversation and stops the running answer', async () => {
+    const { el, http, flush, send, harness } = await setup();
+    await send('splashes');
+    expect(streams[0].observed).toBe(true);
+    await harness.navigateByUrl('/chat?c=4');
+    expect(streams[0].observed).toBe(false);
+    http.expectOne((r) => r.url.endsWith('/conversations/4/')).flush({ id: 4, title: 'x', messages: [ANSWER] });
+    await flush();
+    expect(el.querySelectorAll('.msg').length).toBe(1);
+  });
+
+  it('reports a wrong answer', async () => {
+    const { el, http, flush } = await setup('/chat?c=4');
+    http.expectOne((r) => r.url.endsWith('/conversations/4/')).flush({ id: 4, title: 'x', messages: [ANSWER] });
+    await flush();
+    el.querySelector<HTMLButtonElement>('.report button')!.click();
+    await flush();
+    const box = el.querySelector<HTMLTextAreaElement>('.report-form textarea')!;
+    box.value = 'Faux';
+    box.dispatchEvent(new Event('input'));
+    el.querySelector('.report-form')!.dispatchEvent(new Event('submit'));
+    const req = http.expectOne((r) => r.url.endsWith('/feedback/'));
+    expect(req.request.body).toEqual({ message: 9, comment: 'Faux' });
+    req.flush(null, { status: 204, statusText: 'x' });
+    await flush();
+    expect(el.querySelector('.reported')).not.toBeNull();
+  });
+});
