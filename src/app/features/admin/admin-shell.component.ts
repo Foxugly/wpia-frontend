@@ -7,7 +7,7 @@ import { filter, map } from 'rxjs';
 
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
-export const ADMIN_PAGES = ['versions', 'interpretations', 'glossary', 'feedback', 'users', 'plans', 'costs'] as const;
+export const ADMIN_PAGES = ['versions', 'interpretations', 'glossary', 'feedback', 'questions', 'users', 'plans', 'costs'] as const;
 
 /** The admin page of a URL (`/fr/admin/users?x` → `users`), if any. */
 export function adminPageOf(url: string): string | undefined {
