@@ -125,7 +125,8 @@
     "interpretation_not_to_carry": "Esta interpretación no está por trasladar (ya trasladada o archivada, o su reglamento está en vigor).",
     "carry_wrong_version": "Elige artículos de la edición en vigor.",
     "draft_without_article": "Ningún artículo al que vincular la interpretación: cita al menos un artículo en tu corrección.",
-    "interpretation_not_draft": "Esta interpretación ya no es un borrador."
+    "interpretation_not_draft": "Esta interpretación ya no es un borrador.",
+    "interpretation_not_validated": "Solo una interpretación validada puede traducirse."
   },
   "account": {
     "first_name": "Nombre",
@@ -283,7 +284,7 @@
         "carried": "Trasladada",
         "archived": "Archivada"
       },
-      "waiting_count": "{{carry}} por trasladar, {{drafts}} borrador(es) por validar",
+      "waiting_count": "{{carry}} por trasladar, {{drafts}} borrador(es) por validar, {{stale}} traducción(es) por revisar",
       "suggestions_help": "Artículos de sentido cercano en la nueva edición (marca el correcto):",
       "suggestion": "{{number}} {{title}} — {{similarity}} % de parecido",
       "no_suggestion": "No se encontró ningún artículo cercano: elígelo en la lista de artículos.",
@@ -372,7 +373,8 @@
         "embed_query": "Búsqueda (Voyage)",
         "embed_document": "Indexación (Voyage)",
         "draft": "Borrador de interpretación (Claude)",
-        "carry": "Actualización de interpretación (Claude)"
+        "carry": "Actualización de interpretación (Claude)",
+        "translate": "Traducción de interpretación (Claude)"
       }
     },
     "filter": "Filtrar la lista",
@@ -408,7 +410,8 @@
         "edit": "Modificación",
         "validate": "Validación",
         "carry": "Traslado",
-        "archive": "Archivo"
+        "archive": "Archivo",
+        "translate": "Traducción"
       }
     },
     "guide": {
@@ -447,7 +450,27 @@
         "title": "El historial",
         "1": "Cada creación, modificación, validación, traslado o archivo se conserva, con su autor y su fecha.",
         "2": "« Historial » en una interpretación muestra sus versiones sucesivas y lo que cambió en el texto."
+      },
+      "languages": {
+        "title": "Los idiomas",
+        "1": "Una interpretación pertenece a una versión en un idioma (por ejemplo FRBN 2026-2027 en francés): los otros idiomas no la ven.",
+        "2": "Tras la validación, o con « Traducir » en una interpretación validada, Claude propone un borrador en cada otro idioma de la misma edición, sobre los mismos números de artículo (nunca hacia otro reglamento). Valide cada uno.",
+        "3": "Cada tarjeta muestra sus idiomas (✓ validada, ✎ borrador). Si el original cambia, sus traducciones pasan a « Traducción por revisar »: vuelva a proponerlas o corríjalas."
       }
+    },
+    "translations": {
+      "translate": "Traducir",
+      "propose": "Proponer las traducciones (Claude)",
+      "translating": "Claude está traduciendo…",
+      "offer": "Interpretación validada. ¿Proponer sus traducciones en los otros idiomas de este reglamento?",
+      "none": "Ninguna traducción que proponer: no hay otro idioma de esta edición, o todas ya están validadas.",
+      "drafted": "{{version}}: borrador propuesto, por validar",
+      "missing": "artículo(s) ausente(s) en esta versión, no vinculado(s): {{numbers}}",
+      "skipped": "{{version}}: ninguno de sus artículos existe allí, sin borrador",
+      "stale": "Traducción por revisar",
+      "stale_filter": "Traducciones por revisar",
+      "repropose": "Volver a proponer la traducción (Claude)",
+      "group": "Idiomas: ✓ validada, ✎ borrador, ⚠ por revisar"
     }
   }
 }

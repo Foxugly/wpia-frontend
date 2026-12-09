@@ -125,7 +125,8 @@
     "interpretation_not_to_carry": "Cette interprétation n'est pas à reporter (déjà reportée ou archivée, ou son règlement est en vigueur).",
     "carry_wrong_version": "Choisissez des articles de l'édition en vigueur.",
     "draft_without_article": "Aucun article auquel rattacher l'interprétation : citez au moins un article dans votre correction.",
-    "interpretation_not_draft": "Cette interprétation n'est plus un brouillon."
+    "interpretation_not_draft": "Cette interprétation n'est plus un brouillon.",
+    "interpretation_not_validated": "Seule une interprétation validée peut être traduite."
   },
   "account": {
     "first_name": "Prénom",
@@ -283,7 +284,7 @@
         "carried": "Reportée",
         "archived": "Archivée"
       },
-      "waiting_count": "{{carry}} à reporter, {{drafts}} brouillon(s) à valider",
+      "waiting_count": "{{carry}} à reporter, {{drafts}} brouillon(s) à valider, {{stale}} traduction(s) à revoir",
       "suggestions_help": "Articles proches par le sens dans la nouvelle édition (cochez le bon) :",
       "suggestion": "{{number}} {{title}} — {{similarity}} % de ressemblance",
       "no_suggestion": "Aucun article proche trouvé : choisissez-le dans la liste des articles.",
@@ -372,7 +373,8 @@
         "embed_query": "Recherche (Voyage)",
         "embed_document": "Indexation (Voyage)",
         "draft": "Brouillon d'interprétation (Claude)",
-        "carry": "Mise à jour d'interprétation (Claude)"
+        "carry": "Mise à jour d'interprétation (Claude)",
+        "translate": "Traduction d'interprétation (Claude)"
       }
     },
     "filter": "Filtrer la liste",
@@ -408,7 +410,8 @@
         "edit": "Modification",
         "validate": "Validation",
         "carry": "Report",
-        "archive": "Archivage"
+        "archive": "Archivage",
+        "translate": "Traduction"
       }
     },
     "guide": {
@@ -447,7 +450,27 @@
         "title": "L'historique",
         "1": "Chaque création, modification, validation, report ou archivage est gardé, avec son auteur et sa date.",
         "2": "« Historique » sur une interprétation montre ses versions successives et ce qui a changé dans le texte."
+      },
+      "languages": {
+        "title": "Les langues",
+        "1": "Une interprétation appartient à une version dans une langue (par exemple FRBN 2026-2027 en français) : les autres langues ne la voient pas.",
+        "2": "Après la validation, ou avec « Traduire » sur une interprétation validée, Claude propose un brouillon dans chaque autre langue de la même édition, sur les mêmes numéros d'articles (jamais vers un autre règlement). Validez chacun.",
+        "3": "Chaque carte montre ses langues (✓ validée, ✎ brouillon). Si l'originale change, ses traductions passent « Traduction à revoir » : reproposez-les ou corrigez-les."
       }
+    },
+    "translations": {
+      "translate": "Traduire",
+      "propose": "Proposer les traductions (Claude)",
+      "translating": "Claude traduit…",
+      "offer": "Interprétation validée. Proposer ses traductions dans les autres langues de ce règlement ?",
+      "none": "Aucune traduction à proposer : pas d'autre langue de cette édition, ou toutes sont déjà validées.",
+      "drafted": "{{version}} : brouillon proposé, à valider",
+      "missing": "article(s) absent(s) dans cette version, non liés : {{numbers}}",
+      "skipped": "{{version}} : aucun de ses articles n'y existe, pas de brouillon",
+      "stale": "Traduction à revoir",
+      "stale_filter": "Traductions à revoir",
+      "repropose": "Reproposer la traduction (Claude)",
+      "group": "Langues : ✓ validée, ✎ brouillon, ⚠ à revoir"
     }
   }
 }

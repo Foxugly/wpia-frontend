@@ -10,7 +10,7 @@ import { TreeNode } from '@openng/optimus-ui/api';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { TreeSelectModule } from '@openng/optimus-ui/treeselect';
 
-import { AdminInterpretationsListRequestParams, AdminService, Article, CarryProposal, Interpretation, RuleVersion, RulesService } from '../../api';
+import { AdminInterpretationsListRequestParams, AdminService, Article, CarryProposal, Interpretation, RuleVersion, RulesService, Translation, TranslationMember } from '../../api';
 import { AdminPage } from './admin-page';
 import { InterpretationCountsService } from './interpretation-counts.service';
 import { InterpretationHistoryComponent } from './interpretation-history.component';
@@ -22,6 +22,12 @@ const TITLE_MAX = 200;
 
 /** The tag of each state but `current`. */
 const STATE_SEVERITY: Record<string, 'warn' | 'success' | 'secondary'> = { to_carry: 'warn', carried: 'success', archived: 'secondary' };
+
+/** One language of a group of translations: « NL ✓ », « EN ✎ » (draft), « FR ⚠ » (to review). */
+export function languageMark(m: TranslationMember): string {
+  const mark = m.status === 'draft' ? '✎' : m.translation_stale ? '⚠' : '✓';
+  return `${m.language.toUpperCase()} ${mark}`;
+}
 
 const short = (text: string): string => (text.length > 80 ? `${text.slice(0, 79)}…` : text);
 
@@ -85,6 +91,31 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
   ],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+    @if (offer(); as o) {
+      <div class="translate-offer admin-row">
+        <p-message severity="success" [text]="'admin.translations.offer' | transloco" />
+        <p-button class="translate-propose" size="small" icon="pi pi-language" [label]="(busy() ? 'admin.translations.translating' : 'admin.translations.propose') | transloco" [loading]="busy()" (onClick)="translate(o)" />
+        <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [ariaLabel]="'common.cancel' | transloco" (onClick)="offer.set(null)" />
+      </div>
+    }
+    @if (translated(); as list) {
+      <section class="translated" role="status">
+        @if (!list.length) { <p class="muted">{{ 'admin.translations.none' | transloco }}</p> }
+        <ul>
+          @for (t of list; track t.version) {
+            <li>
+              @if (t.interpretation; as d) {
+                {{ 'admin.translations.drafted' | transloco: { version: t.version_label } }}
+                @if (t.missing.length) { — <span class="missing">{{ 'admin.translations.missing' | transloco: { numbers: t.missing.join(', ') } }}</span> }
+                <p-button class="open-translation" size="small" severity="secondary" [text]="true" icon="pi pi-file-edit" [label]="'admin.interpretations.open_draft' | transloco" (onClick)="openDraft(d.id)" />
+              } @else {
+                <span class="missing">{{ 'admin.translations.skipped' | transloco: { version: t.version_label } }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
     <form class="admin-form" (ngSubmit)="submit()">
       <h2>{{ (carrying() ? 'admin.interpretations.carry' : editing() ? 'common.edit' : 'common.add') | transloco }}</h2>
       @if (fromQuestion() || fromReport()) { <p-message class="from-question" severity="info" [text]="'admin.interpretations.from_question' | transloco" /> }
@@ -203,6 +234,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
           <option value="to_carry">{{ 'admin.interpretations.state.to_carry' | transloco }} ({{ counts.toCarry() }})</option>
           <option value="draft">{{ 'admin.drafts.drafts' | transloco }} ({{ counts.drafts() }})</option>
           <option value="validated">{{ 'admin.drafts.validated' | transloco }}</option>
+          <option value="stale">{{ 'admin.translations.stale_filter' | transloco }} ({{ counts.translationsStale() }})</option>
         </select>
       </div>
       <p-button class="guide-open" size="small" severity="secondary" [text]="true" icon="pi pi-question-circle" [label]="'admin.guide.open' | transloco" (onClick)="guide.set(true)" />
@@ -215,6 +247,14 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
           <span class="muted">{{ i.version_label }} · {{ numbers(i) }} {{ i.origin }}</span>
           @if (severity[i.state]; as sev) { <p-tag class="state" [severity]="sev" [value]="'admin.interpretations.state.' + i.state | transloco" /> }
           @if (i.status === 'draft') { <p-tag class="draft" severity="info" [value]="'admin.drafts.badge.' + i.author | transloco" /> }
+          @if (i.translation_stale) { <p-tag class="stale" severity="warn" [value]="'admin.translations.stale' | transloco" /> }
+          @if (i.translations.length) {
+            <span class="languages" [title]="'admin.translations.group' | transloco">
+              @for (m of i.translations; track m.id; let last = $last) {
+                <span class="lang" [class.lang--self]="m.id === i.id" [class.lang--draft]="m.status === 'draft'" [class.lang--stale]="m.translation_stale">{{ mark(m) }}</span>@if (!last) {<span aria-hidden="true"> · </span>}
+              }
+            </span>
+          }
         </div>
         <p><strong>{{ i.title }}</strong></p>
         <p>{{ i.text }}</p>
@@ -225,6 +265,12 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
             @if (i.carried_to; as draft) {
               <p-button class="open-draft" size="small" severity="secondary" [text]="true" icon="pi pi-file-edit" [label]="'admin.interpretations.open_draft' | transloco" (onClick)="openDraft(draft)" />
             }
+          }
+          @if (i.status === 'validated' && i.state === 'current') {
+            <p-button class="translate" size="small" severity="secondary" [text]="true" icon="pi pi-language" [label]="'admin.translations.translate' | transloco" [loading]="busy()" (onClick)="translate(i)" />
+          }
+          @if (i.translation_stale && i.translated_from; as from) {
+            <p-button class="repropose" size="small" severity="secondary" [outlined]="true" icon="pi pi-language" [label]="'admin.translations.repropose' | transloco" [loading]="busy()" (onClick)="repropose(from, i)" />
           }
           <p-button size="small" severity="secondary" [text]="true" icon="pi pi-pencil" [ariaLabel]="'common.edit' | transloco" (onClick)="edit(i)" />
           <p-button size="small" severity="danger" [text]="true" icon="pi pi-trash" [ariaLabel]="'common.delete' | transloco" (onClick)="remove(i)" />
@@ -248,6 +294,14 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     .references ul { margin: 0; padding-left: 1.25rem; }
     .reference--none { color: var(--danger, inherit); }
     .reference--changed { font-weight: 600; }
+    .translate-offer { align-items: center; margin-bottom: 0.75rem; }
+    .translated { margin-bottom: 0.75rem; }
+    .translated ul { margin: 0; padding-left: 1.25rem; }
+    .missing { color: var(--warn, inherit); }
+    .languages { font-size: 0.85rem; }
+    .lang--self { font-weight: 600; }
+    .lang--draft { font-style: italic; }
+    .lang--stale { color: var(--warn, inherit); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -266,7 +320,12 @@ export class InterpretationsComponent extends AdminPage {
   /** The form is on a draft: « Valider » next to « Enregistrer le brouillon ». */
   protected readonly drafting = computed(() => this.editing()?.status === 'draft');
   /** The list's filter: an edition replaced, or a status. */
-  protected state: '' | 'to_carry' | 'draft' | 'validated' = '';
+  protected state: '' | 'to_carry' | 'draft' | 'validated' | 'stale' = '';
+  /** Just validated: its translations may be proposed. */
+  protected readonly offer = signal<Interpretation | null>(null);
+  /** What Claude proposed, version by version. */
+  protected readonly translated = signal<Translation[] | null>(null);
+  protected readonly mark = languageMark;
   private readonly articles = signal<Article[]>([]);
   protected readonly tree = computed(() => articleTree(this.articles()));
   /** The nodes ticked in the tree (a section has no article: never kept). */
@@ -386,8 +445,11 @@ export class InterpretationsComponent extends AdminPage {
     }
     if (validate && editing) {
       const patchedInterpretation = { ...body, articles };
-      this.save(this.api.adminInterpretationsValidate({ id: editing.id, patchedInterpretation }), () => {
+      this.save(this.api.adminInterpretationsValidate({ id: editing.id, patchedInterpretation }), (validated) => {
         this.edit(null);
+        // A translation (or one of a group) is not offered again: its group is done from the original.
+        this.translated.set(null);
+        this.offerTranslations(validated);
         this.fetch(1);
         this.counts.refresh();
         // Out of the URL: a reload must not reopen it.
@@ -400,9 +462,14 @@ export class InterpretationsComponent extends AdminPage {
       : this.api.adminInterpretationsCreate({ interpretation: { ...body, articles } as Interpretation });
     const question = editing ? null : this.fromQuestion();
     const report = editing ? null : this.fromReport();
-    this.save(call, () => {
+    this.save(call, (saved) => {
       this.edit(null);
       this.fetch(1);
+      // Written by the superadmin: validated at once.
+      if (!editing) {
+        this.translated.set(null);
+        this.offerTranslations(saved);
+      }
       if (question !== null) this.handled(question);
       if (report !== null) this.reportHandled(report);
     });
@@ -486,6 +553,32 @@ export class InterpretationsComponent extends AdminPage {
     this.load(this.api.adminInterpretationsRetrieve({ id }), (draft) => this.edit(draft));
   }
 
+  /** Just validated, an original whose edition exists in other languages: offer Claude's translations. */
+  private offerTranslations(note: Interpretation): void {
+    const v = this.versions().find((x) => x.id === note.version);
+    const others = !!v && this.versions().some((x) => x.source === v.source && x.edition === v.edition && x.language !== v.language);
+    this.offer.set(note.translated_from === null && others ? note : null);
+  }
+
+  /** Claude's translations into the other languages of its edition: drafts, each to open and validate. */
+  protected translate(i: Interpretation, versions?: number[]): void {
+    this.save(
+      this.api.adminInterpretationsTranslate({ id: i.id, translateRequest: versions ? { versions } : {} }),
+      (list) => {
+        this.offer.set(null);
+        this.translated.set(list);
+        this.fetch(1);
+        this.counts.refresh();
+      },
+      false,
+    );
+  }
+
+  /** A translation to review: Claude translates its original again, for its version only. */
+  protected repropose(from: number, i: Interpretation): void {
+    this.translate({ id: from } as Interpretation, [i.version]);
+  }
+
   /** Done with it, without a copy. */
   protected archive(i: Interpretation): void {
     this.save(this.api.adminInterpretationsArchive({ id: i.id }), (updated) => {
@@ -513,6 +606,7 @@ export class InterpretationsComponent extends AdminPage {
     this.page = page;
     const params: AdminInterpretationsListRequestParams = { page };
     if (this.state === 'to_carry') params.state = this.state;
+    else if (this.state === 'stale') params.translation = 'stale';
     else if (this.state) params.status = this.state;
     this.load(this.api.adminInterpretationsList(params), (p) => {
       this.count.set(p.count);

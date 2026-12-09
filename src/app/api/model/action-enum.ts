@@ -10,7 +10,7 @@
 
 
 /**
- * * `create` - create * `edit` - edit * `validate` - validate * `carry` - carry * `archive` - archive
+ * * `create` - create * `edit` - edit * `validate` - validate * `carry` - carry * `archive` - archive * `translate` - translate
  */
 export enum ActionEnum {
 
@@ -22,6 +22,8 @@ export enum ActionEnum {
 
     Carry = 'carry',
 
-    Archive = 'archive'
+    Archive = 'archive',
+
+    Translate = 'translate'
 }
 

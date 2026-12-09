@@ -70,7 +70,7 @@ describe('admin shell', () => {
     expect(t.el.querySelector('.tab-count')).toBeNull();
     TestBed.inject(HttpTestingController)
       .expectOne((r) => r.url.endsWith('/admin/interpretations/summary/'))
-      .flush({ to_carry: 3, drafts: 1 });
+      .flush({ to_carry: 3, drafts: 1, translations_stale: 0 });
     await t.settle();
     expect(t.tab('interpretations').querySelector('.tab-count')!.textContent!.trim()).toBe('4');
     expect(t.tab('versions').querySelector('.tab-count')).toBeNull();
