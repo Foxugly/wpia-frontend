@@ -12,7 +12,8 @@ import { AuthCardComponent } from '../../../shared/components/auth-card/auth-car
 import { accountErrorKey, samePasswords } from './account-errors';
 import { useLinkLanguage } from './link-language';
 
-/** Choose a password, from a reset link or an invitation (route data `invite`). */
+/** Choose a password, from a reset link, an invitation (route data `invite`) or a
+ *  registration (`invite` and `signup`: the same key, other words). */
 @Component({
   selector: 'app-set-password',
   standalone: true,
@@ -26,6 +27,8 @@ export class SetPasswordComponent {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly invite = !!this.route.snapshot.data['invite'];
+  /** Prefix of the page's words: `account.reset_…`, `account.invite_…`, `account.signup_…`. */
+  protected readonly kind = this.route.snapshot.data['signup'] ? 'signup' : this.invite ? 'invite' : 'reset';
   protected readonly form = inject(FormBuilder).nonNullable.group(
     { password: ['', Validators.required], password2: ['', Validators.required] },
     { validators: samePasswords },

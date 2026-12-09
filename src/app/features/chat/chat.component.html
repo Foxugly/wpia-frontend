@@ -62,6 +62,17 @@
       <textarea pTextarea name="question" rows="2" [attr.maxlength]="maxQuestion" [(ngModel)]="question" [placeholder]="'chat.placeholder' | transloco" [attr.aria-label]="'chat.placeholder' | transloco" (keydown.enter)="onEnter($event)"></textarea>
       <p-button type="submit" icon="pi pi-send" [ariaLabel]="'chat.send' | transloco" [loading]="busy() || loading()" />
     </form>
+    @if (usage(); as u) {
+      @if (u.remaining !== null) {
+        <p class="quota" [class.empty]="u.remaining === 0">
+          @if (u.remaining === 0) {
+            {{ 'chat.quota_none' | transloco: { time: (u.resets_at | date: 'shortTime') } }}
+          } @else {
+            {{ 'chat.quota_left' | transloco: { n: u.remaining, limit: u.limit } }}
+          }
+        </p>
+      }
+    }
     <p class="disclaimer">{{ 'chat.disclaimer' | transloco }}</p>
     <div #bottom></div>
   </section>

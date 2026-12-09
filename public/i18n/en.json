@@ -108,7 +108,11 @@
     "version_not_ready": "This version is not ready.",
     "account_exists": "An active account already exists for this address.",
     "too_many_asks": "Wait for the running answers to finish.",
-    "interpretations_lost": "Articles that have interpretations are missing from this file."
+    "interpretations_lost": "Articles that have interpretations are missing from this file.",
+    "quota_exceeded": "You have used all your questions for today. Come back tomorrow.",
+    "service_busy": "The assistant has reached its daily limit for free accounts. Come back tomorrow.",
+    "plan_in_use": "Some accounts still have this plan.",
+    "default_plan_required": "There must always be a default plan: choose another one first."
   },
   "account": {
     "first_name": "First name",
@@ -128,7 +132,17 @@
     "reset_done": "Your password has been changed.",
     "invite_title": "Activate my account",
     "invite_done": "Your account is active. You can sign in.",
-    "invite_expired": "Link expired? Ask the administrator for a new invitation."
+    "invite_expired": "Link expired? Ask the administrator for a new invitation.",
+    "register_title": "Create an account",
+    "register_intro": "Enter your address: you will receive a link to confirm it and choose your password.",
+    "register_submit": "Get the link",
+    "register_sent": "Sent. Open the link in the email to confirm your address and choose your password.",
+    "have_account": "Already have an account? Sign in",
+    "no_account": "No account yet?",
+    "register_link": "Create an account",
+    "signup_title": "Confirm my sign-up",
+    "signup_done": "Your address is confirmed and your account is active. You can sign in.",
+    "signup_expired": "Link expired? Sign up again to get a new one."
   },
   "profile": {
     "change_password": "Change password",
@@ -151,7 +165,9 @@
     "report_comment": "What is wrong? (optional) The administrator will see the question and the answer.",
     "report_send": "Report",
     "reported": "Reported",
-    "disclaimer": "The assistant can be wrong: only the rules are authoritative."
+    "disclaimer": "The assistant can be wrong: only the rules are authoritative.",
+    "quota_left": "{{n}} of {{limit}} question(s) left today.",
+    "quota_none": "You have used all your questions for today. New questions at {{time}}."
   },
   "rules": {
     "search": "Search the rules",
@@ -170,7 +186,8 @@
       "interpretations": "Interpretations",
       "glossary": "Glossary",
       "feedback": "Reports",
-      "users": "Users"
+      "users": "Users",
+      "plans": "Plans"
     },
     "delete_confirm": "Delete permanently?",
     "language": "Language",
@@ -187,7 +204,11 @@
       "invited": "Invited",
       "blocked": "Blocked",
       "block": "Block",
-      "unblock": "Unblock"
+      "unblock": "Unblock",
+      "plan": "Plan",
+      "until": "Until",
+      "today": "Questions today",
+      "default_plan": "Default"
     },
     "feedback": {
       "none": "No reported answers",
@@ -223,6 +244,15 @@
       "new_source": "Add a source",
       "source_name": "Name",
       "priority": "Priority"
+    },
+    "plans": {
+      "name": "Name",
+      "daily": "Questions per day",
+      "unlimited": "Unlimited",
+      "accounts": "Accounts",
+      "default": "default",
+      "make_default": "Make default",
+      "help": "The default plan applies to new accounts and to those whose plan has ended. Empty = unlimited."
     }
   }
 }

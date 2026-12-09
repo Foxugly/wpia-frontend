@@ -21,5 +21,10 @@ export interface AccountOut {
      */
     is_superuser?: boolean;
     last_login?: string | null;
+    date_joined?: string;
+    plan?: number | null;
+    plan_until?: string | null;
+    readonly plan_in_force: string | null;
+    readonly questions_today: number;
 }
 

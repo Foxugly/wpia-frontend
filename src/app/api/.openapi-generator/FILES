@@ -17,6 +17,8 @@ api/feedback.service.ts
 api/feedback.serviceInterface.ts
 api/rules.service.ts
 api/rules.serviceInterface.ts
+api/usage.service.ts
+api/usage.serviceInterface.ts
 configuration.ts
 encoder.ts
 git_push.sh
@@ -57,12 +59,15 @@ model/patched-account-patch.ts
 model/patched-admin-feedback.ts
 model/patched-glossary.ts
 model/patched-interpretation.ts
+model/patched-plan.ts
 model/patched-source.ts
 model/patched-user.ts
 model/patched-version-patch.ts
+model/plan.ts
 model/preview-article.ts
 model/preview.ts
 model/refresh-request.ts
+model/register.ts
 model/role-enum.ts
 model/rule-version-detail.ts
 model/rule-version.ts
@@ -72,6 +77,7 @@ model/state-enum.ts
 model/token-refresh-response.ts
 model/token-response.ts
 model/ui-language-enum.ts
+model/usage.ts
 model/user.ts
 param.ts
 provide-api.ts
