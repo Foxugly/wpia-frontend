@@ -25,7 +25,9 @@
     "nav": {
       "chat": "Questions",
       "aria_main": "Main navigation",
-      "aria_mobile": "Mobile navigation"
+      "aria_mobile": "Mobile navigation",
+      "rules": "Rules",
+      "admin": "Administration"
     },
     "theme": {
       "toggle": "Toggle theme"
@@ -94,7 +96,17 @@
     "throttled": "Too many requests, try again in a moment.",
     "forbidden": "You are not allowed to do this.",
     "invalid_password": "Wrong password.",
-    "superadmin_protected": "The administrator account cannot be deleted."
+    "superadmin_protected": "The administrator account cannot be deleted.",
+    "ai_not_configured": "The assistant is not configured yet.",
+    "ai_unavailable": "The assistant is unavailable, try again later.",
+    "ai_refused": "The assistant cannot answer this question.",
+    "ai_bad_output": "The assistant's answer is unusable, try again.",
+    "file_too_large": "File too large.",
+    "invalid_file": "This file cannot be imported.",
+    "version_active": "Deactivate this version before deleting it.",
+    "embeddings_missing": "This version is not fully indexed yet.",
+    "version_not_ready": "This version is not ready.",
+    "account_exists": "An active account already exists for this address."
   },
   "account": {
     "first_name": "First name",
@@ -123,7 +135,92 @@
     "delete_confirm": "Delete permanently"
   },
   "chat": {
-    "empty_title": "Coming soon",
-    "empty_subtitle": "Questions about the rules will appear here."
+    "empty_title": "Ask your question about the rules",
+    "empty_subtitle": "The answer quotes the articles it relies on.",
+    "new": "New question",
+    "placeholder": "Your question",
+    "send": "Send",
+    "thinking": "Searching the rules…",
+    "not_covered": "The rules do not answer this question.",
+    "read_article": "Read the article",
+    "history": "My questions",
+    "delete_confirm": "Delete this conversation?",
+    "report": "Wrong answer",
+    "report_comment": "What is wrong? (optional) The administrator will see the question and the answer.",
+    "report_send": "Report",
+    "reported": "Reported",
+    "disclaimer": "The assistant can be wrong: only the rules are authoritative."
+  },
+  "rules": {
+    "search": "Search the rules",
+    "back": "Back to the rules",
+    "no_hit": "No article found",
+    "none": "No rules in force",
+    "versions": "Rulebooks",
+    "untitled": "Untitled",
+    "old_version": "This article is no longer in force.",
+    "parent": "Parent article",
+    "interpretations": "Interpretations"
+  },
+  "admin": {
+    "nav": {
+      "versions": "Rulebooks",
+      "interpretations": "Interpretations",
+      "glossary": "Glossary",
+      "feedback": "Reports",
+      "users": "Users"
+    },
+    "delete_confirm": "Delete permanently?",
+    "language": "Language",
+    "state": "Status",
+    "more": "Show more",
+    "refresh": "Refresh",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "users": {
+      "invite": "Invite someone",
+      "invite_send": "Send the invitation",
+      "search": "Search a user",
+      "active": "Active",
+      "invited": "Invited",
+      "blocked": "Blocked",
+      "block": "Block",
+      "unblock": "Unblock"
+    },
+    "feedback": {
+      "none": "No reported answers",
+      "handle": "Mark as handled",
+      "reopen": "Reopen"
+    },
+    "glossary": {
+      "term": "French term",
+      "synonyms": "French synonyms, separated by commas",
+      "english": "English terms, separated by commas"
+    },
+    "interpretations": {
+      "version": "Rulebook",
+      "number": "Article number",
+      "unknown_article": "No article has this number.",
+      "title": "Title",
+      "text": "Text",
+      "origin": "Origin (optional)"
+    },
+    "versions": {
+      "articles": "{{n}} articles",
+      "missing": "{{n}} passages to index",
+      "in_force": "In force",
+      "importing": "Importing",
+      "ready": "Ready",
+      "failed": "Failed",
+      "embed": "Index",
+      "import": "Import a rulebook",
+      "file": "File (preferably Markdown, or PDF)",
+      "source": "Source",
+      "edition": "Edition",
+      "preview": "Preview",
+      "new_source": "Add a source",
+      "source_name": "Name",
+      "priority": "Priority"
+    }
   }
 }

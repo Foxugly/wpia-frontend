@@ -1,0 +1,82 @@
+<app-page-header [title]="'chrome.nav.chat' | transloco" icon="pi-comments">
+  <p-button slot="right" icon="pi pi-plus" severity="secondary" [outlined]="true" [label]="'chat.new' | transloco" (onClick)="newQuestion()" />
+</app-page-header>
+
+<div class="chat">
+  <section class="chat__main">
+    @if (!messages().length && !current()) {
+      <app-empty-state icon="pi-comments" [title]="'chat.empty_title' | transloco" [subtitle]="'chat.empty_subtitle' | transloco" />
+    }
+    @for (m of messages(); track $index; let last = $last) {
+      <article class="msg" [class]="'msg--' + m.role">
+        @if (m.role === assistant && m.covered === false) {
+          <p class="not-covered"><i class="pi pi-info-circle" aria-hidden="true"></i> {{ 'chat.not_covered' | transloco }}</p>
+        }
+        <div class="msg__text">
+          @for (s of segments(m.text, m.citations); track $index) {
+            @if (s.citation; as citation) {
+              <button type="button" class="cite" [attr.aria-label]="citation.label" [attr.aria-expanded]="opened()?.message === m && opened()?.citation === citation" (click)="toggle(m, citation)">{{ citation.position }}</button>
+            } @else {
+              <span>{{ s.text }}</span>
+            }
+          }
+          @if (busy() && last && !m.text) {
+            <span class="thinking" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ 'chat.thinking' | transloco }}</span>
+          }
+        </div>
+        @if (opened(); as o) {
+          @if (o.message === m) {
+            <aside class="citation">
+              <strong>{{ o.citation.label }}</strong>
+              <blockquote>{{ o.citation.quote }}</blockquote>
+              @if (o.citation.article; as article) {
+                <a [routerLink]="['/rules/article', article]">{{ 'chat.read_article' | transloco }}</a>
+              }
+            </aside>
+          }
+        }
+        @if (m.role === assistant && m.id !== null) {
+          <footer class="msg__foot">
+            @if (m.reported) {
+              <span class="reported"><i class="pi pi-flag" aria-hidden="true"></i> {{ 'chat.reported' | transloco }}</span>
+            } @else if (reporting() === m.id) {
+              <form class="report-form" (ngSubmit)="report(m.id)">
+                <label [for]="'comment-' + m.id">{{ 'chat.report_comment' | transloco }}</label>
+                <textarea pTextarea [id]="'comment-' + m.id" name="comment" rows="2" maxlength="2000" [(ngModel)]="comment"></textarea>
+                <div class="report-form__actions">
+                  <p-button type="submit" size="small" [label]="'chat.report_send' | transloco" />
+                  <p-button size="small" severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="reporting.set(null)" />
+                </div>
+              </form>
+            } @else {
+              <p-button class="report" size="small" severity="secondary" [text]="true" icon="pi pi-flag" [label]="'chat.report' | transloco" (onClick)="startReport(m.id)" />
+            }
+          </footer>
+        }
+      </article>
+    }
+    @if (errorKey(); as key) {
+      <p-message severity="error" [text]="key | transloco" role="alert" />
+    }
+    <form class="ask" (ngSubmit)="send()">
+      <textarea pTextarea name="question" rows="2" [attr.maxlength]="maxQuestion" [(ngModel)]="question" [placeholder]="'chat.placeholder' | transloco" [attr.aria-label]="'chat.placeholder' | transloco" (keydown.enter)="onEnter($event)"></textarea>
+      <p-button type="submit" icon="pi pi-send" [ariaLabel]="'chat.send' | transloco" [loading]="busy()" />
+    </form>
+    <p class="disclaimer">{{ 'chat.disclaimer' | transloco }}</p>
+    <div #bottom></div>
+  </section>
+
+  @if (history().length) {
+    <nav class="history" [attr.aria-label]="'chat.history' | transloco">
+      <h2>{{ 'chat.history' | transloco }}</h2>
+      <ul>
+        @for (h of history(); track h.id) {
+          <li [class.active]="h.id === current()">
+            <a routerLink="/chat" [queryParams]="{ c: h.id }">{{ h.title }}</a>
+            <p-button size="small" severity="secondary" [text]="true" icon="pi pi-trash" [ariaLabel]="'common.delete' | transloco" (onClick)="remove(h)" />
+          </li>
+        }
+      </ul>
+    </nav>
+  }
+</div>

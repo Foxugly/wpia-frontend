@@ -1,18 +1,193 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ConfirmationService } from '@openng/optimus-ui/api';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { MessageModule } from '@openng/optimus-ui/message';
+import { TextareaModule } from '@openng/optimus-ui/textarea';
+import { Subscription } from 'rxjs';
 
+import { Citation, Conversation, ConversationsService, FeedbackService, Message, RoleEnum } from '../../api';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { apiErrorKey } from '../../shared/errors/api-errors';
+import { AskStream } from './ask-stream';
+import { segments } from './segments';
 
-/** `/chat`: the questions (skeleton). */
+type Shown = Pick<Message, 'role' | 'text' | 'covered' | 'citations' | 'reported'> & { id: number | null };
+
+/** `/chat?c=<conversation>`: ask, read the sources, find old questions again. */
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [TranslocoPipe, EmptyStateComponent, PageHeaderComponent],
-  template: `
-    <app-page-header [title]="'chrome.nav.chat' | transloco" icon="pi-comments" />
-    <app-empty-state icon="comments" [title]="'chat.empty_title' | transloco" [subtitle]="'chat.empty_subtitle' | transloco" />
-  `,
+  imports: [FormsModule, RouterLink, TranslocoPipe, ButtonModule, MessageModule, TextareaModule, EmptyStateComponent, PageHeaderComponent],
+  templateUrl: './chat.component.html',
+  styleUrl: './chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChatComponent {}
+export class ChatComponent {
+  private readonly stream = inject(AskStream);
+  private readonly conversationsApi = inject(ConversationsService);
+  private readonly feedbackApi = inject(FeedbackService);
+  private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmationService);
+  private readonly i18n = inject(TranslocoService);
+  private readonly bottom = viewChild<ElementRef<HTMLElement>>('bottom');
+
+  /** `?c=`: the conversation to show; none = a new one. */
+  readonly c = input<string>();
+
+  protected readonly maxQuestion = 1000;
+  protected readonly segments = segments;
+  protected readonly assistant = RoleEnum.Assistant;
+  protected readonly history = signal<Conversation[]>([]);
+  protected readonly messages = signal<Shown[]>([]);
+  protected readonly busy = signal(false);
+  protected readonly errorKey = signal<string | null>(null);
+  /** The opened citation, with the message it belongs to. */
+  protected readonly opened = signal<{ message: Shown; citation: Citation } | null>(null);
+  protected readonly reporting = signal<number | null>(null);
+  protected readonly current = signal<number | null>(null);
+  protected readonly question = signal('');
+  protected comment = '';
+
+  /** The answer being read, or the conversation being loaded. */
+  private running?: Subscription;
+
+  constructor() {
+    this.loadHistory();
+    inject(DestroyRef).onDestroy(() => this.running?.unsubscribe());
+    effect(() => {
+      const id = Number(this.c()) || null;
+      untracked(() => {
+        if (id !== this.current()) this.open(id);
+      });
+    });
+  }
+
+  protected send(): void {
+    const question = this.question().trim();
+    if (!question || this.busy()) return;
+    this.running?.unsubscribe();
+    this.question.set('');
+    this.errorKey.set(null);
+    this.busy.set(true);
+    const common = { id: null, covered: null, citations: [], reported: false };
+    this.messages.update((list) => [
+      ...list,
+      { ...common, role: RoleEnum.User, text: question },
+      { ...common, role: RoleEnum.Assistant, text: '' },
+    ]);
+    this.scroll();
+    this.running = this.stream.ask(question, this.current()).subscribe({
+      next: (event) => {
+        if (event.kind === 'start') this.started(event.conversation);
+        else if (event.kind === 'delta') this.replaceLast((m) => ({ ...m, text: m.text + event.text }));
+        else if (event.kind === 'done') {
+          this.replaceLast(() => event.message);
+          this.busy.set(false);
+          this.loadHistory();
+        } else this.failed(question, new HttpErrorResponse({ status: 502, error: { code: event.code } }));
+      },
+      error: (err: unknown) => this.failed(question, err),
+    });
+  }
+
+  protected onEnter(event: Event): void {
+    const key = event as KeyboardEvent;
+    if (key.shiftKey || key.isComposing) return;
+    event.preventDefault();
+    this.send();
+  }
+
+  protected newQuestion(): void {
+    if (this.c()) void this.router.navigate(['/chat']);
+    else this.open(null);
+  }
+
+  protected remove(conversation: Conversation): void {
+    this.confirm.confirm({
+      header: conversation.title,
+      message: this.i18n.translate('chat.delete_confirm'),
+      acceptLabel: this.i18n.translate('common.delete'),
+      rejectLabel: this.i18n.translate('common.cancel'),
+      accept: () =>
+        this.conversationsApi.conversationsDestroy({ id: conversation.id }).subscribe({
+          next: () => {
+            this.history.update((list) => list.filter((c) => c.id !== conversation.id));
+            if (this.current() === conversation.id) this.newQuestion();
+          },
+          error: (err: unknown) => this.errorKey.set(apiErrorKey(err)),
+        }),
+    });
+  }
+
+  protected toggle(message: Shown, citation: Citation): void {
+    this.opened.update((o) => (o?.message === message && o.citation === citation ? null : { message, citation }));
+  }
+
+  protected startReport(id: number): void {
+    this.comment = '';
+    this.reporting.set(id);
+  }
+
+  protected report(id: number): void {
+    this.feedbackApi.feedback({ feedback: { message: id, comment: this.comment.trim() } }).subscribe({
+      next: () => {
+        this.reporting.set(null);
+        this.messages.update((list) => list.map((m) => (m.id === id ? { ...m, reported: true } : m)));
+      },
+      error: (err: unknown) => this.errorKey.set(apiErrorKey(err)),
+    });
+  }
+
+  private open(id: number | null): void {
+    this.running?.unsubscribe();
+    this.busy.set(false);
+    this.errorKey.set(null);
+    this.opened.set(null);
+    this.reporting.set(null);
+    this.messages.set([]);
+    this.current.set(id);
+    if (id === null) return;
+    this.running = this.conversationsApi.conversationsRetrieve({ id }).subscribe({
+      next: (conversation) => {
+        this.messages.set(conversation.messages);
+        this.scroll();
+      },
+      error: (err: unknown) => this.errorKey.set(apiErrorKey(err)),
+    });
+  }
+
+  private started(id: number): void {
+    if (this.current() === id) return;
+    this.current.set(id);
+    void this.router.navigate(['/chat'], { queryParams: { c: id }, replaceUrl: true });
+  }
+
+  /** The question goes back to the box. */
+  private failed(question: string, err: unknown): void {
+    this.busy.set(false);
+    this.messages.update((list) => list.slice(0, -2));
+    this.question.update((typed) => typed || question);
+    this.errorKey.set(apiErrorKey(err));
+  }
+
+  private replaceLast(change: (m: Shown) => Shown): void {
+    this.messages.update((list) => [...list.slice(0, -1), change(list[list.length - 1])]);
+  }
+
+  /** The history is an extra: the page works without it. */
+  private loadHistory(): void {
+    this.conversationsApi.conversationsList({ pageSize: 100 }).subscribe({
+      next: (page) => this.history.set(page.results),
+      error: () => undefined,
+    });
+  }
+
+  private scroll(): void {
+    setTimeout(() => this.bottom()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
+  }
+}

@@ -1,0 +1,29 @@
+.chat { display: flex; align-items: flex-start; gap: 1.5rem; }
+.chat__main { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.msg { padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.msg--user { justify-self: end; max-width: 85%; border-color: var(--accent); }
+.msg__text { line-height: 1.6; overflow-wrap: anywhere; }
+.msg__text span { white-space: pre-wrap; }
+.msg__foot { margin-top: 0.5rem; }
+.thinking, .reported, .disclaimer { color: var(--muted); font-size: 0.85rem; }
+.disclaimer { margin: 0; text-align: center; }
+.not-covered { margin: 0 0 0.5rem; font-weight: 600; color: var(--muted); }
+.cite { min-width: 1.5rem; margin: 0 0.1rem; padding: 0 0.35rem; border: 0; border-radius: var(--radius); background: var(--accent-soft); color: #065f46; font: inherit; font-size: 0.75rem; font-weight: 700; line-height: 1.5rem; cursor: pointer; }
+.cite:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.citation { margin-top: 0.75rem; padding: 0.75rem 1rem; border-left: 3px solid var(--accent); background: var(--surface-2); }
+.citation blockquote { margin: 0.5rem 0; white-space: pre-wrap; }
+.report-form { display: grid; gap: 0.35rem; max-width: 32rem; }
+.report-form__actions { display: flex; gap: 0.5rem; }
+.ask { position: sticky; bottom: 0.5rem; display: flex; gap: 0.5rem; align-items: flex-end; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.ask textarea { flex: 1; min-width: 0; resize: vertical; }
+.history { flex: 0 0 17rem; max-height: 75vh; overflow-y: auto; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.history h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+.history ul { margin: 0; padding: 0; list-style: none; }
+.history li { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; }
+.history li a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); }
+.history li.active a { color: var(--accent-strong); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .chat { flex-direction: column; align-items: stretch; }
+  .history { flex: none; max-height: none; }
+}

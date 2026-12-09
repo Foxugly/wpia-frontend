@@ -25,7 +25,9 @@
     "nav": {
       "chat": "Vragen",
       "aria_main": "Hoofdnavigatie",
-      "aria_mobile": "Mobiele navigatie"
+      "aria_mobile": "Mobiele navigatie",
+      "rules": "Reglement",
+      "admin": "Beheer"
     },
     "theme": {
       "toggle": "Thema wisselen"
@@ -94,7 +96,17 @@
     "throttled": "Te veel verzoeken, probeer het zo opnieuw.",
     "forbidden": "U hebt niet het recht om dit te doen.",
     "invalid_password": "Onjuist wachtwoord.",
-    "superadmin_protected": "Het beheerdersaccount kan niet worden verwijderd."
+    "superadmin_protected": "Het beheerdersaccount kan niet worden verwijderd.",
+    "ai_not_configured": "De assistent is nog niet geconfigureerd.",
+    "ai_unavailable": "De assistent is niet beschikbaar, probeer later opnieuw.",
+    "ai_refused": "De assistent kan deze vraag niet beantwoorden.",
+    "ai_bad_output": "Het antwoord van de assistent is onbruikbaar, probeer opnieuw.",
+    "file_too_large": "Bestand te groot.",
+    "invalid_file": "Dit bestand kan niet worden geïmporteerd.",
+    "version_active": "Deactiveer deze versie voor je ze verwijdert.",
+    "embeddings_missing": "De indexering van deze versie is niet klaar.",
+    "version_not_ready": "Deze versie is niet klaar.",
+    "account_exists": "Er bestaat al een actief account voor dit adres."
   },
   "account": {
     "first_name": "Voornaam",
@@ -123,7 +135,92 @@
     "delete_confirm": "Definitief verwijderen"
   },
   "chat": {
-    "empty_title": "Binnenkort beschikbaar",
-    "empty_subtitle": "Hier komen de vragen over het reglement."
+    "empty_title": "Stel je vraag over het reglement",
+    "empty_subtitle": "Het antwoord citeert de artikelen waarop het steunt.",
+    "new": "Nieuwe vraag",
+    "placeholder": "Je vraag",
+    "send": "Versturen",
+    "thinking": "Zoeken in het reglement…",
+    "not_covered": "Het reglement beantwoordt deze vraag niet.",
+    "read_article": "Artikel lezen",
+    "history": "Mijn vragen",
+    "delete_confirm": "Dit gesprek verwijderen?",
+    "report": "Onjuist antwoord",
+    "report_comment": "Wat is onjuist? (optioneel) De beheerder ziet de vraag en het antwoord.",
+    "report_send": "Melden",
+    "reported": "Gemeld",
+    "disclaimer": "De assistent kan zich vergissen: alleen het reglement is bindend."
+  },
+  "rules": {
+    "search": "Zoeken in het reglement",
+    "back": "Terug naar het reglement",
+    "no_hit": "Geen artikel gevonden",
+    "none": "Geen geldend reglement",
+    "versions": "Reglementen",
+    "untitled": "Zonder titel",
+    "old_version": "Dit artikel is niet meer van kracht.",
+    "parent": "Bovenliggend artikel",
+    "interpretations": "Interpretaties"
+  },
+  "admin": {
+    "nav": {
+      "versions": "Reglementen",
+      "interpretations": "Interpretaties",
+      "glossary": "Woordenlijst",
+      "feedback": "Meldingen",
+      "users": "Gebruikers"
+    },
+    "delete_confirm": "Definitief verwijderen?",
+    "language": "Taal",
+    "state": "Status",
+    "more": "Meer tonen",
+    "refresh": "Vernieuwen",
+    "activate": "Activeren",
+    "deactivate": "Deactiveren",
+    "users": {
+      "invite": "Iemand uitnodigen",
+      "invite_send": "Uitnodiging versturen",
+      "search": "Gebruiker zoeken",
+      "active": "Actief",
+      "invited": "Uitgenodigd",
+      "blocked": "Geblokkeerd",
+      "block": "Blokkeren",
+      "unblock": "Deblokkeren"
+    },
+    "feedback": {
+      "none": "Geen gemelde antwoorden",
+      "handle": "Als behandeld markeren",
+      "reopen": "Heropenen"
+    },
+    "glossary": {
+      "term": "Franse term",
+      "synonyms": "Franse synoniemen, gescheiden door komma's",
+      "english": "Engelse termen, gescheiden door komma's"
+    },
+    "interpretations": {
+      "version": "Reglement",
+      "number": "Artikelnummer",
+      "unknown_article": "Geen artikel met dit nummer.",
+      "title": "Titel",
+      "text": "Tekst",
+      "origin": "Oorsprong (optioneel)"
+    },
+    "versions": {
+      "articles": "{{n}} artikelen",
+      "missing": "{{n}} te indexeren passages",
+      "in_force": "Van kracht",
+      "importing": "Bezig met importeren",
+      "ready": "Klaar",
+      "failed": "Mislukt",
+      "embed": "Indexeren",
+      "import": "Reglement importeren",
+      "file": "Bestand (bij voorkeur Markdown, of PDF)",
+      "source": "Bron",
+      "edition": "Editie",
+      "preview": "Voorbeeld",
+      "new_source": "Bron toevoegen",
+      "source_name": "Naam",
+      "priority": "Prioriteit"
+    }
   }
 }
