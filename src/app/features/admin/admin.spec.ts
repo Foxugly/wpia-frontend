@@ -10,6 +10,7 @@ import { adminGuard } from './admin.guard';
 import { FeedbackComponent } from './feedback.component';
 import { GlossaryComponent } from './glossary.component';
 import { InterpretationsComponent } from './interpretations.component';
+import { PlansComponent, dailyLimit } from './plans.component';
 import { UsersComponent } from './users.component';
 import { VersionsComponent } from './versions.component';
 
@@ -81,6 +82,47 @@ describe('administration', () => {
     const req = await t.answer('/admin/users/4/', { ...ann, is_active: false });
     expect(req.body).toEqual({ is_active: false });
     expect(t.el.querySelector('.unblock')).not.toBeNull();
+  });
+
+  it('sets the plan of an account', async () => {
+    const t = await setup(UsersComponent);
+    const ann = { id: 4, email: 'ann@x.be', invited: false, is_active: true, is_superuser: false, plan: null, plan_until: null, plan_in_force: 'Gratuit', questions_today: 3 };
+    await t.answer('/admin/plans/', [{ id: 3, name: 'Pro', daily_questions: 50, is_default: false, users: 0 }]);
+    await t.answer('/admin/users/', page([ann]));
+    expect(t.el.querySelector('tbody')!.textContent).toContain('Gratuit');
+    const select = t.el.querySelector<HTMLSelectElement>('select.plan')!;
+    select.value = select.options[1].value;
+    select.dispatchEvent(new Event('change'));
+    const req = await t.answer('/admin/users/4/', { ...ann, plan: 3, plan_in_force: 'Pro' });
+    expect(req.body).toEqual({ plan: 3 });
+    const until = t.el.querySelector<HTMLInputElement>('input.until')!;
+    until.value = '2031-01-31';
+    until.dispatchEvent(new Event('change'));
+    const req2 = await t.answer('/admin/users/4/', { ...ann, plan: 3, plan_until: '2031-01-31' });
+    expect(req2.body).toEqual({ plan_until: '2031-01-31' });
+  });
+
+  it('edits the plans', async () => {
+    const t = await setup(PlansComponent);
+    const free = { id: 1, name: 'Gratuit', daily_questions: 5, is_default: true, position: 0, users: 2 };
+    const pro = { id: 3, name: 'Pro', daily_questions: 50, is_default: false, position: 2, users: 0 };
+    await t.answer('/admin/plans/', [free, { ...pro, id: 4, name: 'Ultimate', daily_questions: null }]);
+    expect(t.el.textContent).toContain('Illimité');
+    expect(t.el.querySelectorAll('.make-default').length).toBe(1);
+    t.type('#p-name', ' Club ');
+    t.type('#p-daily', '20');
+    t.submit('form');
+    const req = t.http.expectOne(`${ADMIN}plans/`);
+    expect([req.request.method, req.request.body]).toEqual(['POST', { name: 'Club', daily_questions: 20 }]);
+    req.flush({ ...pro, id: 5, name: 'Club', daily_questions: 20 });
+    await t.answer('/admin/plans/', [free, { ...pro, id: 4, name: 'Ultimate', daily_questions: null }]);
+    t.click('.make-default button');
+    const made = t.http.expectOne((r) => r.url.endsWith('/admin/plans/4/'));
+    expect([made.request.method, made.request.body]).toEqual(['PATCH', { is_default: true }]);
+  });
+
+  it('reads an empty limit as unlimited', () => {
+    expect([dailyLimit(''), dailyLimit(' '), dailyLimit('7'), dailyLimit('-2')]).toEqual([null, null, 7, 0]);
   });
 
   it('handles a reported answer', async () => {

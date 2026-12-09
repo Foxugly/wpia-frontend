@@ -85,6 +85,28 @@ describe('ChatComponent', () => {
     expect(asked[1]).toEqual(['kicks', 7]);
   });
 
+  it('shows the questions left today, and when they come back', async () => {
+    const { el, http, flush, send } = await setup();
+    const usage = (remaining: number) => ({ plan: 'Gratuit', limit: 5, used: 5 - remaining, remaining, resets_at: '2030-01-02T00:00:00+01:00' });
+    http.expectOne((r) => r.url.endsWith('/usage/')).flush(usage(2));
+    await flush();
+    expect(el.querySelector('.quota')!.textContent).toContain('2 question(s) sur 5');
+    await send('splashes');
+    streams[0].next({ kind: 'done', message: ANSWER as never });
+    streams[0].complete();
+    await flush();
+    http.expectOne((r) => r.url.endsWith('/usage/')).flush(usage(0));
+    await flush();
+    expect(el.querySelector('.quota.empty')!.textContent).toContain('toutes vos questions');
+  });
+
+  it('shows no counter without a limit', async () => {
+    const { el, http, flush } = await setup();
+    http.expectOne((r) => r.url.endsWith('/usage/')).flush({ plan: null, limit: null, used: 3, remaining: null, resets_at: '2030-01-02T00:00:00Z' });
+    await flush();
+    expect(el.querySelector('.quota')).toBeNull();
+  });
+
   it('says so and gives the question back on failure', async () => {
     const { el, flush, send } = await setup();
     await send('splashes');

@@ -22,6 +22,7 @@ import { MfaSetupResponse } from '../model/models';
 import { MfaToken } from '../model/models';
 import { PatchedUser } from '../model/models';
 import { RefreshRequest } from '../model/models';
+import { Register } from '../model/models';
 import { SetPassword } from '../model/models';
 import { TokenRefreshResponse } from '../model/models';
 import { TokenResponse } from '../model/models';
@@ -72,6 +73,10 @@ export interface AuthPasswordResetConfirmRequestParams {
 
 export interface AuthRefreshRequestParams {
     refreshRequest?: RefreshRequest;
+}
+
+export interface AuthRegisterRequestParams {
+    register: Register;
 }
 
 
@@ -173,5 +178,13 @@ export interface AuthServiceInterface {
 * @param requestParameters
      */
     authRefresh(requestParameters: AuthRefreshRequestParams, extraHttpRequestParams?: any): Observable<TokenRefreshResponse>;
+
+    /**
+     * 
+     * 
+     * @endpoint post /api/v1/auth/register/
+* @param requestParameters
+     */
+    authRegister(requestParameters: AuthRegisterRequestParams, extraHttpRequestParams?: any): Observable<Detail>;
 
 }

@@ -25,8 +25,10 @@ import { PatchedAccountPatch } from '../model/models';
 import { PatchedAdminFeedback } from '../model/models';
 import { PatchedGlossary } from '../model/models';
 import { PatchedInterpretation } from '../model/models';
+import { PatchedPlan } from '../model/models';
 import { PatchedSource } from '../model/models';
 import { PatchedVersionPatch } from '../model/models';
+import { Plan } from '../model/models';
 import { Preview } from '../model/models';
 import { Source } from '../model/models';
 
@@ -80,6 +82,23 @@ export interface AdminInterpretationsPartialUpdateRequestParams {
 }
 
 export interface AdminInterpretationsRetrieveRequestParams {
+    id: number;
+}
+
+export interface AdminPlansCreateRequestParams {
+    plan: Plan;
+}
+
+export interface AdminPlansDestroyRequestParams {
+    id: number;
+}
+
+export interface AdminPlansPartialUpdateRequestParams {
+    id: number;
+    patchedPlan?: PatchedPlan;
+}
+
+export interface AdminPlansRetrieveRequestParams {
     id: number;
 }
 
@@ -232,6 +251,45 @@ export interface AdminServiceInterface {
 * @param requestParameters
      */
     adminInterpretationsRetrieve(requestParameters: AdminInterpretationsRetrieveRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
+     * 
+     * @endpoint post /api/v1/admin/plans/
+* @param requestParameters
+     */
+    adminPlansCreate(requestParameters: AdminPlansCreateRequestParams, extraHttpRequestParams?: any): Observable<Plan>;
+
+    /**
+     * 
+     * 
+     * @endpoint delete /api/v1/admin/plans/{id}/
+* @param requestParameters
+     */
+    adminPlansDestroy(requestParameters: AdminPlansDestroyRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/plans/
+*/
+    adminPlansList(extraHttpRequestParams?: any): Observable<Array<Plan>>;
+
+    /**
+     * 
+     * 
+     * @endpoint patch /api/v1/admin/plans/{id}/
+* @param requestParameters
+     */
+    adminPlansPartialUpdate(requestParameters: AdminPlansPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<Plan>;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/plans/{id}/
+* @param requestParameters
+     */
+    adminPlansRetrieve(requestParameters: AdminPlansRetrieveRequestParams, extraHttpRequestParams?: any): Observable<Plan>;
 
     /**
      * 

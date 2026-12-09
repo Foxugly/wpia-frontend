@@ -19,4 +19,7 @@ export * from './feedback.serviceInterface';
 export * from './rules.service';
 import { RulesService } from './rules.service';
 export * from './rules.serviceInterface';
-export const APIS = [AdminService, ArticlesService, AskService, AuthService, ConversationsService, FeedbackService, RulesService];
+export * from './usage.service';
+import { UsageService } from './usage.service';
+export * from './usage.serviceInterface';
+export const APIS = [AdminService, ArticlesService, AskService, AuthService, ConversationsService, FeedbackService, RulesService, UsageService];

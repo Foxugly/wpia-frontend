@@ -5,10 +5,10 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
-import { AccountOut, AdminService, UiLanguageEnum } from '../../api';
+import { AccountOut, AdminService, PatchedAccountPatch, Plan, UiLanguageEnum } from '../../api';
 import { AdminPage } from './admin-page';
 
-/** `/admin/users`: invite, find, block an account. */
+/** `/admin/users`: invite, find, block an account, choose its plan. */
 @Component({
   selector: 'app-admin-users',
   standalone: true,
@@ -31,12 +31,33 @@ import { AdminPage } from './admin-page';
     </form>
     <div class="admin-table">
       <table>
-        <thead><tr><th>{{ 'login.email' | transloco }}</th><th>{{ 'admin.state' | transloco }}</th><th></th></tr></thead>
+        <thead>
+          <tr>
+            <th>{{ 'login.email' | transloco }}</th><th>{{ 'admin.state' | transloco }}</th>
+            <th>{{ 'admin.users.plan' | transloco }}</th><th>{{ 'admin.users.until' | transloco }}</th>
+            <th>{{ 'admin.users.today' | transloco }}</th><th></th>
+          </tr>
+        </thead>
         <tbody>
           @for (a of accounts(); track a.id) {
             <tr>
               <td>{{ a.email }}<br /><span class="muted">{{ a.first_name }} {{ a.last_name }}</span></td>
               <td>{{ 'admin.users.' + (a.is_active ? 'active' : a.invited ? 'invited' : 'blocked') | transloco }}</td>
+              @if (a.is_superuser) {
+                <td colspan="2" class="muted">{{ 'admin.plans.unlimited' | transloco }}</td>
+              } @else {
+                <td>
+                  <select class="plan" [ngModel]="a.plan ?? null" (ngModelChange)="update(a, { plan: $event })" [attr.aria-label]="'admin.users.plan' | transloco">
+                    <option [ngValue]="null">{{ 'admin.users.default_plan' | transloco }}</option>
+                    @for (p of plans(); track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+                  </select>
+                  @if (a.plan_in_force) { <br /><span class="muted">{{ a.plan_in_force }}</span> }
+                </td>
+                <td>
+                  <input class="until" type="date" [value]="a.plan_until ?? ''" (change)="update(a, { plan_until: $any($event.target).value || null })" [attr.aria-label]="'admin.users.until' | transloco" />
+                </td>
+              }
+              <td>{{ a.questions_today }}</td>
               <td>
                 @if (!a.is_superuser) {
                   @if (a.is_active) {
@@ -60,6 +81,7 @@ export class UsersComponent extends AdminPage {
   private readonly api = inject(AdminService);
   protected readonly languages = Object.values(UiLanguageEnum);
   protected readonly accounts = signal<AccountOut[]>([]);
+  protected readonly plans = signal<Plan[]>([]);
   protected readonly count = signal(0);
   protected email = '';
   protected language: UiLanguageEnum = UiLanguageEnum.Fr;
@@ -69,6 +91,7 @@ export class UsersComponent extends AdminPage {
   constructor() {
     super();
     this.search();
+    this.load(this.api.adminPlansList(), (list) => this.plans.set(list));
   }
 
   protected search(): void {
@@ -91,7 +114,11 @@ export class UsersComponent extends AdminPage {
   }
 
   protected setActive(account: AccountOut, is_active: boolean): void {
-    this.save(this.api.adminUsersUpdate({ userId: account.id, patchedAccountPatch: { is_active } }), (updated) =>
+    this.update(account, { is_active });
+  }
+
+  protected update(account: AccountOut, patchedAccountPatch: PatchedAccountPatch): void {
+    this.save(this.api.adminUsersUpdate({ userId: account.id, patchedAccountPatch }), (updated) =>
       this.accounts.update((list) => list.map((a) => (a.id === updated.id ? updated : a))),
     );
   }

@@ -108,7 +108,11 @@
     "version_not_ready": "Esta versión no está lista.",
     "account_exists": "Ya existe una cuenta activa para esta dirección.",
     "too_many_asks": "Espera a que terminen las respuestas en curso.",
-    "interpretations_lost": "En este archivo faltan artículos que tienen interpretaciones."
+    "interpretations_lost": "En este archivo faltan artículos que tienen interpretaciones.",
+    "quota_exceeded": "Has usado todas tus preguntas de hoy. Vuelve mañana.",
+    "service_busy": "El asistente ha alcanzado su límite diario para las cuentas gratuitas. Vuelve mañana.",
+    "plan_in_use": "Algunas cuentas todavía tienen este plan.",
+    "default_plan_required": "Siempre debe haber un plan por defecto: elige otro primero."
   },
   "account": {
     "first_name": "Nombre",
@@ -128,7 +132,17 @@
     "reset_done": "Su contraseña ha sido cambiada.",
     "invite_title": "Activar mi cuenta",
     "invite_done": "Su cuenta está activada. Ya puede iniciar sesión.",
-    "invite_expired": "¿El enlace ha caducado? Pida una nueva invitación al administrador."
+    "invite_expired": "¿El enlace ha caducado? Pida una nueva invitación al administrador.",
+    "register_title": "Crear una cuenta",
+    "register_intro": "Indica tu dirección: recibirás un enlace para confirmarla y elegir tu contraseña.",
+    "register_submit": "Recibir el enlace",
+    "register_sent": "Enviado. Abre el enlace del correo para confirmar tu dirección y elegir tu contraseña.",
+    "have_account": "¿Ya tienes una cuenta? Inicia sesión",
+    "no_account": "¿Aún no tienes cuenta?",
+    "register_link": "Crear una cuenta",
+    "signup_title": "Confirmar mi registro",
+    "signup_done": "Tu dirección está confirmada y tu cuenta activa. Ya puedes iniciar sesión.",
+    "signup_expired": "¿Ha caducado el enlace? Regístrate de nuevo para recibir otro."
   },
   "profile": {
     "change_password": "Cambiar la contraseña",
@@ -151,7 +165,9 @@
     "report_comment": "¿Qué es incorrecto? (opcional) El administrador verá la pregunta y la respuesta.",
     "report_send": "Notificar",
     "reported": "Notificada",
-    "disclaimer": "El asistente puede equivocarse: solo el reglamento es válido."
+    "disclaimer": "El asistente puede equivocarse: solo el reglamento es válido.",
+    "quota_left": "Te quedan {{n}} de {{limit}} preguntas hoy.",
+    "quota_none": "Has usado todas tus preguntas de hoy. Nuevas preguntas a las {{time}}."
   },
   "rules": {
     "search": "Buscar en el reglamento",
@@ -170,7 +186,8 @@
       "interpretations": "Interpretaciones",
       "glossary": "Glosario",
       "feedback": "Notificaciones",
-      "users": "Usuarios"
+      "users": "Usuarios",
+      "plans": "Planes"
     },
     "delete_confirm": "¿Eliminar definitivamente?",
     "language": "Idioma",
@@ -187,7 +204,11 @@
       "invited": "Invitado",
       "blocked": "Bloqueado",
       "block": "Bloquear",
-      "unblock": "Desbloquear"
+      "unblock": "Desbloquear",
+      "plan": "Plan",
+      "until": "Hasta el",
+      "today": "Preguntas hoy",
+      "default_plan": "Por defecto"
     },
     "feedback": {
       "none": "Ninguna respuesta notificada",
@@ -223,6 +244,15 @@
       "new_source": "Añadir una fuente",
       "source_name": "Nombre",
       "priority": "Prioridad"
+    },
+    "plans": {
+      "name": "Nombre",
+      "daily": "Preguntas al día",
+      "unlimited": "Ilimitado",
+      "accounts": "Cuentas",
+      "default": "por defecto",
+      "make_default": "Por defecto",
+      "help": "El plan por defecto se aplica a las cuentas nuevas y a aquellas cuyo plan ha terminado. Campo vacío = ilimitado."
     }
   }
 }

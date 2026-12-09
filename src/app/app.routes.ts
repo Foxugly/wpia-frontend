@@ -62,6 +62,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/admin/users.component').then((m) => m.UsersComponent),
             data: { titleKey: 'admin.nav.users' },
           },
+          {
+            path: 'plans',
+            loadComponent: () => import('./features/admin/plans.component').then((m) => m.PlansComponent),
+            data: { titleKey: 'admin.nav.plans' },
+          },
         ],
       },
       {
@@ -95,8 +100,22 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/auth/account/forgot-password.component').then((m) => m.ForgotPasswordComponent),
       },
+      {
+        path: 'register',
+        data: { titleKey: 'account.register_title' },
+        loadComponent: () => import('./features/auth/account/register.component').then((m) => m.RegisterComponent),
+      },
       // Links in the mails carry the user's language: /<lang>/invite/<key>
       { path: ':lang/invite/:key', data: { titleKey: 'account.invite_title', invite: true }, loadComponent: setPassword },
+      // Registration: the same key as an invitation, its own words.
+      { path: ':lang/signup/:key', data: { titleKey: 'account.signup_title', invite: true, signup: true }, loadComponent: setPassword },
+      // « You already have an account »: the mail points here.
+      {
+        path: ':lang/forgot-password',
+        data: { titleKey: 'account.forgot_title' },
+        loadComponent: () =>
+          import('./features/auth/account/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+      },
       { path: ':lang/reset/:key', data: { titleKey: 'account.reset_title' }, loadComponent: setPassword },
     ],
   },

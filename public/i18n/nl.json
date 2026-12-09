@@ -108,7 +108,11 @@
     "version_not_ready": "Deze versie is niet klaar.",
     "account_exists": "Er bestaat al een actief account voor dit adres.",
     "too_many_asks": "Wacht tot de lopende antwoorden klaar zijn.",
-    "interpretations_lost": "In dit bestand ontbreken artikels met interpretaties."
+    "interpretations_lost": "In dit bestand ontbreken artikels met interpretaties.",
+    "quota_exceeded": "U hebt al uw vragen van vandaag gebruikt. Kom morgen terug.",
+    "service_busy": "De assistent heeft zijn daglimiet voor gratis accounts bereikt. Kom morgen terug.",
+    "plan_in_use": "Er zijn nog accounts met deze formule.",
+    "default_plan_required": "Er is altijd een standaardformule nodig: kies eerst een andere."
   },
   "account": {
     "first_name": "Voornaam",
@@ -128,7 +132,17 @@
     "reset_done": "Uw wachtwoord is gewijzigd.",
     "invite_title": "Mijn account activeren",
     "invite_done": "Uw account is geactiveerd. U kunt zich aanmelden.",
-    "invite_expired": "Link verlopen? Vraag de beheerder om een nieuwe uitnodiging."
+    "invite_expired": "Link verlopen? Vraag de beheerder om een nieuwe uitnodiging.",
+    "register_title": "Account aanmaken",
+    "register_intro": "Geef uw adres op: u krijgt een link om het te bevestigen en uw wachtwoord te kiezen.",
+    "register_submit": "Link ontvangen",
+    "register_sent": "Verzonden. Open de link in de e-mail om uw adres te bevestigen en uw wachtwoord te kiezen.",
+    "have_account": "Al een account? Aanmelden",
+    "no_account": "Nog geen account?",
+    "register_link": "Account aanmaken",
+    "signup_title": "Mijn inschrijving bevestigen",
+    "signup_done": "Uw adres is bevestigd en uw account is actief. U kunt zich aanmelden.",
+    "signup_expired": "Link verlopen? Schrijf u opnieuw in om een nieuwe te krijgen."
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen",
@@ -151,7 +165,9 @@
     "report_comment": "Wat is onjuist? (optioneel) De beheerder ziet de vraag en het antwoord.",
     "report_send": "Melden",
     "reported": "Gemeld",
-    "disclaimer": "De assistent kan zich vergissen: alleen het reglement is bindend."
+    "disclaimer": "De assistent kan zich vergissen: alleen het reglement is bindend.",
+    "quota_left": "U hebt vandaag nog {{n}} van {{limit}} vraag/vragen.",
+    "quota_none": "U hebt al uw vragen van vandaag gebruikt. Nieuwe vragen om {{time}}."
   },
   "rules": {
     "search": "Zoeken in het reglement",
@@ -170,7 +186,8 @@
       "interpretations": "Interpretaties",
       "glossary": "Woordenlijst",
       "feedback": "Meldingen",
-      "users": "Gebruikers"
+      "users": "Gebruikers",
+      "plans": "Formules"
     },
     "delete_confirm": "Definitief verwijderen?",
     "language": "Taal",
@@ -187,7 +204,11 @@
       "invited": "Uitgenodigd",
       "blocked": "Geblokkeerd",
       "block": "Blokkeren",
-      "unblock": "Deblokkeren"
+      "unblock": "Deblokkeren",
+      "plan": "Formule",
+      "until": "Tot",
+      "today": "Vragen vandaag",
+      "default_plan": "Standaard"
     },
     "feedback": {
       "none": "Geen gemelde antwoorden",
@@ -223,6 +244,15 @@
       "new_source": "Bron toevoegen",
       "source_name": "Naam",
       "priority": "Prioriteit"
+    },
+    "plans": {
+      "name": "Naam",
+      "daily": "Vragen per dag",
+      "unlimited": "Onbeperkt",
+      "accounts": "Accounts",
+      "default": "standaard",
+      "make_default": "Standaard",
+      "help": "De standaardformule geldt voor nieuwe accounts en voor accounts waarvan de formule afgelopen is. Leeg veld = onbeperkt."
     }
   }
 }

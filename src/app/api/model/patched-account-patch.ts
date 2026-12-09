@@ -11,5 +11,7 @@
 
 export interface PatchedAccountPatch { 
     is_active?: boolean;
+    plan?: number | null;
+    plan_until?: string | null;
 }
 

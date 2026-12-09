@@ -108,7 +108,11 @@
     "version_not_ready": "Questa versione non è pronta.",
     "account_exists": "Esiste già un account attivo per questo indirizzo.",
     "too_many_asks": "Attendi la fine delle risposte in corso.",
-    "interpretations_lost": "In questo file mancano articoli che hanno interpretazioni."
+    "interpretations_lost": "In questo file mancano articoli che hanno interpretazioni.",
+    "quota_exceeded": "Hai usato tutte le domande di oggi. Torna domani.",
+    "service_busy": "L'assistente ha raggiunto il limite di oggi per gli account gratuiti. Torna domani.",
+    "plan_in_use": "Alcuni account hanno ancora questo piano.",
+    "default_plan_required": "Serve sempre un piano predefinito: scegline prima un altro."
   },
   "account": {
     "first_name": "Nome",
@@ -128,7 +132,17 @@
     "reset_done": "La password è stata cambiata.",
     "invite_title": "Attiva il mio account",
     "invite_done": "Il tuo account è attivo. Puoi accedere.",
-    "invite_expired": "Il link è scaduto? Chiedi un nuovo invito all'amministratore."
+    "invite_expired": "Il link è scaduto? Chiedi un nuovo invito all'amministratore.",
+    "register_title": "Crea un account",
+    "register_intro": "Inserisci il tuo indirizzo: riceverai un link per confermarlo e scegliere la password.",
+    "register_submit": "Ricevi il link",
+    "register_sent": "Inviato. Apri il link ricevuto per e-mail per confermare l'indirizzo e scegliere la password.",
+    "have_account": "Hai già un account? Accedi",
+    "no_account": "Non hai ancora un account?",
+    "register_link": "Crea un account",
+    "signup_title": "Conferma la mia iscrizione",
+    "signup_done": "Il tuo indirizzo è confermato e l'account è attivo. Puoi accedere.",
+    "signup_expired": "Link scaduto? Iscriviti di nuovo per riceverne un altro."
   },
   "profile": {
     "change_password": "Cambia password",
@@ -151,7 +165,9 @@
     "report_comment": "Cosa c'è di errato? (facoltativo) L'amministratore vedrà la domanda e la risposta.",
     "report_send": "Segnala",
     "reported": "Segnalata",
-    "disclaimer": "L'assistente può sbagliare: fa fede solo il regolamento."
+    "disclaimer": "L'assistente può sbagliare: fa fede solo il regolamento.",
+    "quota_left": "Ti restano {{n}} domande su {{limit}} oggi.",
+    "quota_none": "Hai usato tutte le domande di oggi. Nuove domande alle {{time}}."
   },
   "rules": {
     "search": "Cerca nel regolamento",
@@ -170,7 +186,8 @@
       "interpretations": "Interpretazioni",
       "glossary": "Glossario",
       "feedback": "Segnalazioni",
-      "users": "Utenti"
+      "users": "Utenti",
+      "plans": "Piani"
     },
     "delete_confirm": "Eliminare definitivamente?",
     "language": "Lingua",
@@ -187,7 +204,11 @@
       "invited": "Invitato",
       "blocked": "Bloccato",
       "block": "Blocca",
-      "unblock": "Sblocca"
+      "unblock": "Sblocca",
+      "plan": "Piano",
+      "until": "Fino al",
+      "today": "Domande oggi",
+      "default_plan": "Predefinito"
     },
     "feedback": {
       "none": "Nessuna risposta segnalata",
@@ -223,6 +244,15 @@
       "new_source": "Aggiungi una fonte",
       "source_name": "Nome",
       "priority": "Priorità"
+    },
+    "plans": {
+      "name": "Nome",
+      "daily": "Domande al giorno",
+      "unlimited": "Illimitato",
+      "accounts": "Account",
+      "default": "predefinito",
+      "make_default": "Predefinito",
+      "help": "Il piano predefinito vale per i nuovi account e per quelli il cui piano è scaduto. Campo vuoto = illimitato."
     }
   }
 }

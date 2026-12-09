@@ -46,7 +46,7 @@ describe('LoginComponent', () => {
     expect(el.querySelector('#login-email')!.getAttribute('autocomplete')).toBe('email');
     expect(el.querySelector('#login-password')!.getAttribute('autocomplete')).toBe('current-password');
     const links = [...el.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/forgot-password']);
+    expect(links).toEqual(['/forgot-password', '/register']);
   });
 
   it('signs a reader (no second factor) straight in and routes to /chat', async () => {

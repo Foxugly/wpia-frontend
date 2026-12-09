@@ -108,7 +108,11 @@
     "version_not_ready": "Cette version n'est pas prête.",
     "account_exists": "Un compte actif existe déjà pour cette adresse.",
     "too_many_asks": "Attendez la fin des réponses en cours.",
-    "interpretations_lost": "Des articles qui ont des interprétations manquent dans ce fichier."
+    "interpretations_lost": "Des articles qui ont des interprétations manquent dans ce fichier.",
+    "quota_exceeded": "Vous avez utilisé toutes vos questions du jour. Revenez demain.",
+    "service_busy": "L'assistant a atteint sa limite du jour pour les comptes gratuits. Revenez demain.",
+    "plan_in_use": "Des comptes ont encore cette formule.",
+    "default_plan_required": "Il faut toujours une formule par défaut : choisissez-en une autre d'abord."
   },
   "account": {
     "first_name": "Prénom",
@@ -128,7 +132,17 @@
     "reset_done": "Votre mot de passe a été changé.",
     "invite_title": "Activer mon compte",
     "invite_done": "Votre compte est activé. Vous pouvez vous connecter.",
-    "invite_expired": "Le lien a expiré ? Demandez une nouvelle invitation à l'administrateur."
+    "invite_expired": "Le lien a expiré ? Demandez une nouvelle invitation à l'administrateur.",
+    "register_title": "Créer un compte",
+    "register_intro": "Indiquez votre adresse : vous recevrez un lien pour la confirmer et choisir votre mot de passe.",
+    "register_submit": "Recevoir le lien",
+    "register_sent": "C'est envoyé. Ouvrez le lien reçu par e-mail pour confirmer votre adresse et choisir votre mot de passe.",
+    "have_account": "Déjà un compte ? Se connecter",
+    "no_account": "Pas encore de compte ?",
+    "register_link": "Créer un compte",
+    "signup_title": "Confirmer mon inscription",
+    "signup_done": "Votre adresse est confirmée et votre compte activé. Vous pouvez vous connecter.",
+    "signup_expired": "Le lien a expiré ? Inscrivez-vous à nouveau pour en recevoir un autre."
   },
   "profile": {
     "change_password": "Changer de mot de passe",
@@ -151,7 +165,9 @@
     "report_comment": "Qu'est-ce qui est incorrect ? (facultatif) L'administrateur verra la question et la réponse.",
     "report_send": "Signaler",
     "reported": "Signalée",
-    "disclaimer": "L'assistant peut se tromper : seul le règlement fait foi."
+    "disclaimer": "L'assistant peut se tromper : seul le règlement fait foi.",
+    "quota_left": "Il vous reste {{n}} question(s) sur {{limit}} aujourd'hui.",
+    "quota_none": "Vous avez utilisé toutes vos questions du jour. Nouvelles questions à {{time}}."
   },
   "rules": {
     "search": "Chercher dans le règlement",
@@ -170,7 +186,8 @@
       "interpretations": "Interprétations",
       "glossary": "Glossaire",
       "feedback": "Signalements",
-      "users": "Utilisateurs"
+      "users": "Utilisateurs",
+      "plans": "Formules"
     },
     "delete_confirm": "Supprimer définitivement ?",
     "language": "Langue",
@@ -187,7 +204,11 @@
       "invited": "Invité",
       "blocked": "Bloqué",
       "block": "Bloquer",
-      "unblock": "Débloquer"
+      "unblock": "Débloquer",
+      "plan": "Formule",
+      "until": "Jusqu'au",
+      "today": "Questions aujourd'hui",
+      "default_plan": "Par défaut"
     },
     "feedback": {
       "none": "Aucune réponse signalée",
@@ -223,6 +244,15 @@
       "new_source": "Ajouter une source",
       "source_name": "Nom",
       "priority": "Priorité"
+    },
+    "plans": {
+      "name": "Nom",
+      "daily": "Questions par jour",
+      "unlimited": "Illimité",
+      "accounts": "Comptes",
+      "default": "par défaut",
+      "make_default": "Par défaut",
+      "help": "La formule par défaut s'applique aux nouveaux comptes et à ceux dont la formule a pris fin. Champ vide = illimité."
     }
   }
 }

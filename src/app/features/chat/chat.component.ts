@@ -3,13 +3,14 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inj
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { DatePipe } from '@angular/common';
 import { ConfirmationService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { Subscription } from 'rxjs';
 
-import { Citation, Conversation, ConversationsService, FeedbackService, Message, RoleEnum } from '../../api';
+import { Citation, Conversation, ConversationsService, FeedbackService, Message, RoleEnum, Usage, UsageService } from '../../api';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/errors/api-errors';
@@ -22,7 +23,7 @@ type Shown = Pick<Message, 'role' | 'text' | 'covered' | 'citations' | 'reported
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslocoPipe, ButtonModule, MessageModule, TextareaModule, EmptyStateComponent, PageHeaderComponent],
+  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ButtonModule, MessageModule, TextareaModule, EmptyStateComponent, PageHeaderComponent],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +32,7 @@ export class ChatComponent {
   private readonly stream = inject(AskStream);
   private readonly conversationsApi = inject(ConversationsService);
   private readonly feedbackApi = inject(FeedbackService);
+  private readonly usageApi = inject(UsageService);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmationService);
   private readonly i18n = inject(TranslocoService);
@@ -52,6 +54,8 @@ export class ChatComponent {
   protected readonly reporting = signal<number | null>(null);
   protected readonly current = signal<number | null>(null);
   protected readonly question = signal('');
+  /** Questions left today under the account's plan; null until known. */
+  protected readonly usage = signal<Usage | null>(null);
   protected comment = '';
 
   /** The answer being read, or the conversation being loaded. */
@@ -59,6 +63,7 @@ export class ChatComponent {
 
   constructor() {
     this.loadHistory();
+    this.loadUsage();
     inject(DestroyRef).onDestroy(() => this.running?.unsubscribe());
     effect(() => {
       const id = Number(this.c()) || null;
@@ -90,6 +95,7 @@ export class ChatComponent {
           this.replaceLast(() => event.message);
           this.busy.set(false);
           this.loadHistory();
+          this.loadUsage();
         } else this.failed(question, new HttpErrorResponse({ status: 502, error: { code: event.code } }));
       },
       error: (err: unknown) => this.failed(question, err),
@@ -182,6 +188,7 @@ export class ChatComponent {
     this.messages.update((list) => list.slice(0, -2));
     this.question.update((typed) => typed || question);
     this.errorKey.set(apiErrorKey(err));
+    this.loadUsage();
     if (this.messages().length) return;
     // The API deletes a conversation left without an answer: start a new one.
     this.current.set(null);
@@ -198,6 +205,11 @@ export class ChatComponent {
       next: (page) => this.history.set(page.results),
       error: () => undefined,
     });
+  }
+
+  /** The counter is an extra too. */
+  private loadUsage(): void {
+    this.usageApi.usage().subscribe({ next: (u) => this.usage.set(u), error: () => undefined });
   }
 
   private scroll(): void {
