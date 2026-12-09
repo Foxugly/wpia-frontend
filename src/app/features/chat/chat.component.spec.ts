@@ -114,6 +114,28 @@ describe('ChatComponent', () => {
     expect(el.querySelectorAll('.msg').length).toBe(1);
   });
 
+  it('starts a new conversation when the one in the address is gone', async () => {
+    const { el, http, flush, send } = await setup('/chat?c=4');
+    http.expectOne((r) => r.url.endsWith('/conversations/4/')).flush(null, { status: 404, statusText: 'x' });
+    await flush();
+    await flush();
+    expect(TestBed.inject(Router).url).toBe('/chat');
+    expect(el.querySelector('[role=alert]')).toBeNull();
+    await send('splashes');
+    expect(asked).toEqual([['splashes', null]]);
+  });
+
+  it('waits for the conversation before a new question', async () => {
+    const { el, http, flush, send } = await setup('/chat?c=4');
+    await send('splashes');
+    expect(asked).toEqual([]);
+    expect(el.querySelector<HTMLTextAreaElement>('.ask textarea')!.value).toBe('splashes');
+    http.expectOne((r) => r.url.endsWith('/conversations/4/')).flush({ id: 4, title: 'x', messages: [ANSWER] });
+    await flush();
+    await send('splashes');
+    expect(asked).toEqual([['splashes', 4]]);
+  });
+
   it('reports a wrong answer', async () => {
     const { el, http, flush } = await setup('/chat?c=4');
     http.expectOne((r) => r.url.endsWith('/conversations/4/')).flush({ id: 4, title: 'x', messages: [ANSWER] });

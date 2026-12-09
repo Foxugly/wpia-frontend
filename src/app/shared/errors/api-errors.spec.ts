@@ -12,6 +12,8 @@ describe('apiErrorKey', () => {
   it('maps unknown codes to the generic message', () => expect(apiErrorKey(err(400, 'weird'))).toBe('errors.generic'));
   it('maps 429 / network / 5xx', () => {
     expect(apiErrorKey(err(429))).toBe('errors.throttled');
+    expect(apiErrorKey(err(429, 'throttled'))).toBe('errors.throttled');
+    expect(apiErrorKey(err(429, 'too_many_asks'))).toBe('errors.too_many_asks');
     expect(apiErrorKey(err(0))).toBe('errors.network');
     expect(apiErrorKey(err(502))).toBe('errors.network');
   });

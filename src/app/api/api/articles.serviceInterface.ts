@@ -28,7 +28,7 @@ export interface ArticlesServiceInterface {
 
     /**
      * 
-     * One article, of any version: an old answer may cite an old edition.
+     * One article in force, or of an old edition one of the user\&#39;s answers cites.  Not the others: an import may never have been activated.
      * @endpoint get /api/v1/articles/{id}/
 * @param requestParameters
      */
