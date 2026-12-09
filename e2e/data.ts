@@ -276,6 +276,7 @@ export const ADMIN_VERSIONS: AdminVersion[] = [
     active: true,
     articles: 412,
     missing_embeddings: 0,
+    embedding: null,
     created_at: '2026-11-30T08:00:00Z',
   },
   {
@@ -291,6 +292,7 @@ export const ADMIN_VERSIONS: AdminVersion[] = [
     active: true,
     articles: 409,
     missing_embeddings: 0,
+    embedding: null,
     created_at: '2026-11-30T08:05:00Z',
   },
   {
@@ -302,10 +304,17 @@ export const ADMIN_VERSIONS: AdminVersion[] = [
     valid_from: null,
     valid_to: null,
     file_name: 'ref-2026.pdf',
-    state: 'importing' as AdminVersion['state'],
+    state: 'ready' as AdminVersion['state'],
     active: false,
-    articles: 0,
-    missing_embeddings: 0,
+    articles: 96,
+    missing_embeddings: 58,
+    embedding: {
+      state: 'running' as NonNullable<AdminVersion['embedding']>['state'],
+      done: 38,
+      total: 96,
+      updated_at: '2026-12-09T07:52:00Z',
+      error: '',
+    },
     created_at: '2026-12-09T07:40:00Z',
   },
 ];
