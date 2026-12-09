@@ -24,6 +24,7 @@ encoder.ts
 git_push.sh
 index.ts
 model/account-out.ts
+model/action-enum.ts
 model/admin-feedback.ts
 model/admin-version.ts
 model/article-detail.ts
@@ -32,8 +33,11 @@ model/article.ts
 model/ask.ts
 model/author-enum.ts
 model/carry-article.ts
+model/carry-draft.ts
 model/carry-pair.ts
 model/carry-proposal.ts
+model/carry-reference.ts
+model/carry-suggestion.ts
 model/carry-target.ts
 model/carry.ts
 model/citation.ts
@@ -42,6 +46,7 @@ model/conversation-detail.ts
 model/conversation.ts
 model/delete-account.ts
 model/detail.ts
+model/diff.ts
 model/draft-request.ts
 model/email.ts
 model/embedding-job.ts
@@ -65,6 +70,7 @@ model/mfa-setup-response.ts
 model/mfa-token.ts
 model/model-error.ts
 model/models.ts
+model/op-enum.ts
 model/paginated-account-out-list.ts
 model/paginated-admin-feedback-list.ts
 model/paginated-conversation-list.ts
@@ -89,6 +95,8 @@ model/question-gap.ts
 model/reasons-enum.ts
 model/refresh-request.ts
 model/register.ts
+model/revision-article.ts
+model/revision.ts
 model/role-enum.ts
 model/rule-version-detail.ts
 model/rule-version.ts

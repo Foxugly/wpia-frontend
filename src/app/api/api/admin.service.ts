@@ -27,6 +27,8 @@ import { ArticleDetail } from '../model/article-detail';
 // @ts-ignore
 import { Carry } from '../model/carry';
 // @ts-ignore
+import { CarryDraft } from '../model/carry-draft';
+// @ts-ignore
 import { CarryProposal } from '../model/carry-proposal';
 // @ts-ignore
 import { DraftRequest } from '../model/draft-request';
@@ -75,6 +77,8 @@ import { Preview } from '../model/preview';
 // @ts-ignore
 import { QuestionGap } from '../model/question-gap';
 // @ts-ignore
+import { Revision } from '../model/revision';
+// @ts-ignore
 import { Source } from '../model/source';
 // @ts-ignore
 import { UsageStats } from '../model/usage-stats';
@@ -94,10 +98,12 @@ import {
     AdminGlossaryRetrieveRequestParams,
     AdminInterpretationsArchiveRequestParams,
     AdminInterpretationsCarryRequestParams,
+    AdminInterpretationsCarryDraftRequestParams,
     AdminInterpretationsCarryProposalRequestParams,
     AdminInterpretationsCreateRequestParams,
     AdminInterpretationsDestroyRequestParams,
     AdminInterpretationsDraftRequestParams,
+    AdminInterpretationsHistoryRequestParams,
     AdminInterpretationsListRequestParams,
     AdminInterpretationsPartialUpdateRequestParams,
     AdminInterpretationsRetrieveRequestParams,
@@ -807,7 +813,83 @@ export class AdminService extends BaseService implements AdminServiceInterface {
     }
 
     /**
-     * The articles of the edition in force with the same numbers, old and new texts side by side. 409 interpretation_not_to_carry.
+     * Claude rewrites it for the articles chosen in the edition in force: a draft there (&#x60;carried_to&#x60;, an earlier one replaced). It stays &#x60;to_carry&#x60; until the draft is validated; carried over by hand or archived, the draft is deleted. 409 interpretation_not_to_carry; carry_wrong_version, ai_unavailable, ai_refused, ai_bad_output, ai_not_configured.
+     * @endpoint post /api/v1/admin/interpretations/{id}/carry/draft/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public adminInterpretationsCarryDraft(requestParameters: AdminInterpretationsCarryDraftRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Interpretation>;
+    public adminInterpretationsCarryDraft(requestParameters: AdminInterpretationsCarryDraftRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Interpretation>>;
+    public adminInterpretationsCarryDraft(requestParameters: AdminInterpretationsCarryDraftRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Interpretation>>;
+    public adminInterpretationsCarryDraft(requestParameters: AdminInterpretationsCarryDraftRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const id = requestParameters?.id;
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling adminInterpretationsCarryDraft.');
+        }
+        const carryDraft = requestParameters?.carryDraft;
+        if (carryDraft === null || carryDraft === undefined) {
+            throw new Error('Required parameter carryDraft was null or undefined when calling adminInterpretationsCarryDraft.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json',
+            'application/x-www-form-urlencoded',
+            'multipart/form-data'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/admin/interpretations/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: undefined})}/carry/draft/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<Interpretation>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: carryDraft,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * The articles of the edition in force with the same numbers, old and new texts side by side, articles close in meaning for a number missing or rewritten, and the article numbers quoted in its text. 409 interpretation_not_to_carry.
      * @endpoint get /api/v1/admin/interpretations/{id}/carry/
      * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -1080,6 +1162,66 @@ export class AdminService extends BaseService implements AdminServiceInterface {
             {
                 context: localVarHttpContext,
                 body: draftRequest,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Its revisions, the latest first: one per creation, edit, validation, carry-over and archiving, append-only.
+     * @endpoint get /api/v1/admin/interpretations/{id}/history/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public adminInterpretationsHistory(requestParameters: AdminInterpretationsHistoryRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<Revision>>;
+    public adminInterpretationsHistory(requestParameters: AdminInterpretationsHistoryRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<Revision>>>;
+    public adminInterpretationsHistory(requestParameters: AdminInterpretationsHistoryRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<Revision>>>;
+    public adminInterpretationsHistory(requestParameters: AdminInterpretationsHistoryRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const id = requestParameters?.id;
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling adminInterpretationsHistory.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/admin/interpretations/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: undefined})}/history/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<Array<Revision>>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

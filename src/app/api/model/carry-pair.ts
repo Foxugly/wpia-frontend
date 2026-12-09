@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { CarrySuggestion } from './carry-suggestion';
 import { CarryArticle } from './carry-article';
 
 
@@ -15,5 +16,7 @@ export interface CarryPair {
     old: CarryArticle;
     'new': CarryArticle | null;
     changed: boolean;
+    suggestions: Array<CarrySuggestion>;
+    choice: number | null;
 }
 

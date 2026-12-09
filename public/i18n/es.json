@@ -283,7 +283,21 @@
         "carried": "Trasladada",
         "archived": "Archivada"
       },
-      "waiting_count": "{{carry}} por trasladar, {{drafts}} borrador(es) por validar"
+      "waiting_count": "{{carry}} por trasladar, {{drafts}} borrador(es) por validar",
+      "suggestions_help": "Artículos de sentido cercano en la nueva edición (marca el correcto):",
+      "suggestion": "{{number}} {{title}} — {{similarity}} % de parecido",
+      "no_suggestion": "No se encontró ningún artículo cercano: elígelo en la lista de artículos.",
+      "references": "Números de artículos citados en el texto",
+      "reference_same": "{{number}}: sin cambios",
+      "reference_to": "{{number}} → {{to}}",
+      "reference_none": "{{number}}: sin correspondencia en la nueva edición, a revisar",
+      "renumber": "Actualizar los números",
+      "claude_update": "Proponer una actualización (Claude)",
+      "claude_updating": "Claude está redactando…",
+      "claude_update_help": "Claude reescribe la interpretación según los nuevos textos de los artículos marcados. Es un borrador: la interpretación sigue « Por trasladar » hasta que se valide.",
+      "pending_draft": "Una actualización propuesta por Claude espera tu validación.",
+      "open_draft": "Abrir el borrador",
+      "history": "Historial"
     },
     "versions": {
       "articles": "{{n}} artículos",
@@ -357,7 +371,8 @@
         "ask": "Respuesta (Claude)",
         "embed_query": "Búsqueda (Voyage)",
         "embed_document": "Indexación (Voyage)",
-        "draft": "Borrador de interpretación (Claude)"
+        "draft": "Borrador de interpretación (Claude)",
+        "carry": "Actualización de interpretación (Claude)"
       }
     },
     "filter": "Filtrar la lista",
@@ -382,6 +397,57 @@
       "help": "Borrador redactado por Claude: el asistente no lo usa. Reléelo, corrige el texto y los artículos y luego valídalo (o elimínalo).",
       "keep": "Guardar el borrador",
       "validate": "Validar"
+    },
+    "history": {
+      "title": "Historial: {{title}}",
+      "loading": "Cargando…",
+      "nobody": "autor desconocido",
+      "diff": "Cambios en el texto respecto a la versión anterior",
+      "action": {
+        "create": "Creación",
+        "edit": "Modificación",
+        "validate": "Validación",
+        "carry": "Traslado",
+        "archive": "Archivo"
+      }
+    },
+    "guide": {
+      "open": "¿Cómo funciona?",
+      "title": "Las interpretaciones: ¿cómo funciona?",
+      "what": {
+        "title": "¿Qué es una interpretación?",
+        "1": "Un texto breve que precisa cómo aplicar uno o varios artículos de una edición del reglamento.",
+        "2": "El asistente la lee junto con esos artículos para responder a las preguntas.",
+        "3": "Solo se leen las interpretaciones validadas; un borrador nunca se usa."
+      },
+      "drafts": {
+        "title": "Los borradores redactados por Claude",
+        "1": "En « Por tratar » o « Notificaciones », haz clic en « Proponer una interpretación » y escribe en pocas palabras lo que está mal.",
+        "2": "Claude redacta un borrador, que se abre aquí en el formulario.",
+        "3": "Revísalo, corrige el texto y los artículos y haz clic en « Validar » (o elimínalo)."
+      },
+      "edition": {
+        "title": "Cuando se activa una nueva edición",
+        "1": "Las interpretaciones de la edición anterior pasan a « Por trasladar ». Nada se traslada automáticamente: la regla puede haber cambiado.",
+        "2": "« Trasladar » compara cada artículo: « Idéntico », « Modificado » o « Ausente » en la nueva edición.",
+        "3": "Un artículo ausente o muy modificado: se proponen los artículos de sentido más cercano, con su parecido; marca el correcto.",
+        "4": "Se detectan los números de artículos citados en el texto; « Actualizar los números » los reemplaza en el texto, que revisas antes de guardar.",
+        "5": "Un artículo modificado: « Proponer una actualización (Claude) » crea un borrador adaptado a los nuevos textos. La interpretación sigue « Por trasladar » hasta que lo valides.",
+        "6": "« Trasladar » guarda una copia en la nueva edición; « Archivar » la aparta si ya no sirve. La anterior queda en el historial."
+      },
+      "example": {
+        "title": "Ejemplo",
+        "1": "Una interpretación sobre el penalti está vinculada a los artículos 14.2 y 14.3 de la edición 2026-2027.",
+        "2": "Se activa la edición 2027-2028: la interpretación pasa a « Por trasladar ». Haz clic en « Trasladar ».",
+        "3": "El 14.3 está « Ausente »: su texto es ahora el 14.5, propuesto al 92 % y ya marcado. El texto cita « artículo 14.3 »: « Actualizar los números » escribe « artículo 14.5 ».",
+        "4": "El 14.2 está « Modificado » (la distancia cambió): « Proponer una actualización (Claude) » redacta un borrador que lo tiene en cuenta.",
+        "5": "Revisa el borrador, corrígelo si hace falta y valídalo: la interpretación queda trasladada a 2027-2028."
+      },
+      "history": {
+        "title": "El historial",
+        "1": "Cada creación, modificación, validación, traslado o archivo se conserva, con su autor y su fecha.",
+        "2": "« Historial » en una interpretación muestra sus versiones sucesivas y lo que cambió en el texto."
+      }
     }
   }
 }

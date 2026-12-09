@@ -264,6 +264,10 @@ export class MockApi {
     [/^admin\/sources\/$/, { GET: () => json(data.SOURCES) }],
     [/^admin\/interpretations\/$/, { GET: () => page(data.INTERPRETATIONS) }],
     [/^admin\/interpretations\/summary\/$/, { GET: () => json({ to_carry: 0, drafts: 0 }) }],
+    [
+      /^admin\/interpretations\/\d+\/history\/$/,
+      { GET: ({ path }) => json(data.interpretationHistory(Number(/(\d+)\/history\/$/.exec(path)?.[1]))) },
+    ],
     [/^admin\/glossary\/$/, { GET: () => json(data.GLOSSARY) }],
     [/^admin\/feedback\/$/, { GET: () => page(data.FEEDBACK) }],
     [/^admin\/questions\/$/, { GET: () => page(data.QUESTION_GAPS) }],
