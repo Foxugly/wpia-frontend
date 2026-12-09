@@ -1,0 +1,109 @@
+@if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+
+<div class="admin-row period">
+  <p-selectbutton [options]="periods" optionLabel="label" optionValue="value" [(ngModel)]="days" [allowEmpty]="false" (onChange)="period($event.value)" [ariaLabel]="'admin.costs.period' | transloco">
+    <ng-template #item let-option>{{ 'admin.costs.days' | transloco: { n: option.value } }}</ng-template>
+  </p-selectbutton>
+  <span class="muted">{{ 'admin.costs.help' | transloco }}</span>
+</div>
+
+<ng-template #tokensHead>
+  <th><span class="tip-head" data-tip="input" tabindex="0" [pTooltip]="'admin.costs.input_tip' | transloco" tooltipPosition="top">{{ 'admin.costs.input' | transloco }} <i class="pi pi-info-circle" aria-hidden="true"></i></span></th>
+  <th><span class="tip-head" data-tip="output" tabindex="0" [pTooltip]="'admin.costs.output_tip' | transloco" tooltipPosition="top">{{ 'admin.costs.output' | transloco }} <i class="pi pi-info-circle" aria-hidden="true"></i></span></th>
+  <th><span class="tip-head" data-tip="cache" tabindex="0" [pTooltip]="'admin.costs.cache_tip' | transloco" tooltipPosition="top">{{ 'admin.costs.cache' | transloco }} <i class="pi pi-info-circle" aria-hidden="true"></i></span></th>
+</ng-template>
+
+@if (stats(); as s) {
+  <div class="tiles">
+    <div class="tile"><span class="tile__label">{{ 'admin.costs.cost' | transloco }}</span><strong class="tile__value">{{ usd(s.totals.cost) }}</strong></div>
+    <div class="tile"><span class="tile__label">{{ 'admin.costs.questions' | transloco }}</span><strong class="tile__value">{{ s.totals.questions }}</strong></div>
+    <div class="tile"><span class="tile__label">{{ 'admin.costs.per_question' | transloco }}</span><strong class="tile__value">{{ perQuestion(s.totals.cost, s.totals.questions) }}</strong></div>
+    <div class="tile">
+      <span class="tile__label tip-head" tabindex="0" [pTooltip]="'admin.costs.input_tip' | transloco" tooltipPosition="top">{{ 'admin.costs.input' | transloco }} <i class="pi pi-info-circle" aria-hidden="true"></i></span>
+      <strong class="tile__value">{{ s.totals.input_tokens.toLocaleString() }}</strong>
+    </div>
+    <div class="tile">
+      <span class="tile__label tip-head" tabindex="0" [pTooltip]="'admin.costs.output_tip' | transloco" tooltipPosition="top">{{ 'admin.costs.output' | transloco }} <i class="pi pi-info-circle" aria-hidden="true"></i></span>
+      <strong class="tile__value">{{ s.totals.output_tokens.toLocaleString() }}</strong>
+    </div>
+  </div>
+
+  <p-tabs class="cost-tabs" [value]="tab()" (valueChange)="openTab($event)">
+    <p-tablist>
+      <p-tab value="day">{{ 'admin.costs.by_day' | transloco }}</p-tab>
+      <p-tab value="user">{{ 'admin.costs.by_user' | transloco }}</p-tab>
+      <p-tab value="model">{{ 'admin.costs.by_model' | transloco }}</p-tab>
+      <p-tab value="question">{{ 'admin.costs.by_question' | transloco }}</p-tab>
+    </p-tablist>
+    <p-tabpanels>
+      <p-tabpanel value="day">
+        <app-bar-chart [bars]="dayBars()" [caption]="'admin.costs.chart_day' | transloco" />
+        <div class="admin-table">
+          <table>
+            <thead><tr><th>{{ 'admin.costs.day' | transloco }}</th><th>{{ 'admin.costs.questions' | transloco }}</th><ng-container [ngTemplateOutlet]="tokensHead" /><th>{{ 'admin.costs.cost' | transloco }}</th></tr></thead>
+            <tbody>
+              @for (r of s.by_day; track r.day) {
+                <tr><td>{{ r.day }}</td><td>{{ r.questions }}</td><td>{{ r.input_tokens }}</td><td>{{ r.output_tokens }}</td><td>{{ r.cache_read_tokens + r.cache_write_tokens }}</td><td>{{ usd(r.cost) }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </p-tabpanel>
+
+      <p-tabpanel value="user">
+        @if (userBars().length) { <app-bar-chart layout="rows" [bars]="userBars()" [caption]="'admin.costs.chart_user' | transloco" /> }
+        <div class="admin-table">
+          <table>
+            <thead><tr><th>{{ 'admin.costs.account' | transloco }}</th><th>{{ 'admin.costs.questions' | transloco }}</th><ng-container [ngTemplateOutlet]="tokensHead" /><th>{{ 'admin.costs.cost' | transloco }}</th><th></th></tr></thead>
+            <tbody>
+              @for (r of s.by_user; track r.user) {
+                <tr [class.focus]="focus() === r.user">
+                  <td>{{ r.email }}</td><td>{{ r.questions }}</td><td>{{ r.input_tokens }}</td><td>{{ r.output_tokens }}</td><td>{{ r.cache_read_tokens + r.cache_write_tokens }}</td><td>{{ usd(r.cost) }}</td>
+                  <td><button type="button" class="link questions-of" (click)="questionsOf(r)">{{ 'admin.costs.see_questions' | transloco }}</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </p-tabpanel>
+
+      <p-tabpanel value="model">
+        @if (modelBars().length) { <app-bar-chart layout="rows" [bars]="modelBars()" [caption]="'admin.costs.chart_model' | transloco" /> }
+        <div class="admin-table">
+          <table>
+            <thead><tr><th>{{ 'admin.costs.kind' | transloco }}</th><th>{{ 'admin.costs.model' | transloco }}</th><th>{{ 'admin.costs.calls' | transloco }}</th><ng-container [ngTemplateOutlet]="tokensHead" /><th>{{ 'admin.costs.cost' | transloco }}</th></tr></thead>
+            <tbody>
+              @for (r of s.by_model; track $index) {
+                <tr><td>{{ 'admin.costs.kinds.' + r.kind | transloco }}</td><td>{{ r.model }}</td><td>{{ r.calls }}</td><td>{{ r.input_tokens }}</td><td>{{ r.output_tokens }}</td><td>{{ r.cache_read_tokens + r.cache_write_tokens }}</td><td>{{ usd(r.cost) }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </p-tabpanel>
+
+      <p-tabpanel value="question">
+        @if (account(); as a) {
+          <p class="filter-user">
+            {{ 'admin.costs.questions_of' | transloco: { email: a.email } }}
+            <button type="button" class="link" (click)="allAccounts()">{{ 'admin.costs.all_accounts' | transloco }}</button>
+          </p>
+        }
+        <div class="admin-table">
+          <table>
+            <thead><tr><th>{{ 'admin.costs.date' | transloco }}</th><th>{{ 'admin.costs.account' | transloco }}</th><th>{{ 'admin.costs.question' | transloco }}</th><ng-container [ngTemplateOutlet]="tokensHead" /><th>{{ 'admin.costs.cost' | transloco }}</th></tr></thead>
+            <tbody>
+              @for (q of questions(); track q.id) {
+                <tr>
+                  <td>{{ q.created_at.slice(0, 16).replace('T', ' ') }}</td>
+                  <td><button type="button" class="link account-of" (click)="accountOf(q)">{{ q.email }}</button></td>
+                  <td>{{ q.text }}</td><td>{{ q.input_tokens }}</td><td>{{ q.output_tokens }}</td><td>{{ q.cache_read_tokens + q.cache_write_tokens }}</td><td>{{ usd(q.cost) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (questions().length < count()) { <p-button severity="secondary" [label]="'admin.more' | transloco" (onClick)="more()" /> }
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+}

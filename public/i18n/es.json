@@ -286,10 +286,27 @@
       "kind": "Tipo",
       "model": "Modelo",
       "calls": "Llamadas",
-      "recent": "Preguntas",
       "date": "Fecha",
       "question": "Pregunta",
-      "deleted": "(cuenta eliminada)"
+      "deleted": "(cuenta eliminada)",
+      "period": "Periodo",
+      "by_question": "Por pregunta",
+      "chart_day": "Coste por día",
+      "chart_user": "Las 10 cuentas más costosas",
+      "chart_model": "Coste por modelo",
+      "n_questions": "{{n}} preguntas",
+      "n_calls": "{{n}} llamadas",
+      "see_questions": "Ver sus preguntas",
+      "questions_of": "Preguntas de {{email}}",
+      "all_accounts": "Todas las cuentas",
+      "input_tip": "Todo lo que se envía al modelo: la pregunta, los artículos del reglamento encontrados y el inicio de la conversación. Unos 4 caracteres por token. Claude: 4 $ por millón.",
+      "output_tip": "Lo que escribe el modelo: su razonamiento y la respuesta. Más caro que la entrada: 20 $ por millón.",
+      "cache_tip": "Texto de entrada enviado poco antes, releído a precio reducido (0,20 $ por millón) o guardado en caché (5 $ por millón).",
+      "kinds": {
+        "ask": "Respuesta (Claude)",
+        "embed_query": "Búsqueda (Voyage)",
+        "embed_document": "Indexación (Voyage)"
+      }
     },
     "filter": "Filtrar la lista",
     "empty": "Sin resultados"

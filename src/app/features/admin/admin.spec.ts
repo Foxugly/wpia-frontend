@@ -374,15 +374,31 @@ describe('administration', () => {
 });
 
 describe('costs', () => {
+  const day = (offset: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
   const sums = { questions: 2, input_tokens: 1200, output_tokens: 300, cache_read_tokens: 0, cache_write_tokens: 0, cost: '0.01080000' };
   const stats = {
-    since: '2026-11-10',
+    since: day(-1),
     totals: sums,
-    by_day: [{ ...sums, day: '2026-12-09' }],
-    by_user: [{ ...sums, email: 'ann@x.be' }],
+    by_day: [{ ...sums, day: day(0) }],
+    by_user: [{ ...sums, user: 4, email: 'ann@x.be' }],
     by_model: [{ ...sums, kind: 'ask', model: 'claude-opus-5-5', calls: 2 }],
   };
-  const question = { id: 7, created_at: '2026-12-09T12:00:00Z', email: 'ann@x.be', text: 'Who splashes?', calls: 2, input_tokens: 600, output_tokens: 150, cache_read_tokens: 0, cache_write_tokens: 0, cost: '0.00540000' };
+  const question = { id: 7, created_at: '2026-12-09T12:00:00Z', user: 4, email: 'ann@x.be', text: 'Who splashes?', calls: 2, input_tokens: 600, output_tokens: 150, cache_read_tokens: 0, cache_write_tokens: 0, cost: '0.00540000' };
+  const questions = (t: { http: HttpTestingController }) => t.http.expectOne((r) => r.url.endsWith('/admin/usage/questions/'));
+  const tab = (t: { el: HTMLElement }, name: string) =>
+    [...t.el.querySelectorAll<HTMLElement>('p-tab')].find((e) => e.textContent!.includes(name))!.click();
+
+  async function open() {
+    const t = await setup(CostsComponent);
+    await t.answer('/admin/usage/', stats);
+    questions(t).flush(page([question]));
+    await t.flush();
+    return t;
+  }
 
   it('writes dollars, or a dash without a price', () => {
     expect(usd('0.01080000')).toBe('$0.0108');
@@ -390,23 +406,35 @@ describe('costs', () => {
     expect(usd(null)).toBe('—');
   });
 
-  it('shows the totals, the accounts and each question with its cost', async () => {
-    const t = await setup(CostsComponent);
-    await t.answer('/admin/usage/', stats);
-    await t.answer('/admin/usage/questions/', page([question]));
-    const text = t.el.textContent!;
-    expect(text).toContain('$0.0108');
-    expect(text).toContain('$0.0054');
-    expect(text).toContain('ann@x.be');
-    expect(text).toContain('Who splashes?');
+  it('shows the totals and the cost per day as bars, with the tokens explained', async () => {
+    const t = await open();
+    expect(t.el.querySelector('.tiles')!.textContent).toContain('$0.0108');
+    expect(t.el.querySelector('app-bar-chart')!.querySelectorAll('.bar').length).toBe(2); // yesterday and today
+    expect(t.el.querySelector('[data-tip=input]')).not.toBeNull();
+    expect(t.el.querySelector('[data-tip=output]')).not.toBeNull();
   });
 
-  it('changes the period', async () => {
-    const t = await setup(CostsComponent);
-    await t.answer('/admin/usage/', stats);
-    await t.answer('/admin/usage/questions/', page([]));
-    await t.click('.days-7 button');
+  it('changes the period with the buttons', async () => {
+    const t = await open();
+    [...t.el.querySelectorAll<HTMLElement>('p-selectbutton p-togglebutton')].find((b) => b.textContent!.includes('7'))!.click();
+    await t.flush();
     const req = t.http.expectOne((r) => r.url.endsWith('/admin/usage/'));
     expect(req.request.params.get('days')).toBe('7');
+    expect(questions(t).request.params.get('days')).toBe('7');
+  });
+
+  it('goes from an account to its questions, and back', async () => {
+    const t = await open();
+    tab(t, 'Par compte');
+    await t.flush();
+    await t.click('.questions-of');
+    const req = questions(t);
+    expect(req.request.params.get('user')).toBe('4');
+    req.flush(page([question]));
+    await t.flush();
+    expect(t.el.querySelector('.filter-user')!.textContent).toContain('ann@x.be');
+    expect(t.el.textContent).toContain('Who splashes?');
+    await t.click('.account-of');
+    expect(t.el.querySelector('tr.focus')!.textContent).toContain('ann@x.be');
   });
 });

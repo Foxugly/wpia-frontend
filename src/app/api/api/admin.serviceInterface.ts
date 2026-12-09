@@ -121,8 +121,10 @@ export interface AdminSourcesPartialUpdateRequestParams {
 }
 
 export interface AdminUsageQuestionsListRequestParams {
+    days?: number;
     page?: number;
     pageSize?: number;
+    user?: number;
 }
 
 export interface AdminUsageRetrieveRequestParams {

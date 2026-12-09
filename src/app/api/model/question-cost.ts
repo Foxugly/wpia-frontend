@@ -12,7 +12,8 @@
 export interface QuestionCost { 
     readonly id: number;
     readonly created_at: string;
-    email: string | null;
+    user: number;
+    email: string;
     text: string;
     calls: number;
     input_tokens: number;

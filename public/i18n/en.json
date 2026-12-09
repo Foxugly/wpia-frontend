@@ -286,10 +286,27 @@
       "kind": "Kind",
       "model": "Model",
       "calls": "Calls",
-      "recent": "Questions",
       "date": "Date",
       "question": "Question",
-      "deleted": "(deleted account)"
+      "deleted": "(deleted account)",
+      "period": "Period",
+      "by_question": "Per question",
+      "chart_day": "Cost per day",
+      "chart_user": "The 10 costliest accounts",
+      "chart_model": "Cost per model",
+      "n_questions": "{{n}} questions",
+      "n_calls": "{{n}} calls",
+      "see_questions": "See its questions",
+      "questions_of": "Questions of {{email}}",
+      "all_accounts": "All accounts",
+      "input_tip": "Everything sent to the model: the question, the rule articles found and the start of the conversation. About 4 characters per token. Claude: $4 per million.",
+      "output_tip": "What the model writes: its reasoning and the answer. Dearer than input: $20 per million.",
+      "cache_tip": "Input text sent shortly before, read again at a reduced price ($0.20 per million) or written to the cache ($5 per million).",
+      "kinds": {
+        "ask": "Answer (Claude)",
+        "embed_query": "Search (Voyage)",
+        "embed_document": "Indexing (Voyage)"
+      }
     },
     "filter": "Filter the list",
     "empty": "No results"

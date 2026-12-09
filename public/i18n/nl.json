@@ -286,10 +286,27 @@
       "kind": "Soort",
       "model": "Model",
       "calls": "Oproepen",
-      "recent": "Vragen",
       "date": "Datum",
       "question": "Vraag",
-      "deleted": "(account verwijderd)"
+      "deleted": "(account verwijderd)",
+      "period": "Periode",
+      "by_question": "Per vraag",
+      "chart_day": "Kosten per dag",
+      "chart_user": "De 10 duurste accounts",
+      "chart_model": "Kosten per model",
+      "n_questions": "{{n}} vragen",
+      "n_calls": "{{n}} oproepen",
+      "see_questions": "Vragen bekijken",
+      "questions_of": "Vragen van {{email}}",
+      "all_accounts": "Alle accounts",
+      "input_tip": "Alles wat naar het model gaat: de vraag, de gevonden artikels van het reglement en het begin van het gesprek. Ongeveer 4 tekens per token. Claude: 4 $ per miljoen.",
+      "output_tip": "Wat het model schrijft: zijn redenering en het antwoord. Duurder dan de invoer: 20 $ per miljoen.",
+      "cache_tip": "Invoertekst die kort tevoren al verzonden werd, herlezen aan verlaagde prijs (0,20 $ per miljoen) of in de cache gezet (5 $ per miljoen).",
+      "kinds": {
+        "ask": "Antwoord (Claude)",
+        "embed_query": "Zoekopdracht (Voyage)",
+        "embed_document": "Indexering (Voyage)"
+      }
     },
     "filter": "Lijst filteren",
     "empty": "Geen resultaten"
