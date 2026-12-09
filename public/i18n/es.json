@@ -200,6 +200,7 @@
       "interpretations": "Interpretaciones",
       "glossary": "Glosario",
       "feedback": "Notificaciones",
+      "questions": "Por tratar",
       "users": "Usuarios",
       "plans": "Planes",
       "costs": "Costes"
@@ -231,6 +232,18 @@
       "handle": "Marcar como tratada",
       "reopen": "Reabrir"
     },
+    "questions": {
+      "reason": "Motivo",
+      "not_covered": "No cubierta",
+      "feedback": "Señalada",
+      "open": "Por tratar",
+      "handled": "Tratada",
+      "period": "Periodo",
+      "all_time": "Desde siempre",
+      "last_days": "Últimos {{days}} días",
+      "interpret": "Crear una interpretación",
+      "none": "Ninguna pregunta por tratar"
+    },
     "glossary": {
       "term": "Término francés",
       "synonyms": "Sinónimos franceses, separados por comas",
@@ -245,7 +258,8 @@
       "origin": "Origen (opcional)",
       "pick": "Elige un artículo",
       "find": "Buscar (número o palabra)",
-      "no_article": "Ningún artículo"
+      "no_article": "Ningún artículo",
+      "from_question": "Redactada a partir de una pregunta por tratar: guardarla la marca como tratada."
     },
     "versions": {
       "articles": "{{n}} artículos",

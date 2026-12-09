@@ -200,6 +200,7 @@
       "interpretations": "Interpretazioni",
       "glossary": "Glossario",
       "feedback": "Segnalazioni",
+      "questions": "Da trattare",
       "users": "Utenti",
       "plans": "Piani",
       "costs": "Costi"
@@ -231,6 +232,18 @@
       "handle": "Segna come gestita",
       "reopen": "Riapri"
     },
+    "questions": {
+      "reason": "Motivo",
+      "not_covered": "Non coperta",
+      "feedback": "Segnalata",
+      "open": "Da trattare",
+      "handled": "Trattata",
+      "period": "Periodo",
+      "all_time": "Da sempre",
+      "last_days": "Ultimi {{days}} giorni",
+      "interpret": "Crea un'interpretazione",
+      "none": "Nessuna domanda da trattare"
+    },
     "glossary": {
       "term": "Termine francese",
       "synonyms": "Sinonimi francesi, separati da virgole",
@@ -245,7 +258,8 @@
       "origin": "Origine (facoltativo)",
       "pick": "Scegli un articolo",
       "find": "Cerca (numero o parola)",
-      "no_article": "Nessun articolo"
+      "no_article": "Nessun articolo",
+      "from_question": "Redatta a partire da una domanda da trattare: salvarla la segna come trattata."
     },
     "versions": {
       "articles": "{{n}} articoli",

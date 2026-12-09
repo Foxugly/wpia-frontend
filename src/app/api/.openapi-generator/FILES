@@ -57,12 +57,14 @@ model/paginated-admin-feedback-list.ts
 model/paginated-conversation-list.ts
 model/paginated-interpretation-list.ts
 model/paginated-question-cost-list.ts
+model/paginated-question-gap-list.ts
 model/patched-account-patch.ts
 model/patched-admin-feedback.ts
 model/patched-article-included.ts
 model/patched-glossary.ts
 model/patched-interpretation.ts
 model/patched-plan.ts
+model/patched-question-gap.ts
 model/patched-source.ts
 model/patched-user.ts
 model/patched-version-patch.ts
@@ -70,6 +72,8 @@ model/plan.ts
 model/preview-article.ts
 model/preview.ts
 model/question-cost.ts
+model/question-gap.ts
+model/reasons-enum.ts
 model/refresh-request.ts
 model/register.ts
 model/role-enum.ts

@@ -200,6 +200,7 @@
       "interpretations": "Interpretaties",
       "glossary": "Woordenlijst",
       "feedback": "Meldingen",
+      "questions": "Te behandelen",
       "users": "Gebruikers",
       "plans": "Formules",
       "costs": "Kosten"
@@ -231,6 +232,18 @@
       "handle": "Als behandeld markeren",
       "reopen": "Heropenen"
     },
+    "questions": {
+      "reason": "Reden",
+      "not_covered": "Niet behandeld",
+      "feedback": "Gemeld",
+      "open": "Te behandelen",
+      "handled": "Behandeld",
+      "period": "Periode",
+      "all_time": "Altijd",
+      "last_days": "Laatste {{days}} dagen",
+      "interpret": "Interpretatie aanmaken",
+      "none": "Geen vragen te behandelen"
+    },
     "glossary": {
       "term": "Franse term",
       "synonyms": "Franse synoniemen, gescheiden door komma's",
@@ -245,7 +258,8 @@
       "origin": "Oorsprong (optioneel)",
       "pick": "Kies een artikel",
       "find": "Zoeken (nummer of woord)",
-      "no_article": "Geen artikel"
+      "no_article": "Geen artikel",
+      "from_question": "Opgesteld vanuit een te behandelen vraag: opslaan markeert ze als behandeld."
     },
     "versions": {
       "articles": "{{n}} artikelen",

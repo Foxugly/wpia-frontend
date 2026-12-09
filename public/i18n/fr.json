@@ -200,6 +200,7 @@
       "interpretations": "Interprétations",
       "glossary": "Glossaire",
       "feedback": "Signalements",
+      "questions": "À traiter",
       "users": "Utilisateurs",
       "plans": "Formules",
       "costs": "Coûts"
@@ -231,6 +232,18 @@
       "handle": "Marquer comme traité",
       "reopen": "Rouvrir"
     },
+    "questions": {
+      "reason": "Motif",
+      "not_covered": "Non couverte",
+      "feedback": "Signalée",
+      "open": "À traiter",
+      "handled": "Traité",
+      "period": "Période",
+      "all_time": "Depuis toujours",
+      "last_days": "{{days}} derniers jours",
+      "interpret": "Créer une interprétation",
+      "none": "Aucune question à traiter"
+    },
     "glossary": {
       "term": "Terme français",
       "synonyms": "Synonymes français, séparés par des virgules",
@@ -245,7 +258,8 @@
       "origin": "Origine (facultatif)",
       "pick": "Choisir un article",
       "find": "Chercher (numéro ou mot)",
-      "no_article": "Aucun article"
+      "no_article": "Aucun article",
+      "from_question": "Rédigée à partir d'une question à traiter : l'enregistrer la marque comme traitée."
     },
     "versions": {
       "articles": "{{n}} articles",

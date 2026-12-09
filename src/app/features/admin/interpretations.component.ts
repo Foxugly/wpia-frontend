@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
@@ -10,6 +11,9 @@ import { TreeSelectModule } from '@openng/optimus-ui/treeselect';
 
 import { AdminService, Article, Interpretation, RuleVersion, RulesService } from '../../api';
 import { AdminPage } from './admin-page';
+
+/** The longest title the API takes. */
+const TITLE_MAX = 200;
 
 const short = (text: string): string => (text.length > 80 ? `${text.slice(0, 79)}…` : text);
 
@@ -54,6 +58,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <form class="admin-form" (ngSubmit)="submit()">
       <h2>{{ (editing() ? 'common.edit' : 'common.add') | transloco }}</h2>
+      @if (fromQuestion()) { <p-message class="from-question" severity="info" [text]="'admin.interpretations.from_question' | transloco" /> }
       @if (editing(); as e) {
         <span class="muted">{{ e.version }} · {{ e.article_number }}</span>
       } @else {
@@ -123,9 +128,21 @@ export class InterpretationsComponent extends AdminPage {
   protected text = '';
   protected origin = '';
   protected page = 1;
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  /** The « Questions à traiter » row this form started from: saving marks it handled. */
+  protected readonly fromQuestion = signal<number | null>(null);
 
   constructor() {
     super();
+    const params = this.route.snapshot.queryParamMap;
+    const question = Number(params.get('question'));
+    const asked = (params.get('text') ?? '').trim();
+    if (question > 0 && asked) {
+      this.fromQuestion.set(question);
+      this.title = asked.length > TITLE_MAX ? `${asked.slice(0, TITLE_MAX - 1)}…` : asked;
+      this.text = asked;
+    }
     this.fetch(1);
     this.load(this.rules.rulesList(), (list) => {
       this.versions.set(list);
@@ -161,11 +178,20 @@ export class InterpretationsComponent extends AdminPage {
     const call = editing
       ? this.api.adminInterpretationsPartialUpdate({ id: editing.id, patchedInterpretation: body })
       : this.api.adminInterpretationsCreate({ interpretation: { ...body, article: article!.id } as Interpretation });
+    const question = editing ? null : this.fromQuestion();
     this.save(call, () => {
       this.edit(null);
       this.picked.set(null);
       this.fetch(1);
+      if (question !== null) this.handled(question);
     });
+  }
+
+  /** The question is answered by the new interpretation: off the « to do » list, and out of the URL. */
+  private handled(question: number): void {
+    this.fromQuestion.set(null);
+    this.load(this.api.adminQuestionsPartialUpdate({ id: question, patchedQuestionGap: { handled: true } }), () => undefined);
+    void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 
   protected remove(i: Interpretation): void {
