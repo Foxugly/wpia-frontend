@@ -14,7 +14,7 @@ import { InterpretationsComponent, articleTree } from './interpretations.compone
 import { Article } from '../../api';
 import { PlansComponent, dailyLimit } from './plans.component';
 import { UsersComponent, statusOf } from './users.component';
-import { VersionsComponent, filterVersions } from './versions.component';
+import { POLL_MS, VersionsComponent, embeddingRunning, filterVersions } from './versions.component';
 
 const ADMIN = `${API}/api/v1/admin/`;
 const page = (results: unknown[]) => ({ count: results.length, next: null, previous: null, results });
@@ -398,6 +398,58 @@ describe('administration', () => {
     t.http.expectNone(`${ADMIN}versions/1/`);
     confirm.mock.calls[0][0].accept!();
     expect(t.http.expectOne(`${ADMIN}versions/1/`).request.method).toBe('DELETE');
+  });
+
+  it('shows a running job and reads the list again until it ends', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const t = await setup(VersionsComponent);
+      await t.answer('/admin/sources/', []);
+      const job = { state: 'running', done: 64, total: 200, updated_at: '2026-12-09T10:00:00Z', error: '' };
+      await t.answer('/admin/versions/', [{ ...V, embedding: job }]);
+      expect(t.el.querySelector('.job.running')!.textContent).toContain('Indexation : 64 / 200');
+      expect(t.el.querySelector('progress')!.value).toBe(64);
+      // Running: no button to start it twice.
+      expect(t.$('.embed')).toBeNull();
+      t.http.expectNone((r) => r.url.endsWith('/admin/versions/'));
+      vi.advanceTimersByTime(POLL_MS);
+      await t.answer('/admin/versions/', [{ ...V, missing_embeddings: 0, embedding: { ...job, state: 'done', done: 200 } }]);
+      expect(t.el.querySelector('.job.done')!.textContent).toContain('Indexation terminée');
+      vi.advanceTimersByTime(POLL_MS * 3);
+      t.http.expectNone((r) => r.url.endsWith('/admin/versions/'));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('relaunches a failed job, telling why it failed', async () => {
+    const t = await setup(VersionsComponent);
+    await t.answer('/admin/sources/', []);
+    const job = { state: 'failed', done: 64, total: 200, updated_at: '2026-12-09T10:00:00Z', error: 'embedding_interrupted' };
+    await t.answer('/admin/versions/', [{ ...V, embedding: job }]);
+    expect(t.el.querySelector('.job.failed')!.textContent).toContain('interrompue');
+    await t.click('.relaunch button');
+    const req = await t.answer('/versions/1/embed/', { ...V, embedding: { ...job, state: 'running', done: 0, error: '' } });
+    expect(req.method).toBe('POST');
+    await t.answer('/admin/versions/', [{ ...V, embedding: { ...job, state: 'running', done: 0, error: '' } }]);
+    expect(t.$('.relaunch')).toBeNull();
+    expect(t.el.querySelector('.job.running')).not.toBeNull();
+  });
+
+  it('says so when a job is already running', async () => {
+    const t = await setup(VersionsComponent);
+    await t.answer('/admin/sources/', []);
+    await t.answer('/admin/versions/', [V]);
+    await t.click('.embed button');
+    t.http.expectOne(`${ADMIN}versions/1/embed/`).flush({ code: 'embedding_running' }, { status: 409, statusText: 'x' });
+    await t.flush();
+    expect(t.$('[role=alert]')!.textContent).toContain('déjà en cours');
+  });
+
+  it('knows when a job runs', () => {
+    const job = { state: 'running', done: 0, total: 1, updated_at: '', error: '' };
+    expect(embeddingRunning([V, { ...V, embedding: job }] as never[])).toBe(true);
+    expect(embeddingRunning([V, { ...V, embedding: { ...job, state: 'failed' } }] as never[])).toBe(false);
   });
 });
 
