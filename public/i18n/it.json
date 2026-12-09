@@ -283,7 +283,21 @@
         "carried": "Riportata",
         "archived": "Archiviata"
       },
-      "waiting_count": "{{carry}} da riportare, {{drafts}} bozza/e da convalidare"
+      "waiting_count": "{{carry}} da riportare, {{drafts}} bozza/e da convalidare",
+      "suggestions_help": "Articoli di significato vicino nella nuova edizione (spunta quello giusto):",
+      "suggestion": "{{number}} {{title}} — {{similarity}}% di somiglianza",
+      "no_suggestion": "Nessun articolo vicino trovato: sceglilo nell'elenco degli articoli.",
+      "references": "Numeri di articoli citati nel testo",
+      "reference_same": "{{number}}: invariato",
+      "reference_to": "{{number}} → {{to}}",
+      "reference_none": "{{number}}: nessuna corrispondenza nella nuova edizione, da verificare",
+      "renumber": "Aggiornare i numeri",
+      "claude_update": "Proporre un aggiornamento (Claude)",
+      "claude_updating": "Claude sta scrivendo…",
+      "claude_update_help": "Claude riscrive l'interpretazione in base ai nuovi testi degli articoli spuntati. È una bozza: l'interpretazione resta « Da riportare » finché non viene convalidata.",
+      "pending_draft": "Un aggiornamento proposto da Claude attende la tua convalida.",
+      "open_draft": "Apri la bozza",
+      "history": "Cronologia"
     },
     "versions": {
       "articles": "{{n}} articoli",
@@ -357,7 +371,8 @@
         "ask": "Risposta (Claude)",
         "embed_query": "Ricerca (Voyage)",
         "embed_document": "Indicizzazione (Voyage)",
-        "draft": "Bozza di interpretazione (Claude)"
+        "draft": "Bozza di interpretazione (Claude)",
+        "carry": "Aggiornamento di un'interpretazione (Claude)"
       }
     },
     "filter": "Filtra l'elenco",
@@ -382,6 +397,57 @@
       "help": "Bozza scritta da Claude: l'assistente non la usa. Rileggila, correggi il testo e gli articoli, poi convalidala (o eliminala).",
       "keep": "Salvare la bozza",
       "validate": "Convalidare"
+    },
+    "history": {
+      "title": "Cronologia: {{title}}",
+      "loading": "Caricamento…",
+      "nobody": "autore sconosciuto",
+      "diff": "Modifiche al testo rispetto alla versione precedente",
+      "action": {
+        "create": "Creazione",
+        "edit": "Modifica",
+        "validate": "Convalida",
+        "carry": "Riporto",
+        "archive": "Archiviazione"
+      }
+    },
+    "guide": {
+      "open": "Come funziona?",
+      "title": "Le interpretazioni: come funziona?",
+      "what": {
+        "title": "Che cos'è un'interpretazione?",
+        "1": "Un breve testo che precisa come applicare uno o più articoli di un'edizione del regolamento.",
+        "2": "L'assistente la legge con quegli articoli per rispondere alle domande.",
+        "3": "Vengono lette solo le interpretazioni convalidate; una bozza non viene mai usata."
+      },
+      "drafts": {
+        "title": "Le bozze scritte da Claude",
+        "1": "In « Da trattare » o « Segnalazioni », clicca « Proporre un'interpretazione » e scrivi in poche parole cosa è sbagliato.",
+        "2": "Claude scrive una bozza, che si apre qui nel modulo.",
+        "3": "Rileggila, correggi il testo e gli articoli, poi clicca « Convalidare » (o eliminala)."
+      },
+      "edition": {
+        "title": "Quando viene attivata una nuova edizione",
+        "1": "Le interpretazioni della vecchia edizione diventano « Da riportare ». Nulla viene riportato automaticamente: la regola può essere cambiata.",
+        "2": "« Riportare » confronta ogni articolo: « Identico », « Modificato » o « Assente » nella nuova edizione.",
+        "3": "Un articolo assente o molto modificato: vengono proposti gli articoli di significato più vicino, con la loro somiglianza; spunta quello giusto.",
+        "4": "I numeri di articoli citati nel testo vengono individuati; « Aggiornare i numeri » li sostituisce nel testo, che rileggi prima di salvare.",
+        "5": "Un articolo modificato: « Proporre un aggiornamento (Claude) » crea una bozza adattata ai nuovi testi. L'interpretazione resta « Da riportare » finché non la convalidi.",
+        "6": "« Riportare » salva una copia sulla nuova edizione; « Archiviare » la mette da parte se non serve più. La vecchia resta nella cronologia."
+      },
+      "example": {
+        "title": "Esempio",
+        "1": "Un'interpretazione sul tiro di rigore è collegata agli articoli 14.2 e 14.3 dell'edizione 2026-2027.",
+        "2": "Viene attivata l'edizione 2027-2028: l'interpretazione diventa « Da riportare ». Clicca « Riportare ».",
+        "3": "Il 14.3 è « Assente »: il suo testo è ora il 14.5, proposto al 92% e già spuntato. Il testo cita « articolo 14.3 »: « Aggiornare i numeri » scrive « articolo 14.5 ».",
+        "4": "Il 14.2 è « Modificato » (la distanza è cambiata): « Proporre un aggiornamento (Claude) » scrive una bozza che ne tiene conto.",
+        "5": "Rileggi la bozza, correggila se serve e convalidala: l'interpretazione è riportata sul 2027-2028."
+      },
+      "history": {
+        "title": "La cronologia",
+        "1": "Ogni creazione, modifica, convalida, riporto o archiviazione viene conservato, con autore e data.",
+        "2": "« Cronologia » su un'interpretazione mostra le versioni successive e cosa è cambiato nel testo."
+      }
     }
   }
 }

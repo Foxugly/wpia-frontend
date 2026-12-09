@@ -16,6 +16,7 @@ import type {
   Plan,
   QuestionCost,
   QuestionGap,
+  Revision,
   RuleVersion,
   RuleVersionDetail,
   Source,
@@ -356,6 +357,45 @@ export const INTERPRETATIONS: Interpretation[] = [
     source_message: null,
   },
 ];
+
+/** The history of an interpretation: created, then its text edited. */
+export function interpretationHistory(id: number): Revision[] {
+  const note = INTERPRETATIONS.find((x) => x.id === id);
+  if (!note) return [];
+  const base = {
+    title: note.title,
+    origin: note.origin ?? '',
+    status: 'validated' as Revision['status'],
+    version_label: note.version_label,
+    articles: note.article_links.map((a) => ({ id: a.id, number: a.number })),
+  };
+  type Op = NonNullable<Revision['diff']>[number]['op'];
+  const before = 'An invented reading: the referee looks at the player.';
+  return [
+    {
+      ...base,
+      id: id * 10 + 2,
+      at: '2026-02-04T09:00:00Z',
+      action: 'edit' as Revision['action'],
+      user: 'admin@example.test',
+      text: note.text,
+      diff: [
+        { op: 'equal' as Op, text: 'An invented reading: the referee looks at the ' },
+        { op: 'insert' as Op, text: 'intent of the ' },
+        { op: 'equal' as Op, text: 'player.' },
+      ],
+    },
+    {
+      ...base,
+      id: id * 10 + 1,
+      at: '2026-02-03T09:00:00Z',
+      action: 'create' as Revision['action'],
+      user: null,
+      text: before,
+      diff: null,
+    },
+  ];
+}
 
 export const GLOSSARY: Glossary[] = [
   {

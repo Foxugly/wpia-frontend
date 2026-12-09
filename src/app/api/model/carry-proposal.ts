@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { CarryReference } from './carry-reference';
 import { CarryPair } from './carry-pair';
 import { CarryTarget } from './carry-target';
 
@@ -14,5 +15,6 @@ import { CarryTarget } from './carry-target';
 export interface CarryProposal { 
     target: CarryTarget;
     articles: Array<CarryPair>;
+    references: Array<CarryReference>;
 }
 

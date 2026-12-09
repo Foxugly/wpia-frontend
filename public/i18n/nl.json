@@ -283,7 +283,21 @@
         "carried": "Overgezet",
         "archived": "Gearchiveerd"
       },
-      "waiting_count": "{{carry}} over te zetten, {{drafts}} ontwerp(en) goed te keuren"
+      "waiting_count": "{{carry}} over te zetten, {{drafts}} ontwerp(en) goed te keuren",
+      "suggestions_help": "Artikels met een gelijkaardige betekenis in de nieuwe editie (vink het juiste aan):",
+      "suggestion": "{{number}} {{title}} — {{similarity}}% gelijkenis",
+      "no_suggestion": "Geen gelijkaardig artikel gevonden: kies het in de lijst van artikels.",
+      "references": "Artikelnummers geciteerd in de tekst",
+      "reference_same": "{{number}}: ongewijzigd",
+      "reference_to": "{{number}} → {{to}}",
+      "reference_none": "{{number}}: geen overeenkomst in de nieuwe editie, na te kijken",
+      "renumber": "Nummers bijwerken",
+      "claude_update": "Een update voorstellen (Claude)",
+      "claude_updating": "Claude schrijft…",
+      "claude_update_help": "Claude herschrijft de interpretatie op basis van de nieuwe teksten van de aangevinkte artikels. Het is een ontwerp: de interpretatie blijft « Over te zetten » tot het goedgekeurd is.",
+      "pending_draft": "Een update voorgesteld door Claude wacht op uw goedkeuring.",
+      "open_draft": "Het ontwerp openen",
+      "history": "Geschiedenis"
     },
     "versions": {
       "articles": "{{n}} artikelen",
@@ -357,7 +371,8 @@
         "ask": "Antwoord (Claude)",
         "embed_query": "Zoekopdracht (Voyage)",
         "embed_document": "Indexering (Voyage)",
-        "draft": "Ontwerp van interpretatie (Claude)"
+        "draft": "Ontwerp van interpretatie (Claude)",
+        "carry": "Update van een interpretatie (Claude)"
       }
     },
     "filter": "Lijst filteren",
@@ -382,6 +397,57 @@
       "help": "Ontwerp geschreven door Claude: de assistent gebruikt het niet. Lees het na, corrigeer de tekst en de artikels en keur het dan goed (of verwijder het).",
       "keep": "Ontwerp opslaan",
       "validate": "Goedkeuren"
+    },
+    "history": {
+      "title": "Geschiedenis: {{title}}",
+      "loading": "Laden…",
+      "nobody": "onbekende auteur",
+      "diff": "Wijzigingen in de tekst sinds de vorige versie",
+      "action": {
+        "create": "Aangemaakt",
+        "edit": "Gewijzigd",
+        "validate": "Goedgekeurd",
+        "carry": "Overgezet",
+        "archive": "Gearchiveerd"
+      }
+    },
+    "guide": {
+      "open": "Hoe werkt het?",
+      "title": "Interpretaties: hoe werkt het?",
+      "what": {
+        "title": "Wat is een interpretatie?",
+        "1": "Een korte tekst die uitlegt hoe een of meer artikels van een editie van het reglement toe te passen.",
+        "2": "De assistent leest ze samen met die artikels om de vragen te beantwoorden.",
+        "3": "Alleen goedgekeurde interpretaties worden gelezen; een ontwerp wordt nooit gebruikt."
+      },
+      "drafts": {
+        "title": "Ontwerpen geschreven door Claude",
+        "1": "Klik in « Te behandelen » of « Meldingen » op « Een interpretatie voorstellen » en schrijf in een paar woorden wat er fout is.",
+        "2": "Claude schrijft een ontwerp, dat hier in het formulier opent.",
+        "3": "Lees het na, verbeter de tekst en de artikels en klik dan op « Goedkeuren » (of verwijder het)."
+      },
+      "edition": {
+        "title": "Wanneer een nieuwe editie geactiveerd wordt",
+        "1": "De interpretaties van de oude editie worden « Over te zetten ». Niets wordt automatisch overgezet: de regel kan veranderd zijn.",
+        "2": "« Overzetten » vergelijkt elk artikel: « Ongewijzigd », « Gewijzigd » of « Ontbreekt » in de nieuwe editie.",
+        "3": "Een ontbrekend of sterk gewijzigd artikel: de artikels met de dichtste betekenis worden voorgesteld, met hun gelijkenis; vink het juiste aan.",
+        "4": "Artikelnummers in de tekst worden herkend; « Nummers bijwerken » vervangt ze in de tekst, die u nog naleest voor u opslaat.",
+        "5": "Een gewijzigd artikel: « Een update voorstellen (Claude) » maakt een ontwerp aangepast aan de nieuwe teksten. De interpretatie blijft « Over te zetten » tot u het goedkeurt.",
+        "6": "« Overzetten » bewaart een kopie op de nieuwe editie; « Archiveren » klasseert ze als ze niet meer dient. De oude blijft in de geschiedenis."
+      },
+      "example": {
+        "title": "Voorbeeld",
+        "1": "Een interpretatie over de strafworp is gekoppeld aan de artikels 14.2 en 14.3 van de editie 2026-2027.",
+        "2": "De editie 2027-2028 wordt geactiveerd: de interpretatie wordt « Over te zetten ». Klik op « Overzetten ».",
+        "3": "14.3 « Ontbreekt »: de tekst is nu 14.5, voorgesteld met 92% en al aangevinkt. De tekst citeert « artikel 14.3 »: « Nummers bijwerken » schrijft « artikel 14.5 ».",
+        "4": "14.2 is « Gewijzigd » (de afstand is veranderd): « Een update voorstellen (Claude) » schrijft een ontwerp dat er rekening mee houdt.",
+        "5": "Lees het ontwerp na, verbeter het indien nodig en keur het goed: de interpretatie is overgezet naar 2027-2028."
+      },
+      "history": {
+        "title": "De geschiedenis",
+        "1": "Elke aanmaak, wijziging, validatie, overzetting of archivering wordt bewaard, met auteur en datum.",
+        "2": "« Geschiedenis » bij een interpretatie toont de opeenvolgende versies en wat er in de tekst veranderde."
+      }
     }
   }
 }

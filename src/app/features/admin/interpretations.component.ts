@@ -13,6 +13,9 @@ import { TreeSelectModule } from '@openng/optimus-ui/treeselect';
 import { AdminInterpretationsListRequestParams, AdminService, Article, CarryProposal, Interpretation, RuleVersion, RulesService } from '../../api';
 import { AdminPage } from './admin-page';
 import { InterpretationCountsService } from './interpretation-counts.service';
+import { InterpretationHistoryComponent } from './interpretation-history.component';
+import { InterpretationsGuideComponent } from './interpretations-guide.component';
+import { renumber, renumberings } from './renumber';
 
 /** The longest title the API takes. */
 const TITLE_MAX = 200;
@@ -68,7 +71,18 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
 @Component({
   selector: 'app-admin-interpretations',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TagModule, TextareaModule, TreeSelectModule],
+  imports: [
+    FormsModule,
+    TranslocoPipe,
+    ButtonModule,
+    InputTextModule,
+    MessageModule,
+    TagModule,
+    TextareaModule,
+    TreeSelectModule,
+    InterpretationHistoryComponent,
+    InterpretationsGuideComponent,
+  ],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <form class="admin-form" (ngSubmit)="submit()">
@@ -90,6 +104,19 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
                 <strong>{{ a.number }}</strong>
                 <p-tag [severity]="a.new ? (a.changed ? 'warn' : 'success') : 'danger'" [value]="'admin.interpretations.' + (a.new ? (a.changed ? 'changed' : 'unchanged') : 'missing') | transloco" />
               </div>
+              @if (a.suggestions.length) {
+                <div class="suggestions">
+                  <span class="muted">{{ 'admin.interpretations.suggestions_help' | transloco }}</span>
+                  @for (s of a.suggestions; track s.id) {
+                    <label class="suggestion">
+                      <input type="checkbox" [checked]="ticked().has(s.id)" (change)="tick(s.id, $any($event.target).checked)" />
+                      {{ 'admin.interpretations.suggestion' | transloco: { number: s.number, title: s.title, similarity: percent(s.similarity) } }}
+                    </label>
+                  }
+                </div>
+              } @else if (!a.new) {
+                <p class="muted no-suggestion">{{ 'admin.interpretations.no_suggestion' | transloco }}</p>
+              }
               <div class="sides">
                 <div><span class="muted">{{ c.note.version_label }}</span><p class="old">@if (a.old.title) { <strong>{{ a.old.title }}</strong><br /> }{{ a.old.text }}</p></div>
                 <div><span class="muted">{{ c.proposal.target.label }}</span>
@@ -99,6 +126,18 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
             </section>
           }
         </div>
+        @if (c.note.carried_to) {
+          <div class="admin-row pending">
+            <p-message severity="info" [text]="'admin.interpretations.pending_draft' | transloco" />
+            <p-button class="open-draft" size="small" severity="secondary" [outlined]="true" icon="pi pi-file-edit" [label]="'admin.interpretations.open_draft' | transloco" (onClick)="openDraft(c.note.carried_to)" />
+          </div>
+        }
+        @if (rewritten()) {
+          <div class="claude-update">
+            <p-button class="propose-update" size="small" severity="secondary" [outlined]="true" icon="pi pi-sparkles" [label]="(busy() ? 'admin.interpretations.claude_updating' : 'admin.interpretations.claude_update') | transloco" [loading]="busy()" (onClick)="proposeUpdate()" />
+            <span class="muted">{{ 'admin.interpretations.claude_update_help' | transloco }}</span>
+          </div>
+        }
       }
       <label for="i-version">{{ 'admin.interpretations.version' | transloco }}</label>
       <select id="i-version" name="version" [ngModel]="version()" (ngModelChange)="pick($event)" [disabled]="!!carrying()">
@@ -130,6 +169,25 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
       <input pInputText id="i-title" name="title" [(ngModel)]="title" />
       <label for="i-text">{{ 'admin.interpretations.text' | transloco }}</label>
       <textarea pTextarea id="i-text" name="text" rows="5" [(ngModel)]="text"></textarea>
+      @if (renumbering().length) {
+        <section class="references">
+          <strong>{{ 'admin.interpretations.references' | transloco }}</strong>
+          <ul>
+            @for (r of renumbering(); track r.number) {
+              <li [class.reference--none]="r.to === null" [class.reference--changed]="r.to !== null && r.to !== r.number">
+                @if (r.to === null) {
+                  <i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ 'admin.interpretations.reference_none' | transloco: { number: r.number } }}
+                } @else if (r.to === r.number) {
+                  {{ 'admin.interpretations.reference_same' | transloco: { number: r.number } }}
+                } @else {
+                  {{ 'admin.interpretations.reference_to' | transloco: { number: r.number, to: r.to } }}
+                }
+              </li>
+            }
+          </ul>
+          <p-button class="renumber" size="small" severity="secondary" [outlined]="true" icon="pi pi-sort-numeric-down" [label]="'admin.interpretations.renumber' | transloco" [disabled]="!renumberable()" (onClick)="applyRenumber()" />
+        </section>
+      }
       <label for="i-origin">{{ 'admin.interpretations.origin' | transloco }}</label>
       <input pInputText id="i-origin" name="origin" [(ngModel)]="origin" />
       <div class="admin-row">
@@ -147,7 +205,10 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
           <option value="validated">{{ 'admin.drafts.validated' | transloco }}</option>
         </select>
       </div>
+      <p-button class="guide-open" size="small" severity="secondary" [text]="true" icon="pi pi-question-circle" [label]="'admin.guide.open' | transloco" (onClick)="guide.set(true)" />
     </div>
+    <app-interpretations-guide [(visible)]="guide" />
+    <app-interpretation-history [(note)]="historyOf" />
     @for (i of rows(); track i.id) {
       <article class="card" [class.card--done]="i.state === 'carried' || i.state === 'archived'">
         <div class="admin-row">
@@ -161,9 +222,13 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
           @if (i.state === 'to_carry') {
             <p-button class="carry" size="small" icon="pi pi-arrow-right" [label]="'admin.interpretations.carry' | transloco" (onClick)="carry(i)" />
             <p-button class="archive" size="small" severity="secondary" [outlined]="true" icon="pi pi-inbox" [label]="'admin.interpretations.archive' | transloco" (onClick)="archive(i)" />
+            @if (i.carried_to; as draft) {
+              <p-button class="open-draft" size="small" severity="secondary" [text]="true" icon="pi pi-file-edit" [label]="'admin.interpretations.open_draft' | transloco" (onClick)="openDraft(draft)" />
+            }
           }
           <p-button size="small" severity="secondary" [text]="true" icon="pi pi-pencil" [ariaLabel]="'common.edit' | transloco" (onClick)="edit(i)" />
           <p-button size="small" severity="danger" [text]="true" icon="pi pi-trash" [ariaLabel]="'common.delete' | transloco" (onClick)="remove(i)" />
+          <p-button class="history" size="small" severity="secondary" [text]="true" icon="pi pi-history" [label]="'admin.interpretations.history' | transloco" (onClick)="historyOf.set(i)" />
         </div>
       </article>
     }
@@ -176,6 +241,13 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     .pair--changed { border-color: var(--warn); }
     .sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
     .sides p { margin: 0.25rem 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
+    .suggestions { display: grid; gap: 0.25rem; margin: 0.25rem 0; font-size: 0.9rem; }
+    .suggestion { display: flex; gap: 0.5rem; align-items: baseline; cursor: pointer; }
+    .claude-update, .pending { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
+    .references { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); display: grid; gap: 0.25rem; justify-items: start; }
+    .references ul { margin: 0; padding-left: 1.25rem; }
+    .reference--none { color: var(--danger, inherit); }
+    .reference--changed { font-weight: 600; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -214,6 +286,19 @@ export class InterpretationsComponent extends AdminPage {
   protected readonly fromReport = signal<number | null>(null);
   /** The articles to start on (a citation's, or the edited interpretation's), ticked once their version is loaded. */
   private start: number[] = [];
+  /** « Comment ça marche ? » is open. */
+  protected readonly guide = signal(false);
+  /** The interpretation whose history is open. */
+  protected readonly historyOf = signal<Interpretation | null>(null);
+  /** The ids of the articles ticked in the tree. */
+  protected readonly ticked = computed(() => new Set(this.chosen().map((a) => a.id)));
+  /** Carrying over: the article numbers quoted in its text and what they become with the articles ticked. */
+  protected readonly renumbering = computed(() => {
+    const c = this.carrying();
+    return c ? renumberings(c.proposal.references, c.proposal.articles, this.ticked()) : [];
+  });
+  /** An article of the old edition still there but changed: Claude may propose an update. */
+  protected readonly rewritten = computed(() => !!this.carrying()?.proposal.articles.some((a) => a.new && a.changed));
 
   constructor() {
     super();
@@ -337,7 +422,7 @@ export class InterpretationsComponent extends AdminPage {
     void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 
-  /** The form on the edition in force, the same numbers ticked, the old and new texts compared. */
+  /** The form on the edition in force, the same numbers (or close matches) ticked, the old and new texts compared. */
   protected carry(i: Interpretation): void {
     this.load(this.api.adminInterpretationsCarryProposal({ id: i.id }), (proposal) => {
       this.edit(null);
@@ -345,9 +430,60 @@ export class InterpretationsComponent extends AdminPage {
       this.title = i.title;
       this.text = i.text;
       this.origin = i.origin ?? '';
-      this.start = proposal.articles.flatMap((a) => (a.new ? [a.new.id] : []));
+      this.start = proposal.articles.flatMap((a) => (a.choice === null ? [] : [a.choice]));
       this.pick(proposal.target.id);
     });
+  }
+
+  /** A suggested article ticked or unticked, as in the tree. */
+  protected tick(id: number, on: boolean): void {
+    if (on) {
+      const node = findNode(this.tree(), String(id));
+      if (node && !this.ticked().has(id)) this.picked.update((list) => [...(list ?? []), node]);
+    } else {
+      this.picked.update((list) => (list ?? []).filter((n) => n.data?.id !== id));
+    }
+  }
+
+  protected percent(similarity: number): number {
+    return Math.round(similarity * 100);
+  }
+
+  /** Some quoted number would change. */
+  protected renumberable(): boolean {
+    return this.renumbering().some((r) => r.to !== null && r.to !== r.number);
+  }
+
+  /** « Mettre à jour les numéros »: in the title and text of the form, still to check and save. */
+  protected applyRenumber(): void {
+    const changes = this.renumbering();
+    this.title = renumber(this.title, changes);
+    this.text = renumber(this.text, changes);
+  }
+
+  /** Claude rewrites it for the articles ticked: a draft on the new edition, opened in the form. */
+  protected proposeUpdate(): void {
+    const carrying = this.carrying();
+    if (!carrying) return;
+    const articles = this.chosen().map((a) => a.id);
+    if (!articles.length) {
+      this.errorKey.set('admin.interpretations.unknown_article');
+      return;
+    }
+    this.save(
+      this.api.adminInterpretationsCarryDraft({ id: carrying.note.id, carryDraft: { articles } }),
+      (draft) => {
+        this.counts.refresh();
+        this.fetch(1);
+        this.edit(draft);
+      },
+      false,
+    );
+  }
+
+  /** Claude's proposed copy, in the form to edit and validate. */
+  protected openDraft(id: number): void {
+    this.load(this.api.adminInterpretationsRetrieve({ id }), (draft) => this.edit(draft));
   }
 
   /** Done with it, without a copy. */

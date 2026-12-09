@@ -283,7 +283,21 @@
         "carried": "Reportée",
         "archived": "Archivée"
       },
-      "waiting_count": "{{carry}} à reporter, {{drafts}} brouillon(s) à valider"
+      "waiting_count": "{{carry}} à reporter, {{drafts}} brouillon(s) à valider",
+      "suggestions_help": "Articles proches par le sens dans la nouvelle édition (cochez le bon) :",
+      "suggestion": "{{number}} {{title}} — {{similarity}} % de ressemblance",
+      "no_suggestion": "Aucun article proche trouvé : choisissez-le dans la liste des articles.",
+      "references": "Numéros d'articles cités dans le texte",
+      "reference_same": "{{number}} : inchangé",
+      "reference_to": "{{number}} → {{to}}",
+      "reference_none": "{{number}} : aucune correspondance dans la nouvelle édition, à vérifier",
+      "renumber": "Mettre à jour les numéros",
+      "claude_update": "Proposer une mise à jour (Claude)",
+      "claude_updating": "Claude rédige…",
+      "claude_update_help": "Claude réécrit l'interprétation d'après les nouveaux textes des articles cochés. C'est un brouillon : l'interprétation reste « À reporter » jusqu'à sa validation.",
+      "pending_draft": "Une mise à jour proposée par Claude attend votre validation.",
+      "open_draft": "Ouvrir le brouillon",
+      "history": "Historique"
     },
     "versions": {
       "articles": "{{n}} articles",
@@ -357,7 +371,8 @@
         "ask": "Réponse (Claude)",
         "embed_query": "Recherche (Voyage)",
         "embed_document": "Indexation (Voyage)",
-        "draft": "Brouillon d'interprétation (Claude)"
+        "draft": "Brouillon d'interprétation (Claude)",
+        "carry": "Mise à jour d'interprétation (Claude)"
       }
     },
     "filter": "Filtrer la liste",
@@ -382,6 +397,57 @@
       "help": "Brouillon rédigé par Claude : il n'est pas utilisé par l'assistant. Relisez-le, corrigez le texte et les articles, puis validez-le (ou supprimez-le).",
       "keep": "Enregistrer le brouillon",
       "validate": "Valider"
+    },
+    "history": {
+      "title": "Historique : {{title}}",
+      "loading": "Chargement…",
+      "nobody": "auteur inconnu",
+      "diff": "Modifications du texte par rapport à la version précédente",
+      "action": {
+        "create": "Création",
+        "edit": "Modification",
+        "validate": "Validation",
+        "carry": "Report",
+        "archive": "Archivage"
+      }
+    },
+    "guide": {
+      "open": "Comment ça marche ?",
+      "title": "Les interprétations, comment ça marche ?",
+      "what": {
+        "title": "Qu'est-ce qu'une interprétation ?",
+        "1": "Un court texte qui précise comment appliquer un ou plusieurs articles d'une édition du règlement.",
+        "2": "L'assistant la lit avec ces articles pour répondre aux questions.",
+        "3": "Seules les interprétations validées sont lues ; un brouillon n'est jamais utilisé."
+      },
+      "drafts": {
+        "title": "Les brouillons rédigés par Claude",
+        "1": "Dans « À traiter » ou « Signalements », cliquez « Proposer une interprétation » et écrivez en quelques mots ce qui est faux.",
+        "2": "Claude rédige un brouillon, qui s'ouvre ici dans le formulaire.",
+        "3": "Relisez, corrigez le texte et les articles, puis cliquez « Valider » (ou supprimez-le)."
+      },
+      "edition": {
+        "title": "Quand une nouvelle édition est activée",
+        "1": "Les interprétations de l'ancienne édition passent « À reporter ». Rien n'est reporté automatiquement : la règle a pu changer.",
+        "2": "« Reporter » compare chaque article : « Identique », « Modifié » ou « Absent » dans la nouvelle édition.",
+        "3": "Un article absent ou très modifié : les articles les plus proches par le sens sont proposés, avec leur ressemblance ; cochez le bon.",
+        "4": "Les numéros d'articles cités dans le texte sont repérés ; « Mettre à jour les numéros » les remplace dans le texte, que vous relisez avant d'enregistrer.",
+        "5": "Un article modifié : « Proposer une mise à jour (Claude) » crée un brouillon adapté aux nouveaux textes. L'interprétation reste « À reporter » jusqu'à ce que vous le validiez.",
+        "6": "« Reporter » enregistre une copie sur la nouvelle édition ; « Archiver » la classe si elle ne sert plus. L'ancienne reste dans l'historique."
+      },
+      "example": {
+        "title": "Exemple",
+        "1": "Une interprétation sur le penalty est liée aux articles 14.2 et 14.3 de l'édition 2026-2027.",
+        "2": "L'édition 2027-2028 est activée : l'interprétation passe « À reporter ». Cliquez « Reporter ».",
+        "3": "Le 14.3 est « Absent » : son texte est devenu le 14.5, proposé à 92 % et déjà coché. Le texte cite « article 14.3 » : « Mettre à jour les numéros » écrit « article 14.5 ».",
+        "4": "Le 14.2 est « Modifié » (la distance a changé) : « Proposer une mise à jour (Claude) » rédige un brouillon qui en tient compte.",
+        "5": "Relisez le brouillon, corrigez-le si besoin et validez : l'interprétation est reportée sur 2027-2028."
+      },
+      "history": {
+        "title": "L'historique",
+        "1": "Chaque création, modification, validation, report ou archivage est gardé, avec son auteur et sa date.",
+        "2": "« Historique » sur une interprétation montre ses versions successives et ce qui a changé dans le texte."
+      }
     }
   }
 }

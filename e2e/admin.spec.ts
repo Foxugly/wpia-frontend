@@ -47,6 +47,23 @@ test('superadmin: TOTP sign-in, then every administration tab', async ({ page })
   ).toBeVisible();
 });
 
+test('interpretations: the guide, then the history of one', async ({ page, api }) => {
+  api.signIn(SUPERADMIN);
+  await page.goto('/admin/interpretations');
+  await page.getByRole('button', { name: t('admin.guide.open') }).click();
+  const guide = page.getByRole('dialog', { name: t('admin.guide.title') });
+  await expect(guide.getByRole('heading', { name: t('admin.guide.example.title') })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(guide).toBeHidden();
+
+  const card = page.locator('article.card').filter({ hasText: 'Ball under water during a counter-attack' });
+  await card.getByRole('button', { name: t('admin.interpretations.history') }).click();
+  const history = page.getByRole('dialog');
+  await expect(history.getByText(t('admin.history.action.edit'))).toBeVisible();
+  await expect(history.getByText(t('admin.history.action.create'))).toBeVisible();
+  await expect(history.locator('ins')).toHaveText('intent of the ');
+});
+
 test('plans: add, edit and delete one', async ({ page, api }) => {
   api.signIn(SUPERADMIN);
   await page.goto('/admin/plans');

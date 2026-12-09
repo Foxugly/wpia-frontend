@@ -16,6 +16,7 @@ import { AdminFeedback } from '../model/models';
 import { AdminVersion } from '../model/models';
 import { ArticleDetail } from '../model/models';
 import { Carry } from '../model/models';
+import { CarryDraft } from '../model/models';
 import { CarryProposal } from '../model/models';
 import { DraftRequest } from '../model/models';
 import { Glossary } from '../model/models';
@@ -40,6 +41,7 @@ import { PatchedVersionPatch } from '../model/models';
 import { Plan } from '../model/models';
 import { Preview } from '../model/models';
 import { QuestionGap } from '../model/models';
+import { Revision } from '../model/models';
 import { Source } from '../model/models';
 import { UsageStats } from '../model/models';
 
@@ -88,6 +90,11 @@ export interface AdminInterpretationsCarryRequestParams {
     carry: Carry;
 }
 
+export interface AdminInterpretationsCarryDraftRequestParams {
+    id: number;
+    carryDraft: CarryDraft;
+}
+
 export interface AdminInterpretationsCarryProposalRequestParams {
     id: number;
 }
@@ -104,6 +111,10 @@ export interface AdminInterpretationsDestroyRequestParams {
 
 export interface AdminInterpretationsDraftRequestParams {
     draftRequest: DraftRequest;
+}
+
+export interface AdminInterpretationsHistoryRequestParams {
+    id: number;
 }
 
 export interface AdminInterpretationsListRequestParams {
@@ -310,7 +321,15 @@ export interface AdminServiceInterface {
 
     /**
      * 
-     * The articles of the edition in force with the same numbers, old and new texts side by side. 409 interpretation_not_to_carry.
+     * Claude rewrites it for the articles chosen in the edition in force: a draft there (&#x60;carried_to&#x60;, an earlier one replaced). It stays &#x60;to_carry&#x60; until the draft is validated; carried over by hand or archived, the draft is deleted. 409 interpretation_not_to_carry; carry_wrong_version, ai_unavailable, ai_refused, ai_bad_output, ai_not_configured.
+     * @endpoint post /api/v1/admin/interpretations/{id}/carry/draft/
+* @param requestParameters
+     */
+    adminInterpretationsCarryDraft(requestParameters: AdminInterpretationsCarryDraftRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
+     * The articles of the edition in force with the same numbers, old and new texts side by side, articles close in meaning for a number missing or rewritten, and the article numbers quoted in its text. 409 interpretation_not_to_carry.
      * @endpoint get /api/v1/admin/interpretations/{id}/carry/
 * @param requestParameters
      */
@@ -339,6 +358,14 @@ export interface AdminServiceInterface {
 * @param requestParameters
      */
     adminInterpretationsDraft(requestParameters: AdminInterpretationsDraftRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
+     * Its revisions, the latest first: one per creation, edit, validation, carry-over and archiving, append-only.
+     * @endpoint get /api/v1/admin/interpretations/{id}/history/
+* @param requestParameters
+     */
+    adminInterpretationsHistory(requestParameters: AdminInterpretationsHistoryRequestParams, extraHttpRequestParams?: any): Observable<Array<Revision>>;
 
     /**
      * 

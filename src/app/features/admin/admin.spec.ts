@@ -12,6 +12,7 @@ import { plain } from './plain';
 import { FeedbackComponent } from './feedback.component';
 import { GlossaryComponent } from './glossary.component';
 import { InterpretationsComponent, articleTree } from './interpretations.component';
+import { renumber, renumberings } from './renumber';
 import { Article } from '../../api';
 import { PlansComponent, dailyLimit } from './plans.component';
 import { UsersComponent, statusOf } from './users.component';
@@ -337,9 +338,10 @@ describe('administration', () => {
     await t.answer('/admin/interpretations/7/carry/', {
       target: { id: 2, label: 'WA 2034 (en)' },
       articles: [
-        { number: '2.1', old: { id: 50, number: '2.1', title: 'T', text: 'Out.' }, new: { id: 60, number: '2.1', title: 'T', text: 'Out for 20 s.' }, changed: true },
-        { number: '2.2', old: { id: 51, number: '2.2', title: 'U', text: 'Kick.' }, new: null, changed: true },
+        { number: '2.1', old: { id: 50, number: '2.1', title: 'T', text: 'Out.' }, new: { id: 60, number: '2.1', title: 'T', text: 'Out for 20 s.' }, changed: true, suggestions: [], choice: 60 },
+        { number: '2.2', old: { id: 51, number: '2.2', title: 'U', text: 'Kick.' }, new: null, changed: true, suggestions: [], choice: null },
       ],
+      references: [],
     });
     await t.answer('/rules/2/', {
       articles: [
@@ -355,6 +357,115 @@ describe('administration', () => {
     t.submit('form');
     const req = t.http.expectOne(`${ADMIN}interpretations/7/carry/`);
     expect([req.request.method, req.request.body]).toEqual(['POST', { title: 'Case 7', text: 'Juggling', origin: 'B3', articles: [60] }]);
+  });
+
+  it('carries over with the moved articles ticked, the quoted numbers updated, or Claude\'s update', async () => {
+    window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+    const t = await setup(InterpretationsComponent);
+    const note = {
+      id: 7, articles: [50, 51], version: 1, version_label: 'WA 2030 (en)', title: 'Kick (article 2.2)', text: 'As in 2.2 and art. 1.1; see 9.9.9.', origin: '', date: null,
+      article_links: [{ id: 50, number: '2.1', title: 'T' }, { id: 51, number: '2.2', title: 'U' }], state: 'to_carry', carried_to: null,
+    };
+    await t.answer('/admin/interpretations/', page([note]));
+    await t.answer('/rules/', [{ id: 2, source: 'WA', edition: '2034', language: 'en' }]);
+    await t.answer('/rules/2/', { articles: [] });
+    await t.click('.carry button');
+    await t.answer('/admin/interpretations/7/carry/', {
+      target: { id: 2, label: 'WA 2034 (en)' },
+      articles: [
+        { number: '2.1', old: { id: 50, number: '2.1', title: 'T', text: 'Out.' }, new: { id: 60, number: '2.1', title: 'T', text: 'Out for 20 s.' }, changed: true, suggestions: [], choice: 60 },
+        {
+          number: '2.2', old: { id: 51, number: '2.2', title: 'U', text: 'Kick.' }, new: null, changed: true, choice: 62,
+          suggestions: [
+            { id: 62, number: '2.4', title: 'Kicks', text: 'Kick an opponent.', similarity: 0.93 },
+            { id: 61, number: '2.3', title: 'Bites', text: 'Bite.', similarity: 0.61 },
+          ],
+        },
+      ],
+      references: [
+        { number: '2.2', old: { id: 51, number: '2.2', title: 'U' }, new: { id: 62, number: '2.4', title: 'Kicks' }, similarity: 0.93 },
+        { number: '1.1', old: { id: 40, number: '1.1', title: 'F' }, new: { id: 58, number: '1.1', title: 'F' }, similarity: null },
+        { number: '9.9.9', old: null, new: null, similarity: null },
+      ],
+    });
+    await t.answer('/rules/2/', {
+      articles: [
+        { id: 59, number: '2', title: 'FIELD', section: '', parent: null, text: '' },
+        { id: 60, number: '2.1', title: 'T', section: '', parent: 59, text: '' },
+        { id: 61, number: '2.3', title: 'Bites', section: '', parent: 59, text: '' },
+        { id: 62, number: '2.4', title: 'Kicks', section: '', parent: 59, text: '' },
+      ],
+    });
+    // The close match is proposed and ticked from the start, the weak one only proposed.
+    const boxes = [...t.el.querySelectorAll<HTMLInputElement>('.suggestion input')];
+    expect(t.el.querySelector('.suggestion')!.textContent).toContain('2.4 Kicks — 93 % de ressemblance');
+    expect(boxes.map((b) => b.checked)).toEqual([true, false]);
+    expect([...t.el.querySelectorAll('.found')].map((e) => e.textContent!.trim())).toEqual(['2.1 T', '2.4 Kicks']);
+    // The quoted numbers: one changes, one stays, one has no match.
+    const refs = [...t.el.querySelectorAll('.references li')].map((e) => e.textContent!.trim());
+    expect(refs[0]).toBe('2.2 → 2.4');
+    expect(refs[1]).toBe('1.1 : inchangé');
+    expect(refs[2]).toContain('9.9.9 : aucune correspondance');
+    // Ticking the other one instead: 2.2 follows what is ticked.
+    boxes[0].click();
+    await t.flush();
+    boxes[1].click();
+    await t.flush();
+    expect(t.el.querySelector('.references li')!.textContent!.trim()).toBe('2.2 → 2.3');
+    await t.click('.renumber button');
+    expect(t.$<HTMLInputElement>('#i-title')!.value).toBe('Kick (article 2.3)');
+    expect(t.$<HTMLTextAreaElement>('#i-text')!.value).toBe('As in 2.3 and art. 1.1; see 9.9.9.');
+    // An article changed: Claude may propose the update, a draft opened in the form.
+    await t.click('.propose-update button');
+    const req = t.http.expectOne(`${ADMIN}interpretations/7/carry/draft/`);
+    expect([req.request.method, req.request.body]).toEqual(['POST', { articles: [60, 61] }]);
+    const draft = { ...note, id: 9, version: 2, version_label: 'WA 2034 (en)', articles: [60, 61], title: 'New', text: 'Updated.', state: 'current', status: 'draft', author: 'claude' };
+    req.flush(draft);
+    await t.flush();
+    t.http.match((r) => r.url.endsWith('/summary/')).forEach((r) => r.flush({ to_carry: 1, drafts: 1 }));
+    t.http.match((r) => r.url.endsWith('/admin/interpretations/')).forEach((r) => r.flush(page([{ ...note, carried_to: 9 }, draft])));
+    await t.answer('/rules/2/', { articles: [{ id: 60, number: '2.1', title: 'T', section: '', parent: null, text: '' }] });
+    expect(t.$<HTMLInputElement>('#i-title')!.value).toBe('New');
+    expect(t.el.querySelector('.validate')).not.toBeNull();
+    // Still to carry over, its draft one click away.
+    expect(t.el.querySelector('article.card .open-draft')).not.toBeNull();
+  });
+
+  it('shows the history of an interpretation, with what changed in the text', async () => {
+    const t = await setup(InterpretationsComponent);
+    const note = {
+      id: 7, articles: [50], version: 1, version_label: 'WA 2030 (en)', title: 'Case 7', text: 'J', origin: '', date: null,
+      article_links: [{ id: 50, number: '2.1', title: 'T' }], state: 'current', carried_to: null,
+    };
+    await t.answer('/admin/interpretations/', page([note]));
+    await t.answer('/rules/', []);
+    await t.click('article.card .history button');
+    const rev = { title: 'Case 7', origin: '', status: 'validated', version_label: 'WA 2030 (en)', articles: [{ id: 50, number: '2.1' }] };
+    await t.answer('/admin/interpretations/7/history/', [
+      { ...rev, id: 2, at: '2026-12-09T10:00:00Z', action: 'edit', user: 'admin@x.be', text: 'A player juggles twice.', diff: [{ op: 'equal', text: 'A player juggles ' }, { op: 'insert', text: 'twice' }, { op: 'delete', text: 'once' }, { op: 'equal', text: '.' }] },
+      { ...rev, id: 1, at: '2026-12-08T10:00:00Z', action: 'create', user: null, text: 'A player juggles once.', diff: null },
+    ]);
+    const items = [...document.querySelectorAll('.revision')];
+    expect(items.map((e) => e.querySelector('.head strong')!.textContent)).toEqual(['Modification', 'Création']);
+    expect(items[1].textContent).toContain('auteur inconnu');
+    // The latest is open, its changes marked.
+    expect(items[0].querySelector('ins')!.textContent).toBe('twice');
+    expect(items[0].querySelector('del')!.textContent).toBe('once');
+    items[1].querySelector<HTMLElement>('.head')!.click();
+    await t.flush();
+    expect(document.querySelectorAll('.revision')[1].textContent).toContain('A player juggles once.');
+  });
+
+  it('explains how interpretations work in a dialog', async () => {
+    const t = await setup(InterpretationsComponent);
+    await t.answer('/admin/interpretations/', page([]));
+    await t.answer('/rules/', []);
+    expect(document.querySelector('.guide-example')).toBeNull();
+    await t.click('.guide-open button');
+    expect(document.querySelector('.p-dialog-title')!.textContent).toContain('comment ça marche');
+    expect(document.querySelector('.guide-what h3')!.textContent).toContain("Qu'est-ce qu'une interprétation");
+    expect(document.querySelectorAll('.guide-example li').length).toBe(5);
+    expect(document.querySelector('.guide-edition')!.textContent).toContain('« À reporter »');
   });
 
   it('archives an interpretation to carry over', async () => {
@@ -619,5 +730,37 @@ describe('costs', () => {
 describe('answers shown in the admin', () => {
   it('drop the [n] citation markers', () => {
     expect(plain('Yes [1]. No [2][3], see 2.1.')).toBe('Yes. No, see 2.1.');
+  });
+});
+
+describe('renumber', () => {
+  const pair = (number: string, newId: number | null, ...suggestions: [number, string][]) => ({
+    number,
+    old: { id: 1, number, title: '', text: '' },
+    new: newId === null ? null : { id: newId, number, title: '', text: '' },
+    changed: true,
+    suggestions: suggestions.map(([id, n]) => ({ id, number: n, title: '', text: '', similarity: 0.9 })),
+    choice: null,
+  });
+  const ref = (number: string, to: string | null) => ({ number, old: null, new: to === null ? null : { id: 0, number: to, title: '' }, similarity: null });
+
+  it('maps its own numbers to what is ticked, the others as the API says', () => {
+    const pairs = [pair('2.1', 10), pair('2.2', null, [12, '2.4'], [13, '2.3'])];
+    const refs = [ref('2.1', '2.1'), ref('2.2', '2.4'), ref('5', '6'), ref('7.7.7', null)];
+    expect(renumberings(refs, pairs, new Set([10, 13]))).toEqual([
+      { number: '2.1', to: '2.1' },
+      { number: '2.2', to: '2.3' },
+      { number: '5', to: '6' },
+      { number: '7.7.7', to: null },
+    ]);
+    // Nothing ticked for it: no mapping.
+    expect(renumberings(refs, pairs, new Set())[0]).toEqual({ number: '2.1', to: null });
+  });
+
+  it('rewrites the numbers at once, never inside another number', () => {
+    const changes = [{ number: '2.1', to: '2.2' }, { number: '2.2', to: '2.3' }, { number: '9', to: null }];
+    expect(renumber('Art. 2.1 and 2.2, not 12.1, 2.1.3 nor 2.10; 9.', changes)).toBe('Art. 2.2 and 2.3, not 12.1, 2.1.3 nor 2.10; 9.');
+    expect(renumber('Article 2.1.', changes)).toBe('Article 2.2.');
+    expect(renumber('Same text.', [])).toBe('Same text.');
   });
 });

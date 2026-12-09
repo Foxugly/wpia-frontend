@@ -283,7 +283,21 @@
         "carried": "Carried over",
         "archived": "Archived"
       },
-      "waiting_count": "{{carry}} to carry over, {{drafts}} draft(s) to validate"
+      "waiting_count": "{{carry}} to carry over, {{drafts}} draft(s) to validate",
+      "suggestions_help": "Articles close in meaning in the new edition (tick the right one):",
+      "suggestion": "{{number}} {{title}} — {{similarity}}% similar",
+      "no_suggestion": "No close article found: pick it in the list of articles.",
+      "references": "Article numbers quoted in the text",
+      "reference_same": "{{number}}: unchanged",
+      "reference_to": "{{number}} → {{to}}",
+      "reference_none": "{{number}}: no match in the new edition, to check",
+      "renumber": "Update the numbers",
+      "claude_update": "Propose an update (Claude)",
+      "claude_updating": "Claude is writing…",
+      "claude_update_help": "Claude rewrites the interpretation from the new texts of the ticked articles. It is a draft: the interpretation stays \"To carry over\" until it is validated.",
+      "pending_draft": "An update proposed by Claude is waiting for your validation.",
+      "open_draft": "Open the draft",
+      "history": "History"
     },
     "versions": {
       "articles": "{{n}} articles",
@@ -357,7 +371,8 @@
         "ask": "Answer (Claude)",
         "embed_query": "Search (Voyage)",
         "embed_document": "Indexing (Voyage)",
-        "draft": "Interpretation draft (Claude)"
+        "draft": "Interpretation draft (Claude)",
+        "carry": "Interpretation update (Claude)"
       }
     },
     "filter": "Filter the list",
@@ -382,6 +397,57 @@
       "help": "Draft written by Claude: the assistant does not use it. Read it, correct the text and the articles, then validate it (or delete it).",
       "keep": "Save the draft",
       "validate": "Validate"
+    },
+    "history": {
+      "title": "History: {{title}}",
+      "loading": "Loading…",
+      "nobody": "unknown author",
+      "diff": "Changes to the text since the previous version",
+      "action": {
+        "create": "Created",
+        "edit": "Edited",
+        "validate": "Validated",
+        "carry": "Carried over",
+        "archive": "Archived"
+      }
+    },
+    "guide": {
+      "open": "How does it work?",
+      "title": "Interpretations: how does it work?",
+      "what": {
+        "title": "What is an interpretation?",
+        "1": "A short text that explains how to apply one or several articles of an edition of the rules.",
+        "2": "The assistant reads it with those articles to answer the questions.",
+        "3": "Only validated interpretations are read; a draft is never used."
+      },
+      "drafts": {
+        "title": "Drafts written by Claude",
+        "1": "In \"To handle\" or \"Reports\", click \"Propose an interpretation\" and write in a few words what is wrong.",
+        "2": "Claude writes a draft, which opens here in the form.",
+        "3": "Read it, correct the text and the articles, then click \"Validate\" (or delete it)."
+      },
+      "edition": {
+        "title": "When a new edition is activated",
+        "1": "The interpretations of the old edition become \"To carry over\". Nothing is carried over automatically: the rule may have changed.",
+        "2": "\"Carry over\" compares each article: \"Unchanged\", \"Changed\" or \"Missing\" in the new edition.",
+        "3": "A missing or heavily changed article: the articles closest in meaning are proposed, with their similarity; tick the right one.",
+        "4": "Article numbers quoted in the text are spotted; \"Update the numbers\" replaces them in the text, which you read again before saving.",
+        "5": "A changed article: \"Propose an update (Claude)\" creates a draft adapted to the new texts. The interpretation stays \"To carry over\" until you validate it.",
+        "6": "\"Carry over\" saves a copy on the new edition; \"Archive\" files it away if it is no longer useful. The old one stays in the history."
+      },
+      "example": {
+        "title": "Example",
+        "1": "An interpretation about the penalty throw is linked to articles 14.2 and 14.3 of the 2026-2027 edition.",
+        "2": "The 2027-2028 edition is activated: the interpretation becomes \"To carry over\". Click \"Carry over\".",
+        "3": "14.3 is \"Missing\": its text is now 14.5, proposed at 92% and already ticked. The text quotes \"article 14.3\": \"Update the numbers\" writes \"article 14.5\".",
+        "4": "14.2 is \"Changed\" (the distance changed): \"Propose an update (Claude)\" writes a draft that takes it into account.",
+        "5": "Read the draft, correct it if needed and validate it: the interpretation is carried over to 2027-2028."
+      },
+      "history": {
+        "title": "The history",
+        "1": "Every creation, edit, validation, carry-over or archiving is kept, with its author and date.",
+        "2": "\"History\" on an interpretation shows its successive versions and what changed in the text."
+      }
     }
   }
 }
