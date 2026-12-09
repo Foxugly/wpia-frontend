@@ -207,6 +207,7 @@ export const ANSWER_CITATIONS: Citation[] = [
     quote: 'A player who is tackled must not push the ball under the surface on purpose.',
     article: 102,
     interpretation: null,
+    link: 102,
   },
   {
     position: 2,
@@ -214,6 +215,8 @@ export const ANSWER_CITATIONS: Citation[] = [
     quote: 'The free throw is taken from the place of the foul, without delay.',
     article: 201,
     interpretation: null,
+    // 20.1 is read as part of rule 20: the page to open is 20's.
+    link: 200,
   },
 ];
 
@@ -374,6 +377,7 @@ export const FEEDBACK: AdminFeedback[] = [
     answer: 'An invented answer about the exclusion time [1].',
     comment: 'The answer forgot the case of a penalty.',
     handled: false,
+    citations: [{ position: 1, label: 'WP 21.1', article: 301, version: 1 }],
     created_at: '2026-12-08T20:11:00Z',
   },
   {
@@ -383,6 +387,7 @@ export const FEEDBACK: AdminFeedback[] = [
     answer: 'Any player of the team [1].',
     comment: '',
     handled: true,
+    citations: [{ position: 1, label: 'WP 20.1', article: 201, version: 1 }],
     created_at: '2026-12-06T14:52:00Z',
   },
 ];
@@ -589,6 +594,7 @@ export const QUESTION_GAPS: QuestionGap[] = [
     reasons: ['not_covered' as QuestionGap['reasons'][number]],
     comment: null,
     handled: false,
+    citations: [],
   },
   {
     id: 2,
@@ -600,5 +606,6 @@ export const QUESTION_GAPS: QuestionGap[] = [
     reasons: ['feedback' as QuestionGap['reasons'][number]],
     comment: 'The answer forgot the case of a penalty.',
     handled: false,
+    citations: [{ position: 1, label: 'WP 21.1', article: 301, version: 1 }],
   },
 ];

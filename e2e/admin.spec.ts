@@ -69,10 +69,17 @@ test('plans: add, edit and delete one', async ({ page, api }) => {
   const edit = page.getByRole('dialog', { name: t('admin.plans.edit') });
   await expect(edit.getByLabel(t('admin.plans.name'))).toHaveValue('Club');
   await edit.getByLabel(t('admin.plans.name')).fill('Club pro');
-  // ngModel fills the dialog a tick after it opens: wait for it before typing.
-  await expect(edit.getByLabel(t('admin.plans.daily'))).toHaveValue('20');
-  await edit.getByLabel(t('admin.plans.daily')).fill('');
-  await expect(edit.getByLabel(t('admin.plans.daily'))).toHaveValue('');
+  // ngModel fills the dialog a tick after it opens: wait for it, then empty the
+  // number field with the keyboard, again until it stays empty.
+  const daily = edit.getByLabel(t('admin.plans.daily'));
+  await expect(daily).toHaveValue('20');
+  await expect(async () => {
+    await daily.click();
+    await daily.press('ControlOrMeta+a');
+    await daily.press('Backspace');
+    await expect(daily).toHaveValue('', { timeout: 500 });
+  }).toPass();
+  await expect(edit.getByLabel(t('admin.plans.name'))).toHaveValue('Club pro');
   await edit.getByRole('button', { name: t('common.save') }).click();
   const pro = rows.filter({ hasText: 'Club pro' });
   await expect(pro).toContainText(t('admin.plans.unlimited'));

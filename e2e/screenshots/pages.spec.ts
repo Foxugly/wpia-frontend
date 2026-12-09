@@ -36,7 +36,7 @@ test('chat with an answer and an open citation', async ({ page, api }) => {
   const answer = page.locator('article.msg--assistant');
   await expect(answer.getByRole('button', { name: 'WP 8.2' })).toBeVisible();
   await answer.getByRole('button', { name: 'WP 8.2' }).click();
-  await expect(answer.locator('aside.citation')).toBeVisible();
+  await expect(answer.locator('.cite-pop')).toBeVisible();
   await shot(page, '03-chat-answer');
 });
 

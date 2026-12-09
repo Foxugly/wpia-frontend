@@ -36,9 +36,9 @@ test('ask a question: streamed answer with bold and citations, then the cited ar
 
   // Open citation 1: its quote, then the article it comes from.
   await answer.getByRole('button', { name: ANSWER_CITATIONS[0].label }).click();
-  await expect(answer.locator('aside.citation blockquote')).toHaveText(ANSWER_CITATIONS[0].quote);
+  await expect(answer.locator('.cite-pop__quote')).toHaveText(ANSWER_CITATIONS[0].quote);
   await answer.getByRole('link', { name: t('chat.read_article') }).click();
-  await expect(page).toHaveURL(/\/rules\/article\/102$/);
+  await expect(page).toHaveURL(/\/rules\/article\/102\?hl=102$/);
   await expect(page.getByRole('heading', { name: '8.2' })).toBeVisible();
   await expect(
     page.getByText('A player who is tackled must not push the ball under the surface on purpose.'),
