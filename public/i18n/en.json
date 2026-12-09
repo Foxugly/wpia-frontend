@@ -190,6 +190,7 @@
     "split": "Dissociate",
     "include": "Include",
     "sub_articles_help": "An included sub-article is read, searched and cited with this article. The change applies to the assistant at once.",
+    "cited": "Cited passage",
     "breadcrumb": "Breadcrumb",
     "rulebook": "Rules",
     "pager": "Previous and next article",

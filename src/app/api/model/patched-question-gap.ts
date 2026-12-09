@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { Cited } from './cited';
 import { ReasonsEnum } from './reasons-enum';
 
 
@@ -20,5 +21,6 @@ export interface PatchedQuestionGap {
     readonly reasons?: Array<ReasonsEnum>;
     readonly comment?: string | null;
     handled?: boolean;
+    readonly citations?: Array<Cited>;
 }
 
