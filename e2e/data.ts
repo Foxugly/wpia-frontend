@@ -15,6 +15,7 @@ import type {
   Message,
   Plan,
   QuestionCost,
+  QuestionGap,
   RuleVersion,
   RuleVersionDetail,
   Source,
@@ -553,5 +554,30 @@ export const QUESTION_COSTS: QuestionCost[] = [
     cache_read_tokens: 3200,
     cache_write_tokens: 0,
     cost: '0.0187',
+  },
+];
+
+export const QUESTION_GAPS: QuestionGap[] = [
+  {
+    id: 1,
+    created_at: '2026-12-09T08:41:00Z',
+    question_id: 120,
+    email: 'referee@example.test',
+    question: 'Can the goalkeeper score directly from a goal throw?',
+    answer: 'The rules given do not answer this question.',
+    reasons: ['not_covered' as QuestionGap['reasons'][number]],
+    comment: null,
+    handled: false,
+  },
+  {
+    id: 2,
+    created_at: '2026-12-08T20:11:00Z',
+    question_id: 118,
+    email: 'player@example.test',
+    question: 'How long is an exclusion?',
+    answer: 'An invented answer about the exclusion time [1].',
+    reasons: ['feedback' as QuestionGap['reasons'][number]],
+    comment: 'The answer forgot the case of a penalty.',
+    handled: false,
   },
 ];

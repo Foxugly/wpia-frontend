@@ -265,6 +265,14 @@ export class MockApi {
     [/^admin\/interpretations\/$/, { GET: () => page(data.INTERPRETATIONS) }],
     [/^admin\/glossary\/$/, { GET: () => json(data.GLOSSARY) }],
     [/^admin\/feedback\/$/, { GET: () => page(data.FEEDBACK) }],
+    [/^admin\/questions\/$/, { GET: () => page(data.QUESTION_GAPS) }],
+    [
+      /^admin\/questions\/\d+\/$/,
+      {
+        PATCH: ({ path, body }) =>
+          json({ ...data.QUESTION_GAPS.find((q) => q.id === this.idOf(path)), ...body }),
+      },
+    ],
     [/^admin\/users\/$/, { GET: () => page(data.ACCOUNTS) }],
     [
       /^admin\/usage\/$/,

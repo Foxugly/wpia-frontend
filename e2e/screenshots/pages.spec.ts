@@ -57,6 +57,7 @@ const ADMIN_TABS = [
   ['interpretations', 'Free throw taken from the wrong place'],
   ['glossary', 'coup franc'],
   ['feedback', 'The answer forgot the case of a penalty.'],
+  ['questions', 'Can the goalkeeper score directly from a goal throw?'],
   ['users', 'referee@example.test'],
   ['plans', 'Federation'],
   ['costs', t('admin.costs.chart_day')],
@@ -80,6 +81,6 @@ test('admin costs: the other charts', async ({ page, api }) => {
   await page.goto('/admin/costs');
   for (const [n, key] of (['by_user', 'by_model', 'by_question'] as const).entries()) {
     await page.getByRole('tab', { name: t(`admin.costs.${key}`) }).click();
-    await shot(page, `${17 + n}-admin-costs-${key.replace('_', '-')}`);
+    await shot(page, `${18 + n}-admin-costs-${key.replace('_', '-')}`);
   }
 });

@@ -38,11 +38,13 @@ test('superadmin: TOTP sign-in, then every administration tab', async ({ page })
   await page.getByRole('tab', { name: t('admin.costs.by_question') }).click();
   await expect(page.getByText('How long does an exclusion last in extra time?')).toBeVisible();
 
-  for (const name of ['interpretations', 'glossary', 'feedback'] as const) {
+  for (const name of ['interpretations', 'glossary', 'feedback', 'questions'] as const) {
     await page.locator(tab(name)).click();
     await expect(page).toHaveURL(new RegExp(`/admin/${name}$`));
   }
-  await expect(page.getByText('The answer forgot the case of a penalty.')).toBeVisible();
+  await expect(
+    page.getByText('Can the goalkeeper score directly from a goal throw?'),
+  ).toBeVisible();
 });
 
 test('plans: add, edit and delete one', async ({ page, api }) => {
@@ -67,6 +69,8 @@ test('plans: add, edit and delete one', async ({ page, api }) => {
   const edit = page.getByRole('dialog', { name: t('admin.plans.edit') });
   await expect(edit.getByLabel(t('admin.plans.name'))).toHaveValue('Club');
   await edit.getByLabel(t('admin.plans.name')).fill('Club pro');
+  // ngModel fills the dialog a tick after it opens: wait for it before typing.
+  await expect(edit.getByLabel(t('admin.plans.daily'))).toHaveValue('20');
   await edit.getByLabel(t('admin.plans.daily')).fill('');
   await expect(edit.getByLabel(t('admin.plans.daily'))).toHaveValue('');
   await edit.getByRole('button', { name: t('common.save') }).click();
