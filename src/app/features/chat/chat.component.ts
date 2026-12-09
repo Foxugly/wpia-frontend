@@ -173,6 +173,10 @@ export class ChatComponent {
     this.messages.update((list) => list.slice(0, -2));
     this.question.update((typed) => typed || question);
     this.errorKey.set(apiErrorKey(err));
+    if (this.messages().length) return;
+    // The API deletes a conversation left without an answer: start a new one.
+    this.current.set(null);
+    void this.router.navigate(['/chat'], { replaceUrl: true });
   }
 
   private replaceLast(change: (m: Shown) => Shown): void {

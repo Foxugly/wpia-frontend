@@ -88,6 +88,8 @@ describe('ChatComponent', () => {
   it('says so and gives the question back on failure', async () => {
     const { el, flush, send } = await setup();
     await send('splashes');
+    streams[0].next({ kind: 'start', conversation: 7 });
+    await flush();
     streams[0].next({ kind: 'error', code: 'ai_unavailable' });
     streams[0].complete();
     await flush();
@@ -95,6 +97,10 @@ describe('ChatComponent', () => {
     expect(el.querySelector('[role=alert]')!.textContent).toContain('assistant');
     expect(el.querySelector<HTMLTextAreaElement>('.ask textarea')!.value).toBe('splashes');
     expect(el.querySelector('.msg')).toBeNull();
+    // The API deleted the conversation that got no answer.
+    expect(TestBed.inject(Router).url).toBe('/chat');
+    await send('splashes');
+    expect(asked[1]).toEqual(['splashes', null]);
   });
 
   it('opens an old conversation and stops the running answer', async () => {
