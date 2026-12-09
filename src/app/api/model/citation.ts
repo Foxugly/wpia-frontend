@@ -15,5 +15,6 @@ export interface Citation {
     readonly quote: string;
     readonly article: number | null;
     readonly interpretation: number | null;
+    readonly link: number | null;
 }
 

@@ -186,7 +186,8 @@
     "sub_articles": "Subartículos",
     "split": "Separar",
     "include": "Incluir",
-    "sub_articles_help": "Un subartículo incluido se lee, busca y cita con este artículo. El cambio se aplica de inmediato al asistente."
+    "sub_articles_help": "Un subartículo incluido se lee, busca y cita con este artículo. El cambio se aplica de inmediato al asistente.",
+    "cited": "Pasaje citado"
   },
   "admin": {
     "nav": {

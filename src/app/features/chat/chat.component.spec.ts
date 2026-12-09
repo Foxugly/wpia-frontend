@@ -9,7 +9,8 @@ import { AskEvent, AskStream } from './ask-stream';
 import { ChatComponent } from './chat.component';
 import { segments } from './segments';
 
-const CITATION = { position: 1, label: 'WA 2030, 2.1', quote: 'A player who splashes', article: 5, interpretation: null };
+const CITATION = { position: 1, label: 'WA 2030, 2.1', quote: 'A player who splashes', article: 5, interpretation: null, link: 5 };
+const NOTE = { position: 2, label: 'WA 2030, 2.1 (Case 7)', quote: 'Case 7', article: null, interpretation: 3, link: 5 };
 const ANSWER = { id: 9, role: 'assistant', text: 'Oui. [1] [2]', covered: true, created_at: '', citations: [CITATION], reported: false };
 const page = (results: unknown[]) => ({ count: results.length, next: null, previous: null, results });
 
@@ -95,8 +96,8 @@ describe('ChatComponent', () => {
     http.expectNone((r) => r.url.endsWith('/conversations/7/')); // already on screen
     el.querySelector<HTMLButtonElement>('.cite')!.click();
     await flush();
-    expect(el.querySelector('.citation')!.textContent).toContain('A player who splashes');
-    expect(el.querySelector('.citation a')!.getAttribute('href')).toBe('/rules/article/5');
+    expect(el.querySelector('.cite-pop')!.textContent).toContain('A player who splashes');
+    expect(el.querySelector('.cite-pop a')!.getAttribute('href')).toBe('/rules/article/5?hl=5');
     await send('kicks');
     expect(asked[1]).toEqual(['kicks', 7]);
   });
@@ -150,6 +151,70 @@ describe('ChatComponent', () => {
     http.expectOne((r) => r.url.endsWith('/conversations/4/')).flush({ id: 4, title: 'x', messages: [ANSWER] });
     await flush();
     expect(el.querySelectorAll('.msg').length).toBe(1);
+  });
+
+  describe('a citation', () => {
+    async function shown() {
+      const t = await setup('/chat?c=4');
+      t.http.expectOne((r) => r.url.endsWith('/conversations/4/')).flush({ id: 4, title: 'x', messages: [{ ...ANSWER, citations: [CITATION, NOTE] }] });
+      await t.flush();
+      const marks = t.el.querySelectorAll<HTMLButtonElement>('.cite');
+      const wraps = t.el.querySelectorAll<HTMLElement>('.cite-wrap');
+      return { ...t, marks, wraps };
+    }
+    const pointer = (type: string, pointerType: string) => {
+      const event = new Event(type) as Event & { pointerType: string };
+      event.pointerType = pointerType;
+      return event;
+    };
+
+    it('shows its quote while the mouse is over it', async () => {
+      const { el, flush, wraps } = await shown();
+      wraps[0].dispatchEvent(pointer('pointerenter', 'mouse'));
+      await flush();
+      expect(el.querySelector('.cite-pop')!.textContent).toContain('A player who splashes');
+      expect(el.querySelector('.cite-pop')!.textContent).toContain('WA 2030, 2.1');
+      wraps[0].dispatchEvent(pointer('pointerleave', 'mouse'));
+      await flush();
+      expect(el.querySelector('.cite-pop')).toBeNull();
+    });
+
+    it('is announced and opened from the keyboard, and closed by Escape', async () => {
+      const { el, flush, marks, wraps } = await shown();
+      expect(marks[0].getAttribute('aria-expanded')).toBe('false');
+      marks[0].dispatchEvent(new Event('focus'));
+      await flush();
+      const pop = el.querySelector('.cite-pop')!;
+      expect(marks[0].getAttribute('aria-expanded')).toBe('true');
+      expect(marks[0].getAttribute('aria-controls')).toBe(pop.id);
+      expect(pop.getAttribute('role')).toBe('dialog');
+      wraps[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await flush();
+      expect(el.querySelector('.cite-pop')).toBeNull();
+      expect(document.activeElement).toBe(marks[0]);
+    });
+
+    it('stays open after a tap, until a tap elsewhere', async () => {
+      const { el, flush, marks, wraps } = await shown();
+      wraps[1].dispatchEvent(pointer('pointerenter', 'touch')); // no hover on a phone
+      await flush();
+      expect(el.querySelector('.cite-pop')).toBeNull();
+      marks[1].click();
+      await flush();
+      wraps[1].dispatchEvent(pointer('pointerleave', 'mouse'));
+      await flush();
+      expect(el.querySelector('.cite-pop')).not.toBeNull();
+      el.querySelector<HTMLElement>('.disclaimer')!.click();
+      await flush();
+      expect(el.querySelector('.cite-pop')).toBeNull();
+    });
+
+    it('of an interpretation opens its article, highlighting it', async () => {
+      const { el, flush, marks } = await shown();
+      marks[1].click();
+      await flush();
+      expect(el.querySelector('.cite-pop a')!.getAttribute('href')).toBe('/rules/article/5?hli=3');
+    });
   });
 
   it('starts a new conversation when the one in the address is gone', async () => {

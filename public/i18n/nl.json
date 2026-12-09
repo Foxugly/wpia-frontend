@@ -186,7 +186,8 @@
     "sub_articles": "Subartikelen",
     "split": "Loskoppelen",
     "include": "Opnemen",
-    "sub_articles_help": "Een opgenomen subartikel wordt samen met dit artikel gelezen, gezocht en geciteerd. De wijziging geldt meteen voor de assistent."
+    "sub_articles_help": "Een opgenomen subartikel wordt samen met dit artikel gelezen, gezocht en geciteerd. De wijziging geldt meteen voor de assistent.",
+    "cited": "Geciteerde passage"
   },
   "admin": {
     "nav": {

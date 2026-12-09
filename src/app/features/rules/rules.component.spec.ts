@@ -118,3 +118,50 @@ describe('sub-articles', () => {
     expect(include.request.body).toEqual({ included: true });
   });
 });
+
+describe('a cited passage', () => {
+  const rule = {
+    ...article(5, 'A', '2.2'),
+    version: V,
+    interpretations: [{ id: 8, title: 'Case 7', text: 'Juggling', origin: '', date: null }],
+    included: false,
+    children: [{ id: 6, number: '2.2.1', title: '', included: true, text: 'Twelve players.' }],
+  };
+
+  async function open(url: string) {
+    const { el, http, flush } = await setup(url);
+    http.expectOne((r) => r.url.endsWith('/articles/5/')).flush(rule);
+    await flush();
+    await new Promise((resolve) => setTimeout(resolve));
+    return el;
+  }
+
+  it('is highlighted, focused and labelled when it is the article', async () => {
+    const el = await open('/rules/article/5?hl=5');
+    const cited = el.querySelectorAll('.cited');
+    expect(cited.length).toBe(1);
+    expect(cited[0].classList).toContain('rule');
+    expect(cited[0].textContent).toContain('Twelve players.'); // its included points with it
+    expect(cited[0].textContent).toContain('Passage cité');
+    expect(document.activeElement).toBe(cited[0]);
+  });
+
+  it('is only the point when a point included in the rule was cited', async () => {
+    const el = await open('/rules/article/5?hl=6');
+    const cited = el.querySelectorAll('.cited');
+    expect(cited.length).toBe(1);
+    expect(cited[0].classList).toContain('point');
+  });
+
+  it('is the interpretation when an interpretation was cited', async () => {
+    const el = await open('/rules/article/5?hli=8');
+    const cited = el.querySelectorAll('.cited');
+    expect(cited.length).toBe(1);
+    expect(cited[0].textContent).toContain('Juggling');
+  });
+
+  it('is nothing without a citation', async () => {
+    const el = await open('/rules/article/5');
+    expect(el.querySelector('.cited')).toBeNull();
+  });
+});

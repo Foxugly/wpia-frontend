@@ -186,7 +186,8 @@
     "sub_articles": "Sous-articles",
     "split": "Dissocier",
     "include": "Inclure",
-    "sub_articles_help": "Un sous-article inclus est lu, cherché et cité avec cet article. Le changement s'applique tout de suite à l'assistant."
+    "sub_articles_help": "Un sous-article inclus est lu, cherché et cité avec cet article. Le changement s'applique tout de suite à l'assistant.",
+    "cited": "Passage cité"
   },
   "admin": {
     "nav": {

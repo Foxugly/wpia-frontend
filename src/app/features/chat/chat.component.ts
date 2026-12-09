@@ -27,6 +27,7 @@ type Shown = Pick<Message, 'role' | 'text' | 'covered' | 'citations' | 'reported
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:click)': 'outside($event)' },
 })
 export class ChatComponent {
   private readonly stream = inject(AskStream);
@@ -50,7 +51,7 @@ export class ChatComponent {
   protected readonly loading = signal(false);
   protected readonly errorKey = signal<string | null>(null);
   /** The opened citation, with the message it belongs to. */
-  protected readonly opened = signal<{ message: Shown; citation: Citation } | null>(null);
+  protected readonly opened = signal<{ message: Shown; citation: Citation; pinned: boolean } | null>(null);
   protected readonly reporting = signal<number | null>(null);
   protected readonly current = signal<number | null>(null);
   protected readonly question = signal('');
@@ -131,8 +132,54 @@ export class ChatComponent {
     });
   }
 
+  protected isOpen(message: Shown, citation: Citation): boolean {
+    const o = this.opened();
+    return o?.message === message && o.citation === citation;
+  }
+
+  /** Keyboard focus, or a mouse over the mark: shown until it leaves. */
+  protected show(message: Shown, citation: Citation): void {
+    if (!this.isOpen(message, citation)) this.opened.set({ message, citation, pinned: false });
+  }
+
+  /** A click or a tap: stays open until clicked again, Escape, or another mark. */
   protected toggle(message: Shown, citation: Citation): void {
-    this.opened.update((o) => (o?.message === message && o.citation === citation ? null : { message, citation }));
+    this.opened.update((o) => (o?.message === message && o.citation === citation && o.pinned ? null : { message, citation, pinned: true }));
+  }
+
+  /** Touch has no hover: a tap is a click. */
+  protected hover(event: PointerEvent, message: Shown, citation: Citation): void {
+    if (event.pointerType === 'mouse') this.show(message, citation);
+  }
+
+  protected leave(event: PointerEvent, message: Shown, citation: Citation): void {
+    const o = this.opened();
+    if (event.pointerType === 'mouse' && this.isOpen(message, citation) && !o?.pinned) this.opened.set(null);
+  }
+
+  /** Tabbing past the popover closes it. */
+  protected blurred(event: FocusEvent, message: Shown, citation: Citation): void {
+    const wrap = event.currentTarget as HTMLElement;
+    if (wrap.contains(event.relatedTarget as Node | null)) return;
+    if (this.isOpen(message, citation)) this.opened.set(null);
+  }
+
+  protected close(event: Event): void {
+    if (!this.opened()) return;
+    // Back to the mark first: its focus would open the popover again.
+    ((event.currentTarget as HTMLElement).querySelector('.cite') as HTMLElement | null)?.focus();
+    this.opened.set(null);
+  }
+
+  /** A tap elsewhere closes the popover. */
+  protected outside(event: Event): void {
+    if (this.opened() && !(event.target as Element | null)?.closest?.('.cite-wrap')) this.opened.set(null);
+  }
+
+  /** What the article page highlights: the cited article, or interpretation. */
+  protected highlight(citation: Citation): Record<string, number> {
+    if (citation.interpretation) return { hli: citation.interpretation };
+    return citation.article ? { hl: citation.article } : {};
   }
 
   protected startReport(id: number): void {
