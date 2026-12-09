@@ -116,7 +116,10 @@
     "cannot_delete_self": "No puede eliminar su propia cuenta.",
     "invalid_filter": "Filtro desconocido.",
     "version_exists": "Esta fuente ya tiene esta edición en este idioma.",
-    "invalid_dates": "La fecha de fin es anterior a la de inicio."
+    "invalid_dates": "La fecha de fin es anterior a la de inicio.",
+    "embedding_running": "La indexación de esta versión ya está en curso.",
+    "embedding_interrupted": "La indexación se interrumpió (reinicio del servidor): relánzala.",
+    "embedding_failed": "La indexación ha fallado: relánzala."
   },
   "account": {
     "first_name": "Nombre",
@@ -279,7 +282,11 @@
       "priority": "Prioridad",
       "valid_from": "Válido desde",
       "valid_to": "Válido hasta",
-      "edit": "Editar el reglamento"
+      "edit": "Editar el reglamento",
+      "job_running": "Indexación: {{done}} / {{total}}",
+      "job_done": "Indexación terminada",
+      "job_failed": "Indexación fallida",
+      "relaunch": "Relanzar"
     },
     "plans": {
       "name": "Nombre",

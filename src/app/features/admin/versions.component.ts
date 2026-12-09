@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -9,7 +9,13 @@ import { MessageModule } from '@openng/optimus-ui/message';
 
 import { AdminVersion, AdminService, LanguageEnum, PatchedVersionPatch, Preview, Source } from '../../api';
 import { runtimeConfig } from '../../core/runtime-config';
+import { errorCodeKey } from '../../shared/errors/api-errors';
 import { AdminPage } from './admin-page';
+
+/** How often the list is read again while an embedding job runs. */
+export const POLL_MS = 5000;
+
+export const embeddingRunning = (list: AdminVersion[]): boolean => list.some((v) => v.embedding?.state === 'running');
 
 /** What the list shows of a version: in force, or its import state. */
 export const versionState = (v: AdminVersion): string => (v.active ? 'in_force' : v.state);
@@ -77,10 +83,30 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
               <td>
                 {{ 'admin.versions.articles' | transloco: { n: v.articles } }}
                 @if (v.missing_embeddings) { <br /><span class="muted">{{ 'admin.versions.missing' | transloco: { n: v.missing_embeddings } }}</span> }
+                @if (v.embedding; as job) {
+                  <br />
+                  @switch (job.state) {
+                    @case ('running') {
+                      <span class="job running" role="status">
+                        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+                        {{ 'admin.versions.job_running' | transloco: { done: job.done, total: job.total } }}
+                      </span>
+                      <br /><progress [value]="job.done" [max]="job.total || 1" [attr.aria-label]="'admin.versions.job_running' | transloco: { done: job.done, total: job.total }"></progress>
+                    }
+                    @case ('failed') {
+                      <span class="job failed">{{ 'admin.versions.job_failed' | transloco }} — {{ jobErrorKey(job.error) | transloco }}</span>
+                    }
+                    @default { <span class="job done muted">{{ 'admin.versions.job_done' | transloco }}</span> }
+                  }
+                }
               </td>
               <td>{{ 'admin.versions.' + state(v) | transloco }}</td>
               <td class="admin-row">
-                @if (v.missing_embeddings) { <p-button class="embed" size="small" severity="secondary" [text]="true" [label]="'admin.versions.embed' | transloco" (onClick)="embed(v)" /> }
+                @if (v.embedding?.state === 'failed') {
+                  <p-button class="embed relaunch" size="small" severity="secondary" [text]="true" icon="pi pi-replay" [label]="'admin.versions.relaunch' | transloco" (onClick)="embed(v)" />
+                } @else if (v.missing_embeddings && v.embedding?.state !== 'running') {
+                  <p-button class="embed" size="small" severity="secondary" [text]="true" [label]="'admin.versions.embed' | transloco" (onClick)="embed(v)" />
+                }
                 <p-button class="switch" size="small" severity="secondary" [text]="true" [label]="(v.active ? 'admin.deactivate' : 'admin.activate') | transloco" (onClick)="toggle(v)" />
                 <p-button class="edit" size="small" severity="secondary" [text]="true" icon="pi pi-pencil" [ariaLabel]="'common.edit' | transloco" (onClick)="openEdit(v)" />
                 @if (!v.active) { <p-button class="delete" size="small" severity="danger" [text]="true" icon="pi pi-trash" [ariaLabel]="'common.delete' | transloco" (onClick)="remove(v)" /> }
@@ -173,6 +199,8 @@ export class VersionsComponent extends AdminPage {
   protected readonly languages = Object.values(LanguageEnum);
   protected readonly states = ['in_force', 'ready', 'importing', 'failed'];
   protected readonly state = versionState;
+  protected readonly jobErrorKey = errorCodeKey;
+  private poll: ReturnType<typeof setTimeout> | undefined;
   protected readonly versions = signal<AdminVersion[]>([]);
   protected readonly sources = signal<Source[]>([]);
   protected readonly filter = signal<VersionFilter>({ q: '', source: null, language: '', state: '' });
@@ -196,12 +224,19 @@ export class VersionsComponent extends AdminPage {
 
   constructor() {
     super();
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.poll));
     this.fetch();
     this.fetchSources();
   }
 
+  /** Reads the list, then again every POLL_MS while a job runs. */
   protected fetch(): void {
-    this.load(this.api.adminVersionsList(), (list) => this.versions.set(list));
+    clearTimeout(this.poll);
+    this.load(this.api.adminVersionsList(), (list) => {
+      this.versions.set(list);
+      clearTimeout(this.poll);
+      if (embeddingRunning(list)) this.poll = setTimeout(() => this.fetch(), POLL_MS);
+    });
   }
 
   protected setFilter(change: Partial<VersionFilter>): void {

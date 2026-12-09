@@ -438,7 +438,7 @@ export interface AdminServiceInterface {
 
     /**
      * 
-     * Compute the missing embeddings, in the background.
+     * Compute the missing embeddings, in the background (idempotent). 409 embedding_running while a job runs; a job silent for 20 minutes is shown failed (embedding_interrupted) and can be started again.
      * @endpoint post /api/v1/admin/versions/{id}/embed/
 * @param requestParameters
      */
