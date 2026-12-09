@@ -10,7 +10,8 @@ import { adminGuard } from './admin.guard';
 import { CostsComponent, usd } from './costs.component';
 import { FeedbackComponent } from './feedback.component';
 import { GlossaryComponent } from './glossary.component';
-import { InterpretationsComponent } from './interpretations.component';
+import { InterpretationsComponent, articleTree } from './interpretations.component';
+import { Article } from '../../api';
 import { PlansComponent, dailyLimit } from './plans.component';
 import { UsersComponent, statusOf } from './users.component';
 import { VersionsComponent, filterVersions } from './versions.component';
@@ -240,17 +241,44 @@ describe('administration', () => {
     expect(req.request.body).toEqual({ term_fr: 'temps mort', synonyms_fr: [], terms_en: ['timeout', 'time-out'] });
   });
 
-  it('attaches an interpretation to the article of that number', async () => {
+  it('builds the article tree from the parents, an appendix apart', () => {
+    const arts = [
+      { id: 1, number: '2', title: 'FIELD', section: '', parent: null, text: '' },
+      { id: 2, number: '2.1', title: 'Size', section: '', parent: 1, text: '' },
+      { id: 3, number: '2.1.1', title: '', section: '', parent: 2, text: 'Thirty metres' },
+      { id: 4, number: 'A.1', title: 'Caps', section: 'Appendix A', parent: null, text: '' },
+    ];
+    const tree = articleTree(arts as Article[]);
+    expect(tree.map((n) => n.label)).toEqual(['2 FIELD', 'Appendix A']);
+    expect(tree[0].children![0].children![0]).toMatchObject({ key: '3', label: '2.1.1 Thirty metres', leaf: true });
+    expect(tree[1].selectable).toBe(false);
+    expect(tree[1].children![0]).toMatchObject({ key: '4', label: 'A.1 Caps' });
+  });
+
+  it('attaches an interpretation to the article picked in the tree', async () => {
+    // jsdom has no matchMedia; the overlay asks it whether the screen is small.
+    window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
     const t = await setup(InterpretationsComponent);
     await t.answer('/admin/interpretations/', page([]));
     await t.answer('/rules/', [{ id: 1, source: 'WA', edition: '2030', language: 'en' }]);
-    await t.answer('/rules/1/', { articles: [{ id: 50, number: '2.1', title: 'T', text: '' }] });
+    await t.answer('/rules/1/', {
+      articles: [
+        { id: 49, number: '2', title: 'FIELD', section: '', parent: null, text: '' },
+        { id: 50, number: '2.1', title: 'T', section: '', parent: 49, text: '' },
+      ],
+    });
     t.type('#i-title', 'Case 7');
     t.type('#i-text', 'Juggling');
-    t.type('#i-number', '9.9');
     t.submit('form');
     t.http.expectNone(`${ADMIN}interpretations/`);
-    t.type('#i-number', '2.1');
+    t.$('p-treeselect')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    await t.flush();
+    const node = (label: string) =>
+      [...document.body.querySelectorAll<HTMLElement>('.p-tree-node-content')].find((e) => e.textContent!.includes(label))!;
+    node('2 FIELD').querySelector<HTMLElement>('.p-tree-node-toggle-button')!.click();
+    await t.flush();
+    node('2.1 T').click();
+    await t.flush();
     t.submit('form');
     const req = t.http.expectOne(`${ADMIN}interpretations/`);
     expect(req.request.body).toEqual({ title: 'Case 7', text: 'Juggling', origin: '', article: 50 });
