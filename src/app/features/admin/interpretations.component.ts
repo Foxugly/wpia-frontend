@@ -59,7 +59,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
   return roots;
 }
 
-/** `/admin/interpretations`: official readings attached to an article. */
+/** `/admin/interpretations`: official readings attached to one or several articles of a version. */
 @Component({
   selector: 'app-admin-interpretations',
   standalone: true,
@@ -69,31 +69,33 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     <form class="admin-form" (ngSubmit)="submit()">
       <h2>{{ (editing() ? 'common.edit' : 'common.add') | transloco }}</h2>
       @if (fromQuestion() || fromReport()) { <p-message class="from-question" severity="info" [text]="'admin.interpretations.from_question' | transloco" /> }
-      @if (editing(); as e) {
-        <span class="muted">{{ e.version }} · {{ e.article_number }}</span>
-      } @else {
-        <label for="i-version">{{ 'admin.interpretations.version' | transloco }}</label>
-        <select id="i-version" name="version" [ngModel]="version()" (ngModelChange)="pick($event)">
-          @for (v of versions(); track v.id) { <option [ngValue]="v.id">{{ v.source }} {{ v.edition }} ({{ v.language }})</option> }
-        </select>
-        <label for="i-article">{{ 'admin.interpretations.number' | transloco }}</label>
-        <p-treeselect
-          inputId="i-article"
-          name="article"
-          [options]="tree()"
-          [(ngModel)]="picked"
-          [filter]="true"
-          filterBy="label"
-          [filterPlaceholder]="'admin.interpretations.find' | transloco"
-          [placeholder]="'admin.interpretations.pick' | transloco"
-          [emptyMessage]="'admin.interpretations.no_article' | transloco"
-          [showClear]="true"
-          scrollHeight="24rem"
-          [fluid]="true"
-          appendTo="body"
-        />
-        @if (article(); as a) { <span class="muted found">{{ a.title || a.text }}</span> }
-      }
+      @if (editing(); as e) { <span class="muted">{{ e.version_label }}</span> }
+      <label for="i-version">{{ 'admin.interpretations.version' | transloco }}</label>
+      <select id="i-version" name="version" [ngModel]="version()" (ngModelChange)="pick($event)">
+        @for (v of versions(); track v.id) { <option [ngValue]="v.id">{{ v.source }} {{ v.edition }} ({{ v.language }})</option> }
+      </select>
+      <label for="i-article">{{ 'admin.interpretations.number' | transloco }}</label>
+      <!-- Picking a chapter does not pick its articles: no propagation. -->
+      <p-treeselect
+        inputId="i-article"
+        name="articles"
+        [options]="tree()"
+        [(ngModel)]="picked"
+        selectionMode="checkbox"
+        display="chip"
+        [propagateSelectionUp]="false"
+        [propagateSelectionDown]="false"
+        [filter]="true"
+        filterBy="label"
+        [filterPlaceholder]="'admin.interpretations.find' | transloco"
+        [placeholder]="'admin.interpretations.pick' | transloco"
+        [emptyMessage]="'admin.interpretations.no_article' | transloco"
+        [showClear]="true"
+        scrollHeight="24rem"
+        [fluid]="true"
+        appendTo="body"
+      />
+      @for (a of chosen(); track a.id) { <span class="muted found">{{ a.number }} {{ a.title || a.text }}</span> }
       <label for="i-title">{{ 'admin.interpretations.title' | transloco }}</label>
       <input pInputText id="i-title" name="title" [(ngModel)]="title" />
       <label for="i-text">{{ 'admin.interpretations.text' | transloco }}</label>
@@ -107,7 +109,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     </form>
     @for (i of rows(); track i.id) {
       <article class="card">
-        <span class="muted">{{ i.version }} · {{ i.article_number }} {{ i.origin }}</span>
+        <span class="muted">{{ i.version_label }} · {{ numbers(i) }} {{ i.origin }}</span>
         <p><strong>{{ i.title }}</strong></p>
         <p>{{ i.text }}</p>
         <div class="admin-row">
@@ -131,9 +133,11 @@ export class InterpretationsComponent extends AdminPage {
   protected readonly editing = signal<Interpretation | null>(null);
   private readonly articles = signal<Article[]>([]);
   protected readonly tree = computed(() => articleTree(this.articles()));
-  /** The node picked in the tree. */
-  protected readonly picked = signal<TreeNode<Article> | null>(null);
-  protected readonly article = computed(() => this.picked()?.data ?? null);
+  /** The nodes ticked in the tree (a section has no article: never kept). */
+  protected readonly picked = signal<TreeNode<Article>[]>([]);
+  protected readonly chosen = computed(() =>
+    (this.picked() ?? []).flatMap((n) => (n.data ? [n.data] : [])).sort((a, b) => this.order(a) - this.order(b)),
+  );
   protected title = '';
   protected text = '';
   protected origin = '';
@@ -144,8 +148,8 @@ export class InterpretationsComponent extends AdminPage {
   protected readonly fromQuestion = signal<number | null>(null);
   /** The « Signalements » report this form started from: saving marks it handled. */
   protected readonly fromReport = signal<number | null>(null);
-  /** The article to start on (from a citation), picked once its version is loaded. */
-  private start: number | null = null;
+  /** The articles to start on (a citation's, or the edited interpretation's), ticked once their version is loaded. */
+  private start: number[] = [];
 
   constructor() {
     super();
@@ -155,7 +159,7 @@ export class InterpretationsComponent extends AdminPage {
     const asked = (params.get('text') ?? '').trim();
     const version = Number(params.get('version'));
     const article = Number(params.get('article'));
-    if (article > 0) this.start = article;
+    if (article > 0) this.start = [article];
     if (question > 0) this.fromQuestion.set(question);
     if (report > 0) this.fromReport.set(report);
     if (asked) {
@@ -173,13 +177,13 @@ export class InterpretationsComponent extends AdminPage {
   protected pick(id: number): void {
     this.version.set(id);
     this.articles.set([]);
-    this.picked.set(null);
+    this.picked.set([]);
     this.load(this.rules.rulesRetrieve({ id }), (v) => {
       if (this.version() !== id) return;
       this.articles.set(v.articles);
       const start = this.start;
-      this.start = null;
-      if (start !== null) this.picked.set(findNode(this.tree(), String(start)));
+      this.start = [];
+      this.picked.set(start.flatMap((pk) => findNode(this.tree(), String(pk)) ?? []));
     });
   }
 
@@ -188,25 +192,40 @@ export class InterpretationsComponent extends AdminPage {
     this.title = i?.title ?? '';
     this.text = i?.text ?? '';
     this.origin = i?.origin ?? '';
+    if (i) {
+      // Its version's tree, its articles ticked.
+      this.start = [...i.articles];
+      this.pick(i.version);
+    } else {
+      this.picked.set([]);
+    }
+  }
+
+  /** Its article numbers, in the rulebook's order. */
+  protected numbers(i: Interpretation): string {
+    return i.article_links.map((a) => a.number).join(', ');
+  }
+
+  private order(a: Article): number {
+    return this.articles().indexOf(a);
   }
 
   protected submit(): void {
     const body = { title: this.title.trim(), text: this.text.trim(), origin: this.origin.trim() };
     if (!body.title || !body.text) return;
     const editing = this.editing();
-    const article = this.article();
-    if (!editing && !article) {
+    const articles = this.chosen().map((a) => a.id);
+    if (!articles.length) {
       this.errorKey.set('admin.interpretations.unknown_article');
       return;
     }
     const call = editing
-      ? this.api.adminInterpretationsPartialUpdate({ id: editing.id, patchedInterpretation: body })
-      : this.api.adminInterpretationsCreate({ interpretation: { ...body, article: article!.id } as Interpretation });
+      ? this.api.adminInterpretationsPartialUpdate({ id: editing.id, patchedInterpretation: { ...body, articles } })
+      : this.api.adminInterpretationsCreate({ interpretation: { ...body, articles } as Interpretation });
     const question = editing ? null : this.fromQuestion();
     const report = editing ? null : this.fromReport();
     this.save(call, () => {
       this.edit(null);
-      this.picked.set(null);
       this.fetch(1);
       if (question !== null) this.handled(question);
       if (report !== null) this.reportHandled(report);

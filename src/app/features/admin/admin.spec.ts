@@ -256,7 +256,7 @@ describe('administration', () => {
     expect(tree[1].children![0]).toMatchObject({ key: '4', label: 'A.1 Caps' });
   });
 
-  it('attaches an interpretation to the article picked in the tree', async () => {
+  it('attaches an interpretation to the articles ticked in the tree', async () => {
     // jsdom has no matchMedia; the overlay asks it whether the screen is small.
     window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
     const t = await setup(InterpretationsComponent);
@@ -266,6 +266,7 @@ describe('administration', () => {
       articles: [
         { id: 49, number: '2', title: 'FIELD', section: '', parent: null, text: '' },
         { id: 50, number: '2.1', title: 'T', section: '', parent: 49, text: '' },
+        { id: 51, number: '2.2', title: 'U', section: '', parent: 49, text: '' },
       ],
     });
     t.type('#i-title', 'Case 7');
@@ -278,11 +279,41 @@ describe('administration', () => {
       [...document.body.querySelectorAll<HTMLElement>('.p-tree-node-content')].find((e) => e.textContent!.includes(label))!;
     node('2 FIELD').querySelector<HTMLElement>('.p-tree-node-toggle-button')!.click();
     await t.flush();
+    node('2.2 U').click();
+    await t.flush();
     node('2.1 T').click();
     await t.flush();
+    // The chapter is not ticked with them, nor would it tick them.
+    expect([...t.el.querySelectorAll('.found')].map((e) => e.textContent!.trim())).toEqual(['2.1 T', '2.2 U']);
     t.submit('form');
     const req = t.http.expectOne(`${ADMIN}interpretations/`);
-    expect(req.request.body).toEqual({ title: 'Case 7', text: 'Juggling', origin: '', article: 50 });
+    expect(req.request.body).toEqual({ title: 'Case 7', text: 'Juggling', origin: '', articles: [50, 51] });
+  });
+
+  it('edits an interpretation, its articles too', async () => {
+    window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+    const t = await setup(InterpretationsComponent);
+    const note = {
+      id: 7, articles: [51, 50], version: 2, version_label: 'FRBN 2030 (fr)', title: 'Case 7', text: 'Juggling', origin: '', date: null,
+      article_links: [{ id: 50, number: '2.1', title: 'T' }, { id: 51, number: '2.2', title: 'U' }],
+    };
+    await t.answer('/admin/interpretations/', page([note]));
+    await t.answer('/rules/', [{ id: 1, source: 'WA', edition: '2030', language: 'en' }, { id: 2, source: 'FRBN', edition: '2030', language: 'fr' }]);
+    await t.answer('/rules/1/', { articles: [] });
+    expect(t.el.querySelector('article.card .muted')!.textContent).toContain('FRBN 2030 (fr) · 2.1, 2.2');
+    t.el.querySelector<HTMLElement>('article.card p-button button')!.click();
+    await t.answer('/rules/2/', {
+      articles: [
+        { id: 49, number: '2', title: 'FIELD', section: '', parent: null, text: '' },
+        { id: 50, number: '2.1', title: 'T', section: '', parent: 49, text: '' },
+        { id: 51, number: '2.2', title: 'U', section: '', parent: 49, text: '' },
+      ],
+    });
+    expect([...t.el.querySelectorAll('.found')].map((e) => e.textContent!.trim())).toEqual(['2.1 T', '2.2 U']);
+    t.submit('form');
+    const req = t.http.expectOne(`${ADMIN}interpretations/7/`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ title: 'Case 7', text: 'Juggling', origin: '', articles: [50, 51] });
   });
 
   it('imports a file from the dialog, only after its preview', async () => {

@@ -4,7 +4,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 export const API_ERROR_CODES = [
   'forbidden', 'invalid_password', 'superadmin_protected', 'ai_not_configured', 'ai_unavailable', 'ai_refused', 'ai_bad_output',
   'file_too_large', 'invalid_file', 'version_active', 'embeddings_missing', 'version_not_ready', 'account_exists',
-  'too_many_asks', 'interpretations_lost', 'quota_exceeded', 'service_busy', 'plan_in_use', 'default_plan_required',
+  'too_many_asks', 'interpretations_lost', 'interpretation_without_article', 'interpretation_versions_mixed',
+  'quota_exceeded', 'service_busy', 'plan_in_use', 'default_plan_required',
   'cannot_delete_self', 'invalid_filter', 'version_exists', 'invalid_dates', 'embedding_running',
   'embedding_interrupted', 'embedding_failed',
 ] as const;

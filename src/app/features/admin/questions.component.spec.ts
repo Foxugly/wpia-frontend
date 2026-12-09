@@ -125,7 +125,7 @@ describe('questions to handle', () => {
     await t.flush();
     t.el.querySelector('form')!.dispatchEvent(new Event('submit'));
     const created = t.http.expectOne(`${ADMIN}interpretations/`);
-    expect(created.request.body).toEqual({ title: 'Who splashes?', text: 'Who splashes?', origin: '', article: 49 });
+    expect(created.request.body).toEqual({ title: 'Who splashes?', text: 'Who splashes?', origin: '', articles: [49] });
     created.flush({ id: 3 });
     await t.flush();
     const handled = t.http.expectOne(`${ADMIN}questions/8/`);
@@ -181,7 +181,7 @@ describe('interpreting an article an answer cited', () => {
     expect(t.el.querySelector('.found')!.textContent).toContain('Size');
     t.el.querySelector('form')!.dispatchEvent(new Event('submit'));
     const created = t.http.expectOne(`${ADMIN}interpretations/`);
-    expect(created.request.body).toEqual({ title: 'q?', text: 'q?', origin: '', article: 50 });
+    expect(created.request.body).toEqual({ title: 'q?', text: 'q?', origin: '', articles: [50] });
     created.flush({ id: 3 });
     await t.flush();
     const handled = t.http.expectOne(`${ADMIN}feedback/2/`);

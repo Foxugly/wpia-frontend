@@ -12,6 +12,9 @@ import { RuleVersion } from './rule-version';
 
 export interface Hit { 
     readonly version: RuleVersion;
+    /**
+     * The article; an interpretation\'s first one.
+     */
     readonly article: number;
     readonly number: string;
     readonly title: string;
