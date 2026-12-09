@@ -171,7 +171,8 @@
     "reported": "Signalée",
     "disclaimer": "L'assistant peut se tromper : seul le règlement fait foi.",
     "quota_left": "Il vous reste {{n}} question(s) sur {{limit}} aujourd'hui.",
-    "quota_none": "Vous avez utilisé toutes vos questions du jour. Nouvelles questions à {{time}}."
+    "quota_none": "Vous avez utilisé toutes vos questions du jour. Nouvelles questions à {{time}}.",
+    "to_end": "Aller à la fin de la réponse"
   },
   "rules": {
     "search": "Chercher dans le règlement",
@@ -181,13 +182,18 @@
     "versions": "Règlements",
     "untitled": "Sans titre",
     "old_version": "Cet article n'est plus en vigueur.",
-    "parent": "Article parent",
     "interpretations": "Interprétations",
     "sub_articles": "Sous-articles",
     "split": "Dissocier",
     "include": "Inclure",
     "sub_articles_help": "Un sous-article inclus est lu, cherché et cité avec cet article. Le changement s'applique tout de suite à l'assistant.",
-    "cited": "Passage cité"
+    "cited": "Passage cité",
+    "breadcrumb": "Fil d'Ariane",
+    "rulebook": "Règlement",
+    "pager": "Article précédent et suivant",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pager_keys": "Les flèches ← et → du clavier passent d'un article à l'autre."
   },
   "admin": {
     "nav": {
@@ -195,6 +201,7 @@
       "interpretations": "Interprétations",
       "glossary": "Glossaire",
       "feedback": "Signalements",
+      "questions": "À traiter",
       "users": "Utilisateurs",
       "plans": "Formules",
       "costs": "Coûts"
@@ -226,6 +233,18 @@
       "handle": "Marquer comme traité",
       "reopen": "Rouvrir"
     },
+    "questions": {
+      "reason": "Motif",
+      "not_covered": "Non couverte",
+      "feedback": "Signalée",
+      "open": "À traiter",
+      "handled": "Traité",
+      "period": "Période",
+      "all_time": "Depuis toujours",
+      "last_days": "{{days}} derniers jours",
+      "interpret": "Créer une interprétation",
+      "none": "Aucune question à traiter"
+    },
     "glossary": {
       "term": "Terme français",
       "synonyms": "Synonymes français, séparés par des virgules",
@@ -240,7 +259,8 @@
       "origin": "Origine (facultatif)",
       "pick": "Choisir un article",
       "find": "Chercher (numéro ou mot)",
-      "no_article": "Aucun article"
+      "no_article": "Aucun article",
+      "from_question": "Rédigée à partir d'une question à traiter : l'enregistrer la marque comme traitée."
     },
     "versions": {
       "articles": "{{n}} articles",

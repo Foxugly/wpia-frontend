@@ -171,7 +171,8 @@
     "reported": "Gemeld",
     "disclaimer": "De assistent kan zich vergissen: alleen het reglement is bindend.",
     "quota_left": "U hebt vandaag nog {{n}} van {{limit}} vraag/vragen.",
-    "quota_none": "U hebt al uw vragen van vandaag gebruikt. Nieuwe vragen om {{time}}."
+    "quota_none": "U hebt al uw vragen van vandaag gebruikt. Nieuwe vragen om {{time}}.",
+    "to_end": "Naar het einde van het antwoord"
   },
   "rules": {
     "search": "Zoeken in het reglement",
@@ -181,13 +182,18 @@
     "versions": "Reglementen",
     "untitled": "Zonder titel",
     "old_version": "Dit artikel is niet meer van kracht.",
-    "parent": "Bovenliggend artikel",
     "interpretations": "Interpretaties",
     "sub_articles": "Subartikelen",
     "split": "Loskoppelen",
     "include": "Opnemen",
     "sub_articles_help": "Een opgenomen subartikel wordt samen met dit artikel gelezen, gezocht en geciteerd. De wijziging geldt meteen voor de assistent.",
-    "cited": "Geciteerde passage"
+    "cited": "Geciteerde passage",
+    "breadcrumb": "Kruimelpad",
+    "rulebook": "Reglement",
+    "pager": "Vorig en volgend artikel",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "pager_keys": "Met de pijltjestoetsen ← en → ga je van artikel naar artikel."
   },
   "admin": {
     "nav": {
@@ -195,6 +201,7 @@
       "interpretations": "Interpretaties",
       "glossary": "Woordenlijst",
       "feedback": "Meldingen",
+      "questions": "Te behandelen",
       "users": "Gebruikers",
       "plans": "Formules",
       "costs": "Kosten"
@@ -226,6 +233,18 @@
       "handle": "Als behandeld markeren",
       "reopen": "Heropenen"
     },
+    "questions": {
+      "reason": "Reden",
+      "not_covered": "Niet behandeld",
+      "feedback": "Gemeld",
+      "open": "Te behandelen",
+      "handled": "Behandeld",
+      "period": "Periode",
+      "all_time": "Altijd",
+      "last_days": "Laatste {{days}} dagen",
+      "interpret": "Interpretatie aanmaken",
+      "none": "Geen vragen te behandelen"
+    },
     "glossary": {
       "term": "Franse term",
       "synonyms": "Franse synoniemen, gescheiden door komma's",
@@ -240,7 +259,8 @@
       "origin": "Oorsprong (optioneel)",
       "pick": "Kies een artikel",
       "find": "Zoeken (nummer of woord)",
-      "no_article": "Geen artikel"
+      "no_article": "Geen artikel",
+      "from_question": "Opgesteld vanuit een te behandelen vraag: opslaan markeert ze als behandeld."
     },
     "versions": {
       "articles": "{{n}} artikelen",
