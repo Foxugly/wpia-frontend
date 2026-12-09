@@ -60,7 +60,7 @@
     }
     <form class="ask" (ngSubmit)="send()">
       <textarea pTextarea name="question" rows="2" [attr.maxlength]="maxQuestion" [(ngModel)]="question" [placeholder]="'chat.placeholder' | transloco" [attr.aria-label]="'chat.placeholder' | transloco" (keydown.enter)="onEnter($event)"></textarea>
-      <p-button type="submit" icon="pi pi-send" [ariaLabel]="'chat.send' | transloco" [loading]="busy()" />
+      <p-button type="submit" icon="pi pi-send" [ariaLabel]="'chat.send' | transloco" [loading]="busy() || loading()" />
     </form>
     <p class="disclaimer">{{ 'chat.disclaimer' | transloco }}</p>
     <div #bottom></div>

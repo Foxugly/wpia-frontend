@@ -106,7 +106,9 @@
     "version_active": "Deactivate this version before deleting it.",
     "embeddings_missing": "This version is not fully indexed yet.",
     "version_not_ready": "This version is not ready.",
-    "account_exists": "An active account already exists for this address."
+    "account_exists": "An active account already exists for this address.",
+    "too_many_asks": "Wait for the running answers to finish.",
+    "interpretations_lost": "Articles that have interpretations are missing from this file."
   },
   "account": {
     "first_name": "First name",

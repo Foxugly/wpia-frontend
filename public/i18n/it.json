@@ -106,7 +106,9 @@
     "version_active": "Disattiva questa versione prima di eliminarla.",
     "embeddings_missing": "L'indicizzazione di questa versione non è terminata.",
     "version_not_ready": "Questa versione non è pronta.",
-    "account_exists": "Esiste già un account attivo per questo indirizzo."
+    "account_exists": "Esiste già un account attivo per questo indirizzo.",
+    "too_many_asks": "Attendi la fine delle risposte in corso.",
+    "interpretations_lost": "In questo file mancano articoli che hanno interpretazioni."
   },
   "account": {
     "first_name": "Nome",
