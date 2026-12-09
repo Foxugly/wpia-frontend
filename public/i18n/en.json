@@ -125,7 +125,8 @@
     "interpretation_not_to_carry": "This interpretation is not to carry over (already carried over or archived, or its rulebook is in force).",
     "carry_wrong_version": "Choose articles of the edition in force.",
     "draft_without_article": "No article to attach the interpretation to: name at least one article in your correction.",
-    "interpretation_not_draft": "This interpretation is no longer a draft."
+    "interpretation_not_draft": "This interpretation is no longer a draft.",
+    "interpretation_not_validated": "Only a validated interpretation can be translated."
   },
   "account": {
     "first_name": "First name",
@@ -283,7 +284,7 @@
         "carried": "Carried over",
         "archived": "Archived"
       },
-      "waiting_count": "{{carry}} to carry over, {{drafts}} draft(s) to validate",
+      "waiting_count": "{{carry}} to carry over, {{drafts}} draft(s) to validate, {{stale}} translation(s) to review",
       "suggestions_help": "Articles close in meaning in the new edition (tick the right one):",
       "suggestion": "{{number}} {{title}} — {{similarity}}% similar",
       "no_suggestion": "No close article found: pick it in the list of articles.",
@@ -372,7 +373,8 @@
         "embed_query": "Search (Voyage)",
         "embed_document": "Indexing (Voyage)",
         "draft": "Interpretation draft (Claude)",
-        "carry": "Interpretation update (Claude)"
+        "carry": "Interpretation update (Claude)",
+        "translate": "Interpretation translation (Claude)"
       }
     },
     "filter": "Filter the list",
@@ -408,7 +410,8 @@
         "edit": "Edited",
         "validate": "Validated",
         "carry": "Carried over",
-        "archive": "Archived"
+        "archive": "Archived",
+        "translate": "Translation"
       }
     },
     "guide": {
@@ -447,7 +450,27 @@
         "title": "The history",
         "1": "Every creation, edit, validation, carry-over or archiving is kept, with its author and date.",
         "2": "\"History\" on an interpretation shows its successive versions and what changed in the text."
+      },
+      "languages": {
+        "title": "Languages",
+        "1": "An interpretation belongs to a version in one language (FRBN 2026-2027 in French, say): the other languages do not see it.",
+        "2": "Once validated, or with « Translate » on a validated interpretation, Claude proposes a draft in each other language of the same edition, on the same article numbers (never into another rulebook). Validate each one.",
+        "3": "Each card shows its languages (✓ validated, ✎ draft). If the original changes, its translations become « Translation to review »: propose them again or correct them."
       }
+    },
+    "translations": {
+      "translate": "Translate",
+      "propose": "Propose the translations (Claude)",
+      "translating": "Claude is translating…",
+      "offer": "Interpretation validated. Propose its translations into the other languages of this rulebook?",
+      "none": "No translation to propose: no other language of this edition, or all are validated already.",
+      "drafted": "{{version}}: draft proposed, to validate",
+      "missing": "article(s) missing in this version, not linked: {{numbers}}",
+      "skipped": "{{version}}: none of its articles exists there, no draft",
+      "stale": "Translation to review",
+      "stale_filter": "Translations to review",
+      "repropose": "Propose the translation again (Claude)",
+      "group": "Languages: ✓ validated, ✎ draft, ⚠ to review"
     }
   }
 }

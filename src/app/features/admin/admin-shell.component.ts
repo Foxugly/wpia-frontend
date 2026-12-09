@@ -30,7 +30,7 @@ export function adminPageOf(url: string): string | undefined {
           <p-tab [value]="p" [attr.data-page]="p">
             {{ 'admin.nav.' + p | transloco }}
             @if (p === 'interpretations' && counts.waiting(); as n) {
-              <span class="tab-count" [attr.aria-label]="'admin.interpretations.waiting_count' | transloco: { carry: counts.toCarry(), drafts: counts.drafts() }">{{ n }}</span>
+              <span class="tab-count" [attr.aria-label]="'admin.interpretations.waiting_count' | transloco: { carry: counts.toCarry(), drafts: counts.drafts(), stale: counts.translationsStale() }">{{ n }}</span>
             }
           </p-tab>
         }

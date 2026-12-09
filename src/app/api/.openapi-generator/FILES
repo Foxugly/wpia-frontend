@@ -108,6 +108,9 @@ model/sub-article.ts
 model/sums.ts
 model/token-refresh-response.ts
 model/token-response.ts
+model/translate-request.ts
+model/translation-member.ts
+model/translation.ts
 model/ui-language-enum.ts
 model/usage-account.ts
 model/usage-day.ts

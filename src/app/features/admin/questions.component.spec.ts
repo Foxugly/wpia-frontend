@@ -192,7 +192,7 @@ describe('interpreting an article an answer cited', () => {
 describe('an interpretation drafted by Claude', () => {
   const DRAFT = {
     id: 9, articles: [50], version: 2, version_label: 'WA 2030 (en)', title: 'Splash', text: 'Out.', origin: 'Claude', date: null,
-    article_links: [{ id: 50, number: '2.2', title: 'Size' }], state: 'current', carried_to: null, status: 'draft', author: 'claude', source_message: 8,
+    article_links: [{ id: 50, number: '2.2', title: 'Size' }], state: 'current', carried_to: null, translations: [], status: 'draft', author: 'claude', source_message: 8,
   };
 
   it('is asked from a question, with the correction', async () => {

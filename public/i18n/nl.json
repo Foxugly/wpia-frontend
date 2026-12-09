@@ -125,7 +125,8 @@
     "interpretation_not_to_carry": "Deze interpretatie hoeft niet overgezet te worden (al overgezet of gearchiveerd, of haar reglement is van kracht).",
     "carry_wrong_version": "Kies artikels van de editie die van kracht is.",
     "draft_without_article": "Geen artikel om de interpretatie aan te koppelen: noem minstens één artikel in uw correctie.",
-    "interpretation_not_draft": "Deze interpretatie is geen ontwerp meer."
+    "interpretation_not_draft": "Deze interpretatie is geen ontwerp meer.",
+    "interpretation_not_validated": "Alleen een goedgekeurde interpretatie kan worden vertaald."
   },
   "account": {
     "first_name": "Voornaam",
@@ -283,7 +284,7 @@
         "carried": "Overgezet",
         "archived": "Gearchiveerd"
       },
-      "waiting_count": "{{carry}} over te zetten, {{drafts}} ontwerp(en) goed te keuren",
+      "waiting_count": "{{carry}} over te zetten, {{drafts}} ontwerp(en) goed te keuren, {{stale}} vertaling(en) na te kijken",
       "suggestions_help": "Artikels met een gelijkaardige betekenis in de nieuwe editie (vink het juiste aan):",
       "suggestion": "{{number}} {{title}} — {{similarity}}% gelijkenis",
       "no_suggestion": "Geen gelijkaardig artikel gevonden: kies het in de lijst van artikels.",
@@ -372,7 +373,8 @@
         "embed_query": "Zoekopdracht (Voyage)",
         "embed_document": "Indexering (Voyage)",
         "draft": "Ontwerp van interpretatie (Claude)",
-        "carry": "Update van een interpretatie (Claude)"
+        "carry": "Update van een interpretatie (Claude)",
+        "translate": "Vertaling van een interpretatie (Claude)"
       }
     },
     "filter": "Lijst filteren",
@@ -408,7 +410,8 @@
         "edit": "Gewijzigd",
         "validate": "Goedgekeurd",
         "carry": "Overgezet",
-        "archive": "Gearchiveerd"
+        "archive": "Gearchiveerd",
+        "translate": "Vertaling"
       }
     },
     "guide": {
@@ -447,7 +450,27 @@
         "title": "De geschiedenis",
         "1": "Elke aanmaak, wijziging, validatie, overzetting of archivering wordt bewaard, met auteur en datum.",
         "2": "« Geschiedenis » bij een interpretatie toont de opeenvolgende versies en wat er in de tekst veranderde."
+      },
+      "languages": {
+        "title": "De talen",
+        "1": "Een interpretatie hoort bij een versie in één taal (bijvoorbeeld FRBN 2026-2027 in het Frans): de andere talen zien haar niet.",
+        "2": "Na de goedkeuring, of met « Vertalen » op een goedgekeurde interpretatie, stelt Claude een ontwerp voor in elke andere taal van dezelfde editie, op dezelfde artikelnummers (nooit naar een ander reglement). Keur elk goed.",
+        "3": "Elke kaart toont haar talen (✓ goedgekeurd, ✎ ontwerp). Verandert het origineel, dan worden de vertalingen « Vertaling na te kijken »: stel ze opnieuw voor of verbeter ze."
       }
+    },
+    "translations": {
+      "translate": "Vertalen",
+      "propose": "Vertalingen voorstellen (Claude)",
+      "translating": "Claude vertaalt…",
+      "offer": "Interpretatie goedgekeurd. Vertalingen voorstellen in de andere talen van dit reglement?",
+      "none": "Geen vertaling voor te stellen: geen andere taal van deze editie, of alle zijn al goedgekeurd.",
+      "drafted": "{{version}}: ontwerp voorgesteld, goed te keuren",
+      "missing": "artikel(en) ontbreken in deze versie, niet gekoppeld: {{numbers}}",
+      "skipped": "{{version}}: geen van zijn artikelen bestaat daar, geen ontwerp",
+      "stale": "Vertaling na te kijken",
+      "stale_filter": "Na te kijken vertalingen",
+      "repropose": "Vertaling opnieuw voorstellen (Claude)",
+      "group": "Talen: ✓ goedgekeurd, ✎ ontwerp, ⚠ na te kijken"
     }
   }
 }

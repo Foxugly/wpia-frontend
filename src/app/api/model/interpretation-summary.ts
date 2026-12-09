@@ -12,5 +12,6 @@
 export interface InterpretationSummary { 
     to_carry: number;
     drafts: number;
+    translations_stale: number;
 }
 

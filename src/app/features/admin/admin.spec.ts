@@ -296,7 +296,7 @@ describe('administration', () => {
     const t = await setup(InterpretationsComponent);
     const note = {
       id: 7, articles: [51, 50], version: 2, version_label: 'FRBN 2030 (fr)', title: 'Case 7', text: 'Juggling', origin: '', date: null,
-      article_links: [{ id: 50, number: '2.1', title: 'T' }, { id: 51, number: '2.2', title: 'U' }],
+      article_links: [{ id: 50, number: '2.1', title: 'T' }, { id: 51, number: '2.2', title: 'U' }], translations: [],
     };
     await t.answer('/admin/interpretations/', page([note]));
     await t.answer('/rules/', [{ id: 1, source: 'WA', edition: '2030', language: 'en' }, { id: 2, source: 'FRBN', edition: '2030', language: 'fr' }]);
@@ -322,7 +322,7 @@ describe('administration', () => {
     const t = await setup(InterpretationsComponent);
     const note = {
       id: 7, articles: [50, 51], version: 1, version_label: 'WA 2030 (en)', title: 'Case 7', text: 'Juggling', origin: 'B3', date: null,
-      article_links: [{ id: 50, number: '2.1', title: 'T' }, { id: 51, number: '2.2', title: 'U' }], state: 'to_carry', carried_to: null,
+      article_links: [{ id: 50, number: '2.1', title: 'T' }, { id: 51, number: '2.2', title: 'U' }], state: 'to_carry', carried_to: null, translations: [],
     };
     await t.answer('/admin/interpretations/', page([note]));
     await t.answer('/rules/', [{ id: 2, source: 'WA', edition: '2034', language: 'en' }]);
@@ -364,7 +364,7 @@ describe('administration', () => {
     const t = await setup(InterpretationsComponent);
     const note = {
       id: 7, articles: [50, 51], version: 1, version_label: 'WA 2030 (en)', title: 'Kick (article 2.2)', text: 'As in 2.2 and art. 1.1; see 9.9.9.', origin: '', date: null,
-      article_links: [{ id: 50, number: '2.1', title: 'T' }, { id: 51, number: '2.2', title: 'U' }], state: 'to_carry', carried_to: null,
+      article_links: [{ id: 50, number: '2.1', title: 'T' }, { id: 51, number: '2.2', title: 'U' }], state: 'to_carry', carried_to: null, translations: [],
     };
     await t.answer('/admin/interpretations/', page([note]));
     await t.answer('/rules/', [{ id: 2, source: 'WA', edition: '2034', language: 'en' }]);
@@ -422,7 +422,7 @@ describe('administration', () => {
     const draft = { ...note, id: 9, version: 2, version_label: 'WA 2034 (en)', articles: [60, 61], title: 'New', text: 'Updated.', state: 'current', status: 'draft', author: 'claude' };
     req.flush(draft);
     await t.flush();
-    t.http.match((r) => r.url.endsWith('/summary/')).forEach((r) => r.flush({ to_carry: 1, drafts: 1 }));
+    t.http.match((r) => r.url.endsWith('/summary/')).forEach((r) => r.flush({ to_carry: 1, drafts: 1, translations_stale: 0 }));
     t.http.match((r) => r.url.endsWith('/admin/interpretations/')).forEach((r) => r.flush(page([{ ...note, carried_to: 9 }, draft])));
     await t.answer('/rules/2/', { articles: [{ id: 60, number: '2.1', title: 'T', section: '', parent: null, text: '' }] });
     expect(t.$<HTMLInputElement>('#i-title')!.value).toBe('New');
@@ -435,7 +435,7 @@ describe('administration', () => {
     const t = await setup(InterpretationsComponent);
     const note = {
       id: 7, articles: [50], version: 1, version_label: 'WA 2030 (en)', title: 'Case 7', text: 'J', origin: '', date: null,
-      article_links: [{ id: 50, number: '2.1', title: 'T' }], state: 'current', carried_to: null,
+      article_links: [{ id: 50, number: '2.1', title: 'T' }], state: 'current', carried_to: null, translations: [],
     };
     await t.answer('/admin/interpretations/', page([note]));
     await t.answer('/rules/', []);
@@ -472,7 +472,7 @@ describe('administration', () => {
     const t = await setup(InterpretationsComponent);
     const note = {
       id: 7, articles: [50], version: 1, version_label: 'WA 2030 (en)', title: 'Case 7', text: 'J', origin: '', date: null,
-      article_links: [{ id: 50, number: '2.1', title: 'T' }], state: 'to_carry', carried_to: null,
+      article_links: [{ id: 50, number: '2.1', title: 'T' }], state: 'to_carry', carried_to: null, translations: [],
     };
     await t.answer('/admin/interpretations/', page([note]));
     await t.answer('/rules/', []);
@@ -481,6 +481,81 @@ describe('administration', () => {
     expect(req.method).toBe('POST');
     expect(t.el.querySelector('.carry')).toBeNull();
     expect(t.el.querySelector('article.card p-tag')!.textContent).toContain('Archivée');
+  });
+
+  describe('translations', () => {
+    const note = {
+      id: 7, articles: [50, 51], version: 1, version_label: 'FRBN 2031 (fr)', title: 'Cas 7', text: 'J', origin: '', date: null,
+      article_links: [{ id: 50, number: '2.1', title: 'T' }, { id: 51, number: '2.2', title: 'U' }], state: 'current', carried_to: null,
+      status: 'validated', author: 'admin', group: 'g', translated_from: null, translation_stale: false,
+      translations: [
+        { id: 7, language: 'fr', status: 'validated', translation_stale: false },
+        { id: 8, language: 'nl', status: 'draft', translation_stale: false },
+        { id: 9, language: 'en', status: 'validated', translation_stale: true },
+      ],
+    };
+    const versions = [
+      { id: 1, source: 'FRBN', edition: '2031', language: 'fr' },
+      { id: 2, source: 'FRBN', edition: '2031', language: 'nl' },
+    ];
+
+    it('shows the group of each card and proposes Claude\'s translations, missing numbers flagged', async () => {
+      const t = await setup(InterpretationsComponent);
+      await t.answer('/admin/interpretations/', page([note]));
+      await t.answer('/rules/', versions);
+      await t.answer('/rules/1/', { articles: [] });
+      expect(t.el.querySelector('.languages')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('FR ✓ · NL ✎ · EN ⚠');
+      await t.click('article.card .translate button');
+      const req = t.http.expectOne(`${ADMIN}interpretations/7/translate/`);
+      expect([req.request.method, req.request.body]).toEqual(['POST', {}]);
+      req.flush([
+        { version: 2, version_label: 'FRBN 2031 (nl)', language: 'nl', interpretation: { ...note, id: 10, status: 'draft' }, missing: ['2.2'] },
+        { version: 3, version_label: 'FRBN 2031 (en)', language: 'en', interpretation: null, missing: ['2.1', '2.2'] },
+      ]);
+      await t.flush();
+      t.http.match((r) => r.url.endsWith('/summary/')).forEach((r) => r.flush({ to_carry: 0, drafts: 1, translations_stale: 0 }));
+      t.http.match((r) => r.url.endsWith('/admin/interpretations/')).forEach((r) => r.flush(page([note])));
+      await t.flush();
+      const items = [...t.el.querySelectorAll('.translated li')].map((e) => e.textContent!.replace(/\s+/g, ' '));
+      expect(items[0]).toContain('FRBN 2031 (nl) : brouillon proposé');
+      expect(items[0]).toContain('non liés : 2.2');
+      expect(items[1]).toContain("aucun de ses articles n'y existe");
+    });
+
+    it('offers the translations once a draft is validated', async () => {
+      window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+      const draft = { ...note, status: 'draft', author: 'claude', group: null, translations: [] };
+      const t = await setup(InterpretationsComponent);
+      await t.answer('/admin/interpretations/', page([draft]));
+      await t.answer('/rules/', versions);
+      await t.answer('/rules/1/', { articles: [] });
+      await t.click('article.card .p-button-text:has(.pi-pencil)');
+      await t.answer('/rules/1/', { articles: [{ id: 50, number: '2.1', title: 'T', section: '', parent: null, text: '' }] });
+      expect(t.el.querySelector('.translate-offer')).toBeNull();
+      await t.click('.validate button');
+      await t.answer('/admin/interpretations/7/validate/', { ...note, translations: [] });
+      expect(t.el.querySelector('.translate-offer')!.textContent).toContain('Proposer ses traductions');
+      await t.click('.translate-propose button');
+      expect(t.http.expectOne(`${ADMIN}interpretations/7/translate/`).request.body).toEqual({});
+    });
+
+    it('lists the translations to review and proposes one again from its original', async () => {
+      const stale = { ...note, id: 9, version: 3, version_label: 'FRBN 2031 (en)', translated_from: 7, translation_stale: true };
+      const t = await setup(InterpretationsComponent);
+      await t.answer('/admin/interpretations/', page([]));
+      await t.answer('/rules/', versions);
+      await t.answer('/rules/1/', { articles: [] });
+      t.pick('.state-filter', 'stale');
+      await t.flush();
+      const list = t.http.expectOne((r) => r.url.endsWith('/admin/interpretations/'));
+      expect(list.request.params.get('translation')).toBe('stale');
+      list.flush(page([stale]));
+      await t.flush();
+      expect(t.el.querySelector('article.card .stale')!.textContent).toContain('Traduction à revoir');
+      await t.click('article.card .repropose button');
+      const req = t.http.expectOne(`${ADMIN}interpretations/7/translate/`);
+      expect(req.request.body).toEqual({ versions: [3] });
+    });
   });
 
   it('imports a file from the dialog, only after its preview', async () => {

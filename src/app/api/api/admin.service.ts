@@ -81,6 +81,10 @@ import { Revision } from '../model/revision';
 // @ts-ignore
 import { Source } from '../model/source';
 // @ts-ignore
+import { TranslateRequest } from '../model/translate-request';
+// @ts-ignore
+import { Translation } from '../model/translation';
+// @ts-ignore
 import { UsageStats } from '../model/usage-stats';
 
 // @ts-ignore
@@ -107,6 +111,7 @@ import {
     AdminInterpretationsListRequestParams,
     AdminInterpretationsPartialUpdateRequestParams,
     AdminInterpretationsRetrieveRequestParams,
+    AdminInterpretationsTranslateRequestParams,
     AdminInterpretationsValidateRequestParams,
     AdminPlansCreateRequestParams,
     AdminPlansDestroyRequestParams,
@@ -965,6 +970,7 @@ export class AdminService extends BaseService implements AdminServiceInterface {
         }
         const state = requestParameters?.state;
         const status = requestParameters?.status;
+        const translation = requestParameters?.translation;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -981,6 +987,15 @@ export class AdminService extends BaseService implements AdminServiceInterface {
             localVarQueryParameters,
             'status',
             <any>status,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'translation',
+            <any>translation,
             QueryParamStyle.Form,
             true,
         );
@@ -1247,6 +1262,7 @@ export class AdminService extends BaseService implements AdminServiceInterface {
         const pageSize = requestParameters?.pageSize;
         const state = requestParameters?.state;
         const status = requestParameters?.status;
+        const translation = requestParameters?.translation;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -1281,6 +1297,15 @@ export class AdminService extends BaseService implements AdminServiceInterface {
             localVarQueryParameters,
             'status',
             <any>status,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'translation',
+            <any>translation,
             QueryParamStyle.Form,
             true,
         );
@@ -1505,6 +1530,79 @@ export class AdminService extends BaseService implements AdminServiceInterface {
         return this.httpClient.request<InterpretationSummary>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Claude translates this validated interpretation into each other language of its source and edition (active versions; never another source), about the same article numbers there: drafts of its group, an earlier draft replaced. A language whose translation is validated and up to date is skipped; one to review gets a new draft, which replaces its text once validated. 409 interpretation_not_validated; ai_unavailable, ai_refused, ai_bad_output, ai_not_configured.
+     * @endpoint post /api/v1/admin/interpretations/{id}/translate/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public adminInterpretationsTranslate(requestParameters: AdminInterpretationsTranslateRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<Translation>>;
+    public adminInterpretationsTranslate(requestParameters: AdminInterpretationsTranslateRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<Translation>>>;
+    public adminInterpretationsTranslate(requestParameters: AdminInterpretationsTranslateRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<Translation>>>;
+    public adminInterpretationsTranslate(requestParameters: AdminInterpretationsTranslateRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const id = requestParameters?.id;
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling adminInterpretationsTranslate.');
+        }
+        const translateRequest = requestParameters?.translateRequest;
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json',
+            'application/x-www-form-urlencoded',
+            'multipart/form-data'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/admin/interpretations/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: undefined})}/translate/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<Array<Translation>>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: translateRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

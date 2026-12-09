@@ -11,6 +11,7 @@ import { StatusEnum } from './status-enum';
 import { AuthorEnum } from './author-enum';
 import { InterpretationStateEnum } from './interpretation-state-enum';
 import { InterpretationArticle } from './interpretation-article';
+import { TranslationMember } from './translation-member';
 
 
 export interface PatchedInterpretation { 
@@ -28,6 +29,10 @@ export interface PatchedInterpretation {
     readonly status?: StatusEnum;
     readonly author?: AuthorEnum;
     readonly source_message?: number | null;
+    readonly group?: string | null;
+    readonly translated_from?: number | null;
+    readonly translation_stale?: boolean;
+    readonly translations?: Array<TranslationMember>;
 }
 
 

@@ -43,6 +43,8 @@ import { Preview } from '../model/models';
 import { QuestionGap } from '../model/models';
 import { Revision } from '../model/models';
 import { Source } from '../model/models';
+import { TranslateRequest } from '../model/models';
+import { Translation } from '../model/models';
 import { UsageStats } from '../model/models';
 
 
@@ -103,6 +105,7 @@ export interface AdminInterpretationsCreateRequestParams {
     interpretation: Interpretation;
     state?: 'to_carry';
     status?: 'draft' | 'validated';
+    translation?: 'stale';
 }
 
 export interface AdminInterpretationsDestroyRequestParams {
@@ -122,6 +125,7 @@ export interface AdminInterpretationsListRequestParams {
     pageSize?: number;
     state?: 'to_carry';
     status?: 'draft' | 'validated';
+    translation?: 'stale';
 }
 
 export interface AdminInterpretationsPartialUpdateRequestParams {
@@ -131,6 +135,11 @@ export interface AdminInterpretationsPartialUpdateRequestParams {
 
 export interface AdminInterpretationsRetrieveRequestParams {
     id: number;
+}
+
+export interface AdminInterpretationsTranslateRequestParams {
+    id: number;
+    translateRequest?: TranslateRequest;
 }
 
 export interface AdminInterpretationsValidateRequestParams {
@@ -397,6 +406,14 @@ export interface AdminServiceInterface {
      * @endpoint get /api/v1/admin/interpretations/summary/
 */
     adminInterpretationsSummary(extraHttpRequestParams?: any): Observable<InterpretationSummary>;
+
+    /**
+     * 
+     * Claude translates this validated interpretation into each other language of its source and edition (active versions; never another source), about the same article numbers there: drafts of its group, an earlier draft replaced. A language whose translation is validated and up to date is skipped; one to review gets a new draft, which replaces its text once validated. 409 interpretation_not_validated; ai_unavailable, ai_refused, ai_bad_output, ai_not_configured.
+     * @endpoint post /api/v1/admin/interpretations/{id}/translate/
+* @param requestParameters
+     */
+    adminInterpretationsTranslate(requestParameters: AdminInterpretationsTranslateRequestParams, extraHttpRequestParams?: any): Observable<Array<Translation>>;
 
     /**
      * 

@@ -8,6 +8,7 @@ export const GUIDE: { key: string; points: number; ordered?: boolean }[] = [
   { key: 'drafts', points: 3 },
   { key: 'edition', points: 6 },
   { key: 'example', points: 5, ordered: true },
+  { key: 'languages', points: 3 },
   { key: 'history', points: 2 },
 ];
 

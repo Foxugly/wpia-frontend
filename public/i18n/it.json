@@ -125,7 +125,8 @@
     "interpretation_not_to_carry": "Questa interpretazione non è da riportare (già riportata o archiviata, oppure il suo regolamento è in vigore).",
     "carry_wrong_version": "Scegli articoli dell'edizione in vigore.",
     "draft_without_article": "Nessun articolo a cui collegare l'interpretazione: cita almeno un articolo nella tua correzione.",
-    "interpretation_not_draft": "Questa interpretazione non è più una bozza."
+    "interpretation_not_draft": "Questa interpretazione non è più una bozza.",
+    "interpretation_not_validated": "Solo un'interpretazione convalidata può essere tradotta."
   },
   "account": {
     "first_name": "Nome",
@@ -283,7 +284,7 @@
         "carried": "Riportata",
         "archived": "Archiviata"
       },
-      "waiting_count": "{{carry}} da riportare, {{drafts}} bozza/e da convalidare",
+      "waiting_count": "{{carry}} da riportare, {{drafts}} bozza/e da convalidare, {{stale}} traduzione/i da rivedere",
       "suggestions_help": "Articoli di significato vicino nella nuova edizione (spunta quello giusto):",
       "suggestion": "{{number}} {{title}} — {{similarity}}% di somiglianza",
       "no_suggestion": "Nessun articolo vicino trovato: sceglilo nell'elenco degli articoli.",
@@ -372,7 +373,8 @@
         "embed_query": "Ricerca (Voyage)",
         "embed_document": "Indicizzazione (Voyage)",
         "draft": "Bozza di interpretazione (Claude)",
-        "carry": "Aggiornamento di un'interpretazione (Claude)"
+        "carry": "Aggiornamento di un'interpretazione (Claude)",
+        "translate": "Traduzione di un'interpretazione (Claude)"
       }
     },
     "filter": "Filtra l'elenco",
@@ -408,7 +410,8 @@
         "edit": "Modifica",
         "validate": "Convalida",
         "carry": "Riporto",
-        "archive": "Archiviazione"
+        "archive": "Archiviazione",
+        "translate": "Traduzione"
       }
     },
     "guide": {
@@ -447,7 +450,27 @@
         "title": "La cronologia",
         "1": "Ogni creazione, modifica, convalida, riporto o archiviazione viene conservato, con autore e data.",
         "2": "« Cronologia » su un'interpretazione mostra le versioni successive e cosa è cambiato nel testo."
+      },
+      "languages": {
+        "title": "Le lingue",
+        "1": "Un'interpretazione appartiene a una versione in una lingua (per esempio FRBN 2026-2027 in francese): le altre lingue non la vedono.",
+        "2": "Dopo la convalida, o con « Tradurre » su un'interpretazione convalidata, Claude propone una bozza in ogni altra lingua della stessa edizione, sugli stessi numeri di articolo (mai verso un altro regolamento). Convalidatele una per una.",
+        "3": "Ogni scheda mostra le sue lingue (✓ convalidata, ✎ bozza). Se l'originale cambia, le traduzioni diventano « Traduzione da rivedere »: riproponetele o correggetele."
       }
+    },
+    "translations": {
+      "translate": "Tradurre",
+      "propose": "Proporre le traduzioni (Claude)",
+      "translating": "Claude sta traducendo…",
+      "offer": "Interpretazione convalidata. Proporre le traduzioni nelle altre lingue di questo regolamento?",
+      "none": "Nessuna traduzione da proporre: nessun'altra lingua di questa edizione, o sono già tutte convalidate.",
+      "drafted": "{{version}}: bozza proposta, da convalidare",
+      "missing": "articolo/i assente/i in questa versione, non collegato/i: {{numbers}}",
+      "skipped": "{{version}}: nessuno dei suoi articoli vi esiste, nessuna bozza",
+      "stale": "Traduzione da rivedere",
+      "stale_filter": "Traduzioni da rivedere",
+      "repropose": "Riproporre la traduzione (Claude)",
+      "group": "Lingue: ✓ convalidata, ✎ bozza, ⚠ da rivedere"
     }
   }
 }
