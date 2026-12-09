@@ -9,6 +9,7 @@
  */
 import { InterpretationOut } from './interpretation-out';
 import { RuleVersion } from './rule-version';
+import { SubArticle } from './sub-article';
 
 
 export interface ArticleDetail { 
@@ -18,7 +19,9 @@ export interface ArticleDetail {
     readonly section: string;
     readonly parent: number | null;
     readonly text: string;
+    readonly included: boolean;
     readonly version: RuleVersion;
     readonly interpretations: Array<InterpretationOut>;
+    readonly children: Array<SubArticle>;
 }
 

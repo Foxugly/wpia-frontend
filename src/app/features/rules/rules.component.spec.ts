@@ -4,6 +4,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { featureTestProviders } from '../../../testing/feature-test.testing';
+import { AuthService } from '../../core/auth/auth.service';
 import { ArticleComponent } from './article.component';
 import { RulesComponent, bySection } from './rules.component';
 
@@ -66,11 +67,54 @@ describe('rules', () => {
     http.expectOne((r) => r.url.endsWith('/articles/5/')).flush({
       ...article(5, 'A', '2.1'),
       version: { ...V, active: false },
+      included: false,
+      children: [],
       interpretations: [{ id: 1, title: 'Case 7', text: 'Juggling', origin: '', date: null }],
     });
     await flush();
     expect(el.textContent).toContain('Text 5');
     expect(el.textContent).toContain('Case 7');
     expect(el.querySelector('.old-version')).not.toBeNull();
+  });
+});
+
+describe('sub-articles', () => {
+  const rule = {
+    ...article(5, 'A', '2.2'),
+    version: V,
+    interpretations: [],
+    included: false,
+    children: [
+      { id: 6, number: '2.2.1', title: '', included: true, text: 'Twelve players.' },
+      { id: 7, number: '2.2.2', title: 'Caps', included: false, text: 'White caps.' },
+    ],
+  };
+  const asAdmin = (is_superuser: boolean) =>
+    (TestBed.inject(AuthService) as unknown as { startSession(r: unknown): void }).startSession({ access: 'a', user: { id: 1, is_superuser } });
+
+  it('shows the included points in the rule and links the others', async () => {
+    const { el, http, flush } = await setup('/rules/article/5');
+    http.expectOne((r) => r.url.endsWith('/articles/5/')).flush(rule);
+    await flush();
+    expect(el.querySelector('.point')!.textContent).toContain('2.2.1');
+    expect(el.querySelector('.point')!.textContent).toContain('Twelve players.');
+    expect(el.querySelector('.sub a')!.getAttribute('href')).toBe('/rules/article/7');
+    expect(el.querySelector('.split')).toBeNull();
+  });
+
+  it('lets the superadmin dissociate a point or include a sub-article', async () => {
+    const { el, http, flush } = await setup('/rules/article/5');
+    asAdmin(true);
+    http.expectOne((r) => r.url.endsWith('/articles/5/')).flush(rule);
+    await flush();
+    el.querySelector<HTMLButtonElement>('.split button')!.click();
+    const split = http.expectOne((r) => r.url.endsWith('/admin/articles/6/'));
+    expect([split.request.method, split.request.body]).toEqual(['PATCH', { included: false }]);
+    split.flush({});
+    http.expectOne((r) => r.url.endsWith('/articles/5/')).flush(rule);
+    await flush();
+    el.querySelector<HTMLButtonElement>('.include button')!.click();
+    const include = http.expectOne((r) => r.url.endsWith('/admin/articles/7/'));
+    expect(include.request.body).toEqual({ included: true });
   });
 });
