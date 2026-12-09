@@ -11,3 +11,10 @@
 .link { padding: 0; border: 0; background: none; color: var(--accent-strong); font: inherit; text-decoration: underline; cursor: pointer; }
 tr.focus td { background: var(--accent-soft); }
 .filter-user { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+// Four periods on one line, even on a phone.
+:host ::ng-deep .period .p-togglebutton { white-space: nowrap; padding-inline: 0.6rem; }
+@media (max-width: 40rem) {
+  :host ::ng-deep .period .p-togglebutton { padding-inline: 0.4rem; font-size: 0.85rem; }
+}

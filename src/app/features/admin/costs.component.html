@@ -20,11 +20,11 @@
     <div class="tile"><span class="tile__label">{{ 'admin.costs.per_question' | transloco }}</span><strong class="tile__value">{{ perQuestion(s.totals.cost, s.totals.questions) }}</strong></div>
     <div class="tile">
       <span class="tile__label tip-head" tabindex="0" [pTooltip]="'admin.costs.input_tip' | transloco" tooltipPosition="top">{{ 'admin.costs.input' | transloco }} <i class="pi pi-info-circle" aria-hidden="true"></i></span>
-      <strong class="tile__value">{{ s.totals.input_tokens.toLocaleString() }}</strong>
+      <strong class="tile__value">{{ n(s.totals.input_tokens) }}</strong>
     </div>
     <div class="tile">
       <span class="tile__label tip-head" tabindex="0" [pTooltip]="'admin.costs.output_tip' | transloco" tooltipPosition="top">{{ 'admin.costs.output' | transloco }} <i class="pi pi-info-circle" aria-hidden="true"></i></span>
-      <strong class="tile__value">{{ s.totals.output_tokens.toLocaleString() }}</strong>
+      <strong class="tile__value">{{ n(s.totals.output_tokens) }}</strong>
     </div>
   </div>
 
@@ -43,7 +43,7 @@
             <thead><tr><th>{{ 'admin.costs.day' | transloco }}</th><th>{{ 'admin.costs.questions' | transloco }}</th><ng-container [ngTemplateOutlet]="tokensHead" /><th>{{ 'admin.costs.cost' | transloco }}</th></tr></thead>
             <tbody>
               @for (r of s.by_day; track r.day) {
-                <tr><td>{{ r.day }}</td><td>{{ r.questions }}</td><td>{{ r.input_tokens }}</td><td>{{ r.output_tokens }}</td><td>{{ r.cache_read_tokens + r.cache_write_tokens }}</td><td>{{ usd(r.cost) }}</td></tr>
+                <tr><td class="nowrap">{{ r.day }}</td><td class="num">{{ r.questions }}</td><td class="num">{{ n(r.input_tokens) }}</td><td class="num">{{ n(r.output_tokens) }}</td><td class="num">{{ n(r.cache_read_tokens + r.cache_write_tokens) }}</td><td class="num">{{ usd(r.cost) }}</td></tr>
               }
             </tbody>
           </table>
@@ -58,7 +58,7 @@
             <tbody>
               @for (r of s.by_user; track r.user) {
                 <tr [class.focus]="focus() === r.user">
-                  <td>{{ r.email }}</td><td>{{ r.questions }}</td><td>{{ r.input_tokens }}</td><td>{{ r.output_tokens }}</td><td>{{ r.cache_read_tokens + r.cache_write_tokens }}</td><td>{{ usd(r.cost) }}</td>
+                  <td>{{ r.email }}</td><td class="num">{{ r.questions }}</td><td class="num">{{ n(r.input_tokens) }}</td><td class="num">{{ n(r.output_tokens) }}</td><td class="num">{{ n(r.cache_read_tokens + r.cache_write_tokens) }}</td><td class="num">{{ usd(r.cost) }}</td>
                   <td><button type="button" class="link questions-of" (click)="questionsOf(r)">{{ 'admin.costs.see_questions' | transloco }}</button></td>
                 </tr>
               }
@@ -74,7 +74,7 @@
             <thead><tr><th>{{ 'admin.costs.kind' | transloco }}</th><th>{{ 'admin.costs.model' | transloco }}</th><th>{{ 'admin.costs.calls' | transloco }}</th><ng-container [ngTemplateOutlet]="tokensHead" /><th>{{ 'admin.costs.cost' | transloco }}</th></tr></thead>
             <tbody>
               @for (r of s.by_model; track $index) {
-                <tr><td>{{ 'admin.costs.kinds.' + r.kind | transloco }}</td><td>{{ r.model }}</td><td>{{ r.calls }}</td><td>{{ r.input_tokens }}</td><td>{{ r.output_tokens }}</td><td>{{ r.cache_read_tokens + r.cache_write_tokens }}</td><td>{{ usd(r.cost) }}</td></tr>
+                <tr><td>{{ 'admin.costs.kinds.' + r.kind | transloco }}</td><td>{{ r.model }}</td><td class="num">{{ r.calls }}</td><td class="num">{{ n(r.input_tokens) }}</td><td class="num">{{ n(r.output_tokens) }}</td><td class="num">{{ n(r.cache_read_tokens + r.cache_write_tokens) }}</td><td class="num">{{ usd(r.cost) }}</td></tr>
               }
             </tbody>
           </table>
@@ -94,9 +94,9 @@
             <tbody>
               @for (q of questions(); track q.id) {
                 <tr>
-                  <td>{{ q.created_at.slice(0, 16).replace('T', ' ') }}</td>
+                  <td class="nowrap">{{ q.created_at.slice(0, 16).replace('T', ' ') }}</td>
                   <td><button type="button" class="link account-of" (click)="accountOf(q)">{{ q.email }}</button></td>
-                  <td>{{ q.text }}</td><td>{{ q.input_tokens }}</td><td>{{ q.output_tokens }}</td><td>{{ q.cache_read_tokens + q.cache_write_tokens }}</td><td>{{ usd(q.cost) }}</td>
+                  <td>{{ q.text }}</td><td class="num">{{ n(q.input_tokens) }}</td><td class="num">{{ n(q.output_tokens) }}</td><td class="num">{{ n(q.cache_read_tokens + q.cache_write_tokens) }}</td><td class="num">{{ usd(q.cost) }}</td>
                 </tr>
               }
             </tbody>

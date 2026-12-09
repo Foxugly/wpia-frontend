@@ -8,6 +8,7 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { AdminFeedback, AdminService, Cited } from '../../api';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { AdminPage } from './admin-page';
+import { plain } from './plain';
 import { CitedArticlesComponent } from './cited-articles.component';
 import { onArticle } from './questions.component';
 
@@ -22,7 +23,7 @@ import { onArticle } from './questions.component';
       <article class="card" [class.card--done]="f.handled">
         <span class="muted">{{ f.email }} · {{ f.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
         <p><strong>{{ f.question }}</strong></p>
-        <p>{{ f.answer }}</p>
+        <p>{{ plain(f.answer) }}</p>
         @if (f.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ f.comment }}</p> }
         <app-cited-articles [citations]="f.citations" (interpret)="interpret(f, $event)" />
         <p-button class="handle" size="small" severity="secondary" [outlined]="true" [label]="(f.handled ? 'admin.feedback.reopen' : 'admin.feedback.handle') | transloco" (onClick)="handle(f)" />
@@ -37,6 +38,7 @@ import { onArticle } from './questions.component';
 })
 export class FeedbackComponent extends AdminPage {
   private readonly api = inject(AdminService);
+  protected readonly plain = plain;
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly rows = signal<AdminFeedback[]>([]);
