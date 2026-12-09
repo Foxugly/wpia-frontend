@@ -178,7 +178,11 @@
     "untitled": "Zonder titel",
     "old_version": "Dit artikel is niet meer van kracht.",
     "parent": "Bovenliggend artikel",
-    "interpretations": "Interpretaties"
+    "interpretations": "Interpretaties",
+    "sub_articles": "Subartikelen",
+    "split": "Loskoppelen",
+    "include": "Opnemen",
+    "sub_articles_help": "Een opgenomen subartikel wordt samen met dit artikel gelezen, gezocht en geciteerd. De wijziging geldt meteen voor de assistent."
   },
   "admin": {
     "nav": {

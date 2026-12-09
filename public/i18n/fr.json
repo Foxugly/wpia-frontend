@@ -178,7 +178,11 @@
     "untitled": "Sans titre",
     "old_version": "Cet article n'est plus en vigueur.",
     "parent": "Article parent",
-    "interpretations": "Interprétations"
+    "interpretations": "Interprétations",
+    "sub_articles": "Sous-articles",
+    "split": "Dissocier",
+    "include": "Inclure",
+    "sub_articles_help": "Un sous-article inclus est lu, cherché et cité avec cet article. Le changement s'applique tout de suite à l'assistant."
   },
   "admin": {
     "nav": {
