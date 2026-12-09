@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { InterpretationStateEnum } from './interpretation-state-enum';
 import { InterpretationArticle } from './interpretation-article';
 
 
@@ -20,5 +21,9 @@ export interface Interpretation {
     text: string;
     origin?: string;
     date?: string | null;
+    readonly state: InterpretationStateEnum;
+    readonly carried_to: number | null;
 }
+
+
 

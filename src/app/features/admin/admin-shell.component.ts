@@ -6,6 +6,7 @@ import { TabsModule } from '@openng/optimus-ui/tabs';
 import { filter, map } from 'rxjs';
 
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { InterpretationCountsService } from './interpretation-counts.service';
 
 export const ADMIN_PAGES = ['versions', 'interpretations', 'glossary', 'feedback', 'questions', 'users', 'plans', 'costs'] as const;
 
@@ -25,7 +26,14 @@ export function adminPageOf(url: string): string | undefined {
     <app-page-header [title]="'chrome.nav.admin' | transloco" icon="pi-cog" />
     <p-tabs class="admin-tabs" [value]="current()" (valueChange)="open($event)" [scrollable]="true">
       <p-tablist>
-        @for (p of pages; track p) { <p-tab [value]="p" [attr.data-page]="p">{{ 'admin.nav.' + p | transloco }}</p-tab> }
+        @for (p of pages; track p) {
+          <p-tab [value]="p" [attr.data-page]="p">
+            {{ 'admin.nav.' + p | transloco }}
+            @if (p === 'interpretations' && counts.toCarry(); as n) {
+              <span class="tab-count" [attr.aria-label]="'admin.interpretations.to_carry_count' | transloco: { count: n }">{{ n }}</span>
+            }
+          </p-tab>
+        }
       </p-tablist>
     </p-tabs>
     <router-outlet />
@@ -34,6 +42,7 @@ export function adminPageOf(url: string): string | undefined {
     .admin-tabs { display: block; margin-bottom: 1.25rem; }
     /* Optimus 2 makes a tab flex (fleet rule, OPERATIONS.md §3.27). */
     :host ::ng-deep p-tab.p-tab { display: block; }
+    .tab-count { display: inline-block; min-width: 1.25rem; margin-left: 0.35rem; padding: 0 0.35rem; border-radius: 999px; background: var(--warn); color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 1.25rem; text-align: center; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -41,6 +50,7 @@ export class AdminShellComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly pages = ADMIN_PAGES;
+  protected readonly counts = inject(InterpretationCountsService);
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
@@ -49,6 +59,10 @@ export class AdminShellComponent {
     { initialValue: this.router.url },
   );
   protected readonly current = computed(() => adminPageOf(this.url()) ?? ADMIN_PAGES[0]);
+
+  constructor() {
+    this.counts.refresh();
+  }
 
   protected open(value: string | number | undefined): void {
     const page = String(value ?? '');

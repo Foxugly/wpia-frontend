@@ -7,7 +7,7 @@ export const API_ERROR_CODES = [
   'too_many_asks', 'interpretations_lost', 'interpretation_without_article', 'interpretation_versions_mixed',
   'quota_exceeded', 'service_busy', 'plan_in_use', 'default_plan_required',
   'cannot_delete_self', 'invalid_filter', 'version_exists', 'invalid_dates', 'embedding_running',
-  'embedding_interrupted', 'embedding_failed',
+  'embedding_interrupted', 'embedding_failed', 'interpretation_not_to_carry', 'carry_wrong_version',
 ] as const;
 
 const KNOWN = new Set<string>(API_ERROR_CODES);

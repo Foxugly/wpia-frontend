@@ -316,6 +316,62 @@ describe('administration', () => {
     expect(req.request.body).toEqual({ title: 'Case 7', text: 'Juggling', origin: '', articles: [50, 51] });
   });
 
+  it('carries an interpretation over to the new edition, the articles compared', async () => {
+    window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+    const t = await setup(InterpretationsComponent);
+    const note = {
+      id: 7, articles: [50, 51], version: 1, version_label: 'WA 2030 (en)', title: 'Case 7', text: 'Juggling', origin: 'B3', date: null,
+      article_links: [{ id: 50, number: '2.1', title: 'T' }, { id: 51, number: '2.2', title: 'U' }], state: 'to_carry', carried_to: null,
+    };
+    await t.answer('/admin/interpretations/', page([note]));
+    await t.answer('/rules/', [{ id: 2, source: 'WA', edition: '2034', language: 'en' }]);
+    await t.answer('/rules/2/', { articles: [] });
+    expect(t.el.querySelector('article.card p-tag')!.textContent).toContain('À reporter');
+    // Only the ones to carry over.
+    t.pick('select.state-filter', 'to_carry');
+    const listed = t.http.expectOne((r) => r.url.endsWith('/admin/interpretations/'));
+    expect(listed.request.params.get('state')).toBe('to_carry');
+    listed.flush(page([note]));
+    await t.flush();
+    await t.click('.carry button');
+    await t.answer('/admin/interpretations/7/carry/', {
+      target: { id: 2, label: 'WA 2034 (en)' },
+      articles: [
+        { number: '2.1', old: { id: 50, number: '2.1', title: 'T', text: 'Out.' }, new: { id: 60, number: '2.1', title: 'T', text: 'Out for 20 s.' }, changed: true },
+        { number: '2.2', old: { id: 51, number: '2.2', title: 'U', text: 'Kick.' }, new: null, changed: true },
+      ],
+    });
+    await t.answer('/rules/2/', {
+      articles: [
+        { id: 59, number: '2', title: 'FIELD', section: '', parent: null, text: '' },
+        { id: 60, number: '2.1', title: 'T', section: '', parent: 59, text: '' },
+      ],
+    });
+    const pairs = [...t.el.querySelectorAll('.pair')];
+    expect(pairs[0].querySelector('.new')!.textContent).toContain('Out for 20 s.');
+    expect(pairs[0].textContent).toContain('Modifié');
+    expect(pairs[1].textContent).toContain('Absent');
+    expect([...t.el.querySelectorAll('.found')].map((e) => e.textContent!.trim())).toEqual(['2.1 T']);
+    t.submit('form');
+    const req = t.http.expectOne(`${ADMIN}interpretations/7/carry/`);
+    expect([req.request.method, req.request.body]).toEqual(['POST', { title: 'Case 7', text: 'Juggling', origin: 'B3', articles: [60] }]);
+  });
+
+  it('archives an interpretation to carry over', async () => {
+    const t = await setup(InterpretationsComponent);
+    const note = {
+      id: 7, articles: [50], version: 1, version_label: 'WA 2030 (en)', title: 'Case 7', text: 'J', origin: '', date: null,
+      article_links: [{ id: 50, number: '2.1', title: 'T' }], state: 'to_carry', carried_to: null,
+    };
+    await t.answer('/admin/interpretations/', page([note]));
+    await t.answer('/rules/', []);
+    await t.click('.archive button');
+    const req = await t.answer('/admin/interpretations/7/archive/', { ...note, state: 'archived' });
+    expect(req.method).toBe('POST');
+    expect(t.el.querySelector('.carry')).toBeNull();
+    expect(t.el.querySelector('article.card p-tag')!.textContent).toContain('Archivée');
+  });
+
   it('imports a file from the dialog, only after its preview', async () => {
     const t = await setup(VersionsComponent);
     await t.answer('/admin/versions/', []);

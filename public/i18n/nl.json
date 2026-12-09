@@ -121,7 +121,9 @@
     "invalid_dates": "De einddatum ligt vóór de begindatum.",
     "embedding_running": "De indexering van deze versie is al bezig.",
     "embedding_interrupted": "De indexering is onderbroken (herstart van de server): start ze opnieuw.",
-    "embedding_failed": "De indexering is mislukt: start ze opnieuw."
+    "embedding_failed": "De indexering is mislukt: start ze opnieuw.",
+    "interpretation_not_to_carry": "Deze interpretatie hoeft niet overgezet te worden (al overgezet of gearchiveerd, of haar reglement is van kracht).",
+    "carry_wrong_version": "Kies artikels van de editie die van kracht is."
   },
   "account": {
     "first_name": "Voornaam",
@@ -265,7 +267,21 @@
       "pick": "Kies een of meer artikels",
       "find": "Zoeken (nummer of woord)",
       "no_article": "Geen artikel",
-      "from_question": "Opgesteld vanuit een te behandelen vraag: opslaan markeert ze als behandeld."
+      "from_question": "Opgesteld vanuit een te behandelen vraag: opslaan markeert ze als behandeld.",
+      "carry": "Overzetten",
+      "archive": "Archiveren",
+      "all": "Alle interpretaties",
+      "carry_help": "Interpretatie van {{from}}, vervangen door {{to}}. Vergelijk de artikels, pas ze zo nodig aan en sla op: er wordt een kopie aan de nieuwe editie gekoppeld, de oude blijft in de geschiedenis.",
+      "changed": "Gewijzigd",
+      "unchanged": "Ongewijzigd",
+      "missing": "Ontbreekt",
+      "missing_help": "Dit nummer bestaat niet meer in de nieuwe editie.",
+      "to_carry_count": "{{count}} over te zetten",
+      "state": {
+        "to_carry": "Over te zetten",
+        "carried": "Overgezet",
+        "archived": "Gearchiveerd"
+      }
     },
     "versions": {
       "articles": "{{n}} artikelen",

@@ -121,7 +121,9 @@
     "invalid_dates": "La data di fine precede la data di inizio.",
     "embedding_running": "L'indicizzazione di questa versione è già in corso.",
     "embedding_interrupted": "L'indicizzazione è stata interrotta (riavvio del server): riavviala.",
-    "embedding_failed": "L'indicizzazione non è riuscita: riavviala."
+    "embedding_failed": "L'indicizzazione non è riuscita: riavviala.",
+    "interpretation_not_to_carry": "Questa interpretazione non è da riportare (già riportata o archiviata, oppure il suo regolamento è in vigore).",
+    "carry_wrong_version": "Scegli articoli dell'edizione in vigore."
   },
   "account": {
     "first_name": "Nome",
@@ -265,7 +267,21 @@
       "pick": "Scegli uno o più articoli",
       "find": "Cerca (numero o parola)",
       "no_article": "Nessun articolo",
-      "from_question": "Redatta a partire da una domanda da trattare: salvarla la segna come trattata."
+      "from_question": "Redatta a partire da una domanda da trattare: salvarla la segna come trattata.",
+      "carry": "Riportare",
+      "archive": "Archiviare",
+      "all": "Tutte le interpretazioni",
+      "carry_help": "Interpretazione di {{from}}, sostituito da {{to}}. Confronta gli articoli, modificali se necessario, poi salva: viene creata una copia collegata alla nuova edizione, la vecchia resta nella cronologia.",
+      "changed": "Modificato",
+      "unchanged": "Identico",
+      "missing": "Assente",
+      "missing_help": "Questo numero non esiste più nella nuova edizione.",
+      "to_carry_count": "{{count}} da riportare",
+      "state": {
+        "to_carry": "Da riportare",
+        "carried": "Riportata",
+        "archived": "Archiviata"
+      }
     },
     "versions": {
       "articles": "{{n}} articoli",

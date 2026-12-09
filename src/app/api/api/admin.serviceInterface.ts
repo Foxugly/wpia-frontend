@@ -15,8 +15,11 @@ import { AccountOut } from '../model/models';
 import { AdminFeedback } from '../model/models';
 import { AdminVersion } from '../model/models';
 import { ArticleDetail } from '../model/models';
+import { Carry } from '../model/models';
+import { CarryProposal } from '../model/models';
 import { Glossary } from '../model/models';
 import { Interpretation } from '../model/models';
+import { InterpretationSummary } from '../model/models';
 import { Invite } from '../model/models';
 import { LanguageEnum } from '../model/models';
 import { PaginatedAccountOutList } from '../model/models';
@@ -75,8 +78,22 @@ export interface AdminGlossaryRetrieveRequestParams {
     id: number;
 }
 
+export interface AdminInterpretationsArchiveRequestParams {
+    id: number;
+}
+
+export interface AdminInterpretationsCarryRequestParams {
+    id: number;
+    carry: Carry;
+}
+
+export interface AdminInterpretationsCarryProposalRequestParams {
+    id: number;
+}
+
 export interface AdminInterpretationsCreateRequestParams {
     interpretation: Interpretation;
+    state?: 'to_carry';
 }
 
 export interface AdminInterpretationsDestroyRequestParams {
@@ -86,6 +103,7 @@ export interface AdminInterpretationsDestroyRequestParams {
 export interface AdminInterpretationsListRequestParams {
     page?: number;
     pageSize?: number;
+    state?: 'to_carry';
 }
 
 export interface AdminInterpretationsPartialUpdateRequestParams {
@@ -264,6 +282,30 @@ export interface AdminServiceInterface {
 
     /**
      * 
+     * Done without a copy. 409 interpretation_not_to_carry.
+     * @endpoint post /api/v1/admin/interpretations/{id}/archive/
+* @param requestParameters
+     */
+    adminInterpretationsArchive(requestParameters: AdminInterpretationsArchiveRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
+     * Copy it to the edition in force, about the articles chosen; the old one stays on its edition, &#x60;carried&#x60;. 409 interpretation_not_to_carry.
+     * @endpoint post /api/v1/admin/interpretations/{id}/carry/
+* @param requestParameters
+     */
+    adminInterpretationsCarry(requestParameters: AdminInterpretationsCarryRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
+     * The articles of the edition in force with the same numbers, old and new texts side by side. 409 interpretation_not_to_carry.
+     * @endpoint get /api/v1/admin/interpretations/{id}/carry/
+* @param requestParameters
+     */
+    adminInterpretationsCarryProposal(requestParameters: AdminInterpretationsCarryProposalRequestParams, extraHttpRequestParams?: any): Observable<CarryProposal>;
+
+    /**
+     * 
      * 
      * @endpoint post /api/v1/admin/interpretations/
 * @param requestParameters
@@ -301,6 +343,13 @@ export interface AdminServiceInterface {
 * @param requestParameters
      */
     adminInterpretationsRetrieve(requestParameters: AdminInterpretationsRetrieveRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/interpretations/summary/
+*/
+    adminInterpretationsSummary(extraHttpRequestParams?: any): Observable<InterpretationSummary>;
 
     /**
      * 

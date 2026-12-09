@@ -30,6 +30,11 @@ model/article-detail.ts
 model/article-link.ts
 model/article.ts
 model/ask.ts
+model/carry-article.ts
+model/carry-pair.ts
+model/carry-proposal.ts
+model/carry-target.ts
+model/carry.ts
 model/citation.ts
 model/cited.ts
 model/conversation-detail.ts
@@ -44,6 +49,8 @@ model/glossary.ts
 model/hit.ts
 model/interpretation-article.ts
 model/interpretation-out.ts
+model/interpretation-state-enum.ts
+model/interpretation-summary.ts
 model/interpretation.ts
 model/invite.ts
 model/language-enum.ts

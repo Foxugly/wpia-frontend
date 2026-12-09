@@ -121,7 +121,9 @@
     "invalid_dates": "La date de fin précède la date de début.",
     "embedding_running": "L'indexation de cette version est déjà en cours.",
     "embedding_interrupted": "L'indexation a été interrompue (redémarrage du serveur) : relancez-la.",
-    "embedding_failed": "L'indexation a échoué : relancez-la."
+    "embedding_failed": "L'indexation a échoué : relancez-la.",
+    "interpretation_not_to_carry": "Cette interprétation n'est pas à reporter (déjà reportée ou archivée, ou son règlement est en vigueur).",
+    "carry_wrong_version": "Choisissez des articles de l'édition en vigueur."
   },
   "account": {
     "first_name": "Prénom",
@@ -265,7 +267,21 @@
       "pick": "Choisir un ou plusieurs articles",
       "find": "Chercher (numéro ou mot)",
       "no_article": "Aucun article",
-      "from_question": "Rédigée à partir d'une question à traiter : l'enregistrer la marque comme traitée."
+      "from_question": "Rédigée à partir d'une question à traiter : l'enregistrer la marque comme traitée.",
+      "carry": "Reporter",
+      "archive": "Archiver",
+      "all": "Toutes les interprétations",
+      "carry_help": "Interprétation de {{from}}, remplacé par {{to}}. Comparez les articles, ajustez-les si besoin, puis enregistrez : une copie liée à la nouvelle édition est créée, l'ancienne reste dans l'historique.",
+      "changed": "Modifié",
+      "unchanged": "Identique",
+      "missing": "Absent",
+      "missing_help": "Ce numéro n'existe plus dans la nouvelle édition.",
+      "to_carry_count": "{{count}} à reporter",
+      "state": {
+        "to_carry": "À reporter",
+        "carried": "Reportée",
+        "archived": "Archivée"
+      }
     },
     "versions": {
       "articles": "{{n}} articles",
