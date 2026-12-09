@@ -17,7 +17,11 @@
             @if (s.citation; as citation) {
               <button type="button" class="cite" [attr.aria-label]="citation.label" [attr.aria-expanded]="opened()?.message === m && opened()?.citation === citation" (click)="toggle(m, citation)">{{ citation.position }}</button>
             } @else {
-              <span>{{ s.text }}</span>
+              @if (s.strong) {
+                <strong>{{ s.text }}</strong>
+              } @else {
+                <span>{{ s.text }}</span>
+              }
             }
           }
           @if (busy() && last && !m.text) {

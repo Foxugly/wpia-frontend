@@ -3,7 +3,7 @@
 .msg { padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 .msg--user { justify-self: end; max-width: 85%; border-color: var(--accent); }
 .msg__text { line-height: 1.6; overflow-wrap: anywhere; }
-.msg__text span { white-space: pre-wrap; }
+.msg__text span, .msg__text strong { white-space: pre-wrap; }
 .msg__foot { margin-top: 0.5rem; }
 .thinking, .reported, .disclaimer { color: var(--muted); font-size: 0.85rem; }
 .disclaimer { margin: 0; text-align: center; }
