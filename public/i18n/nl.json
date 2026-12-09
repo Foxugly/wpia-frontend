@@ -112,7 +112,11 @@
     "quota_exceeded": "U hebt al uw vragen van vandaag gebruikt. Kom morgen terug.",
     "service_busy": "De assistent heeft zijn daglimiet voor gratis accounts bereikt. Kom morgen terug.",
     "plan_in_use": "Er zijn nog accounts met deze formule.",
-    "default_plan_required": "Er is altijd een standaardformule nodig: kies eerst een andere."
+    "default_plan_required": "Er is altijd een standaardformule nodig: kies eerst een andere.",
+    "cannot_delete_self": "U kunt uw eigen account niet verwijderen.",
+    "invalid_filter": "Onbekende filter.",
+    "version_exists": "Deze bron heeft deze editie al in deze taal.",
+    "invalid_dates": "De einddatum ligt vóór de begindatum."
   },
   "account": {
     "first_name": "Voornaam",
@@ -209,7 +213,8 @@
       "plan": "Formule",
       "until": "Tot",
       "today": "Vragen vandaag",
-      "default_plan": "Standaard"
+      "default_plan": "Standaard",
+      "edit": "Account bewerken"
     },
     "feedback": {
       "none": "Geen gemelde antwoorden",
@@ -244,7 +249,10 @@
       "preview": "Voorbeeld",
       "new_source": "Bron toevoegen",
       "source_name": "Naam",
-      "priority": "Prioriteit"
+      "priority": "Prioriteit",
+      "valid_from": "Geldig vanaf",
+      "valid_to": "Geldig tot",
+      "edit": "Reglement bewerken"
     },
     "plans": {
       "name": "Naam",
@@ -253,7 +261,9 @@
       "accounts": "Accounts",
       "default": "standaard",
       "make_default": "Standaard",
-      "help": "De standaardformule geldt voor nieuwe accounts en voor accounts waarvan de formule afgelopen is. Leeg veld = onbeperkt."
+      "help": "De standaardformule geldt voor nieuwe accounts en voor accounts waarvan de formule afgelopen is. Leeg veld = onbeperkt.",
+      "new": "Nieuwe formule",
+      "edit": "Formule bewerken"
     },
     "costs": {
       "days": "{{n}} dagen",
@@ -276,6 +286,8 @@
       "date": "Datum",
       "question": "Vraag",
       "deleted": "(account verwijderd)"
-    }
+    },
+    "filter": "Lijst filteren",
+    "empty": "Geen resultaten"
   }
 }

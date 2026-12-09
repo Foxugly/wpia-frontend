@@ -1,28 +1,58 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { TabsModule } from '@openng/optimus-ui/tabs';
+import { filter, map } from 'rxjs';
 
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 
-/** `/admin/*` (superadmin): its own menu above the pages. */
+export const ADMIN_PAGES = ['versions', 'interpretations', 'glossary', 'feedback', 'users', 'plans', 'costs'] as const;
+
+/** The admin page of a URL (`/fr/admin/users?x` → `users`), if any. */
+export function adminPageOf(url: string): string | undefined {
+  const segments = url.split(/[?#;]/)[0].split('/').filter(Boolean);
+  const at = segments.lastIndexOf('admin');
+  return at < 0 ? undefined : segments[at + 1];
+}
+
+/** `/admin/*` (superadmin): one Optimus tab per page, the route decides which. */
 @Component({
   selector: 'app-admin-shell',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoPipe, PageHeaderComponent],
+  imports: [RouterOutlet, TranslocoPipe, TabsModule, PageHeaderComponent],
   template: `
     <app-page-header [title]="'chrome.nav.admin' | transloco" icon="pi-cog" />
-    <nav [attr.aria-label]="'chrome.nav.admin' | transloco">
-      @for (p of pages; track p) { <a [routerLink]="p" routerLinkActive="active">{{ 'admin.nav.' + p | transloco }}</a> }
-    </nav>
+    <p-tabs class="admin-tabs" [value]="current()" (valueChange)="open($event)" [scrollable]="true">
+      <p-tablist>
+        @for (p of pages; track p) { <p-tab [value]="p" [attr.data-page]="p">{{ 'admin.nav.' + p | transloco }}</p-tab> }
+      </p-tablist>
+    </p-tabs>
     <router-outlet />
   `,
   styles: `
-    nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
-    a { padding: .35rem .75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink-soft); }
-    a.active { border-color: var(--accent); color: var(--accent-strong); font-weight: 600; }
+    .admin-tabs { display: block; margin-bottom: 1.25rem; }
+    /* Optimus 2 makes a tab flex (fleet rule, OPERATIONS.md §3.27). */
+    :host ::ng-deep p-tab.p-tab { display: block; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminShellComponent {
-  protected readonly pages = ['versions', 'interpretations', 'glossary', 'feedback', 'users', 'plans', 'costs'];
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  protected readonly pages = ADMIN_PAGES;
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+  protected readonly current = computed(() => adminPageOf(this.url()) ?? ADMIN_PAGES[0]);
+
+  protected open(value: string | number | undefined): void {
+    const page = String(value ?? '');
+    if (!(ADMIN_PAGES as readonly string[]).includes(page) || page === adminPageOf(this.router.url)) return;
+    void this.router.navigate([page], { relativeTo: this.route });
+  }
 }

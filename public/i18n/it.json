@@ -112,7 +112,11 @@
     "quota_exceeded": "Hai usato tutte le domande di oggi. Torna domani.",
     "service_busy": "L'assistente ha raggiunto il limite di oggi per gli account gratuiti. Torna domani.",
     "plan_in_use": "Alcuni account hanno ancora questo piano.",
-    "default_plan_required": "Serve sempre un piano predefinito: scegline prima un altro."
+    "default_plan_required": "Serve sempre un piano predefinito: scegline prima un altro.",
+    "cannot_delete_self": "Non puoi eliminare il tuo account.",
+    "invalid_filter": "Filtro sconosciuto.",
+    "version_exists": "Questa fonte ha già questa edizione in questa lingua.",
+    "invalid_dates": "La data di fine precede la data di inizio."
   },
   "account": {
     "first_name": "Nome",
@@ -209,7 +213,8 @@
       "plan": "Piano",
       "until": "Fino al",
       "today": "Domande oggi",
-      "default_plan": "Predefinito"
+      "default_plan": "Predefinito",
+      "edit": "Modifica l'account"
     },
     "feedback": {
       "none": "Nessuna risposta segnalata",
@@ -244,7 +249,10 @@
       "preview": "Anteprima",
       "new_source": "Aggiungi una fonte",
       "source_name": "Nome",
-      "priority": "Priorità"
+      "priority": "Priorità",
+      "valid_from": "Valido dal",
+      "valid_to": "Valido fino al",
+      "edit": "Modifica il regolamento"
     },
     "plans": {
       "name": "Nome",
@@ -253,7 +261,9 @@
       "accounts": "Account",
       "default": "predefinito",
       "make_default": "Predefinito",
-      "help": "Il piano predefinito vale per i nuovi account e per quelli il cui piano è scaduto. Campo vuoto = illimitato."
+      "help": "Il piano predefinito vale per i nuovi account e per quelli il cui piano è scaduto. Campo vuoto = illimitato.",
+      "new": "Nuovo piano",
+      "edit": "Modifica il piano"
     },
     "costs": {
       "days": "{{n}} giorni",
@@ -276,6 +286,8 @@
       "date": "Data",
       "question": "Domanda",
       "deleted": "(account eliminato)"
-    }
+    },
+    "filter": "Filtra l'elenco",
+    "empty": "Nessun risultato"
   }
 }

@@ -112,7 +112,11 @@
     "quota_exceeded": "Has usado todas tus preguntas de hoy. Vuelve mañana.",
     "service_busy": "El asistente ha alcanzado su límite diario para las cuentas gratuitas. Vuelve mañana.",
     "plan_in_use": "Algunas cuentas todavía tienen este plan.",
-    "default_plan_required": "Siempre debe haber un plan por defecto: elige otro primero."
+    "default_plan_required": "Siempre debe haber un plan por defecto: elige otro primero.",
+    "cannot_delete_self": "No puede eliminar su propia cuenta.",
+    "invalid_filter": "Filtro desconocido.",
+    "version_exists": "Esta fuente ya tiene esta edición en este idioma.",
+    "invalid_dates": "La fecha de fin es anterior a la de inicio."
   },
   "account": {
     "first_name": "Nombre",
@@ -209,7 +213,8 @@
       "plan": "Plan",
       "until": "Hasta el",
       "today": "Preguntas hoy",
-      "default_plan": "Por defecto"
+      "default_plan": "Por defecto",
+      "edit": "Editar la cuenta"
     },
     "feedback": {
       "none": "Ninguna respuesta notificada",
@@ -244,7 +249,10 @@
       "preview": "Vista previa",
       "new_source": "Añadir una fuente",
       "source_name": "Nombre",
-      "priority": "Prioridad"
+      "priority": "Prioridad",
+      "valid_from": "Válido desde",
+      "valid_to": "Válido hasta",
+      "edit": "Editar el reglamento"
     },
     "plans": {
       "name": "Nombre",
@@ -253,7 +261,9 @@
       "accounts": "Cuentas",
       "default": "por defecto",
       "make_default": "Por defecto",
-      "help": "El plan por defecto se aplica a las cuentas nuevas y a aquellas cuyo plan ha terminado. Campo vacío = ilimitado."
+      "help": "El plan por defecto se aplica a las cuentas nuevas y a aquellas cuyo plan ha terminado. Campo vacío = ilimitado.",
+      "new": "Nuevo plan",
+      "edit": "Editar el plan"
     },
     "costs": {
       "days": "{{n}} días",
@@ -276,6 +286,8 @@
       "date": "Fecha",
       "question": "Pregunta",
       "deleted": "(cuenta eliminada)"
-    }
+    },
+    "filter": "Filtrar la lista",
+    "empty": "Sin resultados"
   }
 }
