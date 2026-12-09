@@ -5,7 +5,7 @@
 # symlinked into sites-enabled, checked by `nginx -t` (rollback to .deploybak
 # otherwise). Edit this file in the repo, never on the box.
 #
-# Shape of Facilitation_frontend's facilitation-frontend.conf, minus Turnstile and
+# Shape of Facilitation_frontend's facilitation-frontend.conf (Turnstile kept), minus
 # the WebSocket. TLS uses the shared wildcard lineage `foxugly.com`, never a
 # per-subdomain certbot cert (§3.6). The bundle lives in /srv/wpia/wpia-frontend
 # (wpia:www-data, dirs 2750, files 640): nginx reads it through group www-data.

@@ -1,9 +1,10 @@
 # wpia-frontend: deployment (wpia.foxugly.com)
 
 Angular SPA served as static files by nginx at `wpia.foxugly.com`. It calls the API at
-`wpia-api.foxugly.com` cross-origin (no WebSocket, no Turnstile). Fleet-wide rules:
+`wpia-api.foxugly.com` cross-origin (no WebSocket). Turnstile guards « mot de passe oublié ». Fleet-wide rules:
 `~/.claude/CLAUDE.md`, `OPERATIONS.md` §3.10/3.11/3.22. Backend side and box bootstrap
-(user `wpia`, `/srv/wpia`, IAM, SSM): `wpia-api/deploy/README.md`.
+(user `wpia`, `/srv/wpia`, IAM, SSM): `wpia-api/deploy/README.md`. **The whole go-live procedure,
+in order: `wpia-api/deploy/MISE-EN-LIGNE.md`.**
 
 | What | Where | Owner / mode |
 |---|---|---|
@@ -57,6 +58,7 @@ Push to `main` → `deploy.yml` calls `ci.yml` (tests + build) → the `deploy` 
 | Name | Example | Rule |
 |---|---|---|
 | `API_BASE_URL` | `https://wpia-api.foxugly.com` | required, an `https://` origin |
+| `TURNSTILE_SITE_KEY` | `0x4AAA…` | public site key of the Turnstile widget; set with the API's secret, or neither |
 | `SENTRY_DSN` | `https://<key>@o….ingest.de.sentry.io/<id>` | optional (empty = Sentry off); project `wpia-frontend` |
 | `SENTRY_ENV` | `production` | optional |
 
