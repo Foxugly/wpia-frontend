@@ -16,6 +16,7 @@ export interface UsageAccount {
     cache_read_tokens: number;
     cache_write_tokens: number;
     cost: string | null;
-    email: string | null;
+    user: number;
+    email: string;
 }
 

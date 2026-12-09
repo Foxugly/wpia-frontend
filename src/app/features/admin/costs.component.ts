@@ -1,10 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
+import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
+import { TabsModule } from '@openng/optimus-ui/tabs';
+import { TooltipModule } from '@openng/optimus-ui/tooltip';
 
-import { AdminService, QuestionCost, UsageStats } from '../../api';
+import { AdminService, QuestionCost, UsageAccount, UsageStats } from '../../api';
 import { AdminPage } from './admin-page';
+import { Bar, BarChartComponent } from './bar-chart.component';
 
 /** « 0.01080000 » → « $0.0108 »: at least 2 decimals, at most 4. */
 export const usd = (cost: string | null | undefined): string => {
@@ -14,107 +20,106 @@ export const usd = (cost: string | null | undefined): string => {
 };
 
 const PERIODS = [7, 30, 90, 365];
+const TOP = 10;
+type Tab = 'day' | 'user' | 'model' | 'question';
+
+/** « 2026-12-09 » of a local date. */
+const iso = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /** `/admin/costs`: tokens and dollars (list prices) per day, account, model and question. */
 @Component({
   selector: 'app-admin-costs',
   standalone: true,
-  imports: [TranslocoPipe, ButtonModule, MessageModule],
-  template: `
-    @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
-    <div class="admin-row">
-      @for (d of periods; track d) {
-        <p-button [class]="'days-' + d" size="small" [severity]="d === days() ? 'primary' : 'secondary'" [outlined]="d !== days()" [label]="'admin.costs.days' | transloco: { n: d }" (onClick)="period(d)" />
-      }
-    </div>
-    <p class="muted">{{ 'admin.costs.help' | transloco }}</p>
-    @if (stats(); as s) {
-      <div class="admin-table">
-        <table>
-          <thead>
-            <tr><th>{{ 'admin.costs.questions' | transloco }}</th><th>{{ 'admin.costs.input' | transloco }}</th><th>{{ 'admin.costs.output' | transloco }}</th><th>{{ 'admin.costs.cache' | transloco }}</th><th>{{ 'admin.costs.cost' | transloco }}</th><th>{{ 'admin.costs.per_question' | transloco }}</th></tr>
-          </thead>
-          <tbody>
-            <tr class="totals">
-              <td><strong>{{ s.totals.questions }}</strong></td><td>{{ s.totals.input_tokens }}</td><td>{{ s.totals.output_tokens }}</td>
-              <td>{{ s.totals.cache_read_tokens + s.totals.cache_write_tokens }}</td><td><strong>{{ usd(s.totals.cost) }}</strong></td><td>{{ perQuestion(s.totals.cost, s.totals.questions) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h2>{{ 'admin.costs.by_day' | transloco }}</h2>
-      <div class="admin-table">
-        <table>
-          <thead><tr><th>{{ 'admin.costs.day' | transloco }}</th><th>{{ 'admin.costs.questions' | transloco }}</th><th>{{ 'admin.costs.input' | transloco }}</th><th>{{ 'admin.costs.output' | transloco }}</th><th>{{ 'admin.costs.cost' | transloco }}</th></tr></thead>
-          <tbody>
-            @for (r of s.by_day; track r.day) {
-              <tr><td>{{ r.day }}</td><td>{{ r.questions }}</td><td>{{ r.input_tokens }}</td><td>{{ r.output_tokens }}</td><td>{{ usd(r.cost) }}</td></tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <h2>{{ 'admin.costs.by_user' | transloco }}</h2>
-      <div class="admin-table">
-        <table>
-          <thead><tr><th>{{ 'admin.costs.account' | transloco }}</th><th>{{ 'admin.costs.questions' | transloco }}</th><th>{{ 'admin.costs.input' | transloco }}</th><th>{{ 'admin.costs.output' | transloco }}</th><th>{{ 'admin.costs.cost' | transloco }}</th></tr></thead>
-          <tbody>
-            @for (r of s.by_user; track $index) {
-              <tr><td>{{ r.email ?? ('admin.costs.deleted' | transloco) }}</td><td>{{ r.questions }}</td><td>{{ r.input_tokens }}</td><td>{{ r.output_tokens }}</td><td>{{ usd(r.cost) }}</td></tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <h2>{{ 'admin.costs.by_model' | transloco }}</h2>
-      <div class="admin-table">
-        <table>
-          <thead><tr><th>{{ 'admin.costs.kind' | transloco }}</th><th>{{ 'admin.costs.model' | transloco }}</th><th>{{ 'admin.costs.calls' | transloco }}</th><th>{{ 'admin.costs.input' | transloco }}</th><th>{{ 'admin.costs.output' | transloco }}</th><th>{{ 'admin.costs.cost' | transloco }}</th></tr></thead>
-          <tbody>
-            @for (r of s.by_model; track $index) {
-              <tr><td>{{ r.kind }}</td><td>{{ r.model }}</td><td>{{ r.calls }}</td><td>{{ r.input_tokens }}</td><td>{{ r.output_tokens }}</td><td>{{ usd(r.cost) }}</td></tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
-
-    <h2>{{ 'admin.costs.recent' | transloco }}</h2>
-    <div class="admin-table">
-      <table>
-        <thead><tr><th>{{ 'admin.costs.date' | transloco }}</th><th>{{ 'admin.costs.account' | transloco }}</th><th>{{ 'admin.costs.question' | transloco }}</th><th>{{ 'admin.costs.input' | transloco }}</th><th>{{ 'admin.costs.output' | transloco }}</th><th>{{ 'admin.costs.cost' | transloco }}</th></tr></thead>
-        <tbody>
-          @for (q of questions(); track q.id) {
-            <tr><td>{{ q.created_at.slice(0, 16).replace('T', ' ') }}</td><td>{{ q.email ?? ('admin.costs.deleted' | transloco) }}</td><td>{{ q.text }}</td><td>{{ q.input_tokens }}</td><td>{{ q.output_tokens }}</td><td>{{ usd(q.cost) }}</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    @if (questions().length < count()) { <p-button severity="secondary" [label]="'admin.more' | transloco" (onClick)="more()" /> }
-  `,
-  styleUrl: './admin.scss',
+  imports: [NgTemplateOutlet, FormsModule, TranslocoPipe, ButtonModule, MessageModule, SelectButtonModule, TabsModule, TooltipModule, BarChartComponent],
+  templateUrl: './costs.component.html',
+  styleUrls: ['./admin.scss', './costs.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CostsComponent extends AdminPage {
   private readonly api = inject(AdminService);
-  protected readonly periods = PERIODS;
+  private readonly words = inject(TranslocoService);
   protected readonly usd = usd;
-  protected readonly days = signal(30);
+  protected readonly periods = PERIODS.map((n) => ({ value: n, label: String(n) }));
+
+  protected days = 30;
+  protected readonly tab = signal<Tab>('day');
   protected readonly stats = signal<UsageStats | null>(null);
   protected readonly questions = signal<QuestionCost[]>([]);
   protected readonly count = signal(0);
+  /** The questions tab shows only this account's questions. */
+  protected readonly account = signal<{ user: number; email: string } | null>(null);
+  /** The account row reached from one of its questions. */
+  protected readonly focus = signal<number | null>(null);
   private page = 0;
+
+  /** Every day of the period, a day without a call at 0. */
+  protected readonly dayBars = computed<Bar[]>(() => {
+    const s = this.stats();
+    if (!s) return [];
+    const byDay = new Map(s.by_day.map((d) => [d.day, d]));
+    const out: Bar[] = [];
+    const end = iso(new Date());
+    for (const d = new Date(`${s.since}T12:00:00`); iso(d) <= end; d.setDate(d.getDate() + 1)) {
+      const row = byDay.get(iso(d));
+      out.push({
+        label: iso(d),
+        value: Number(row?.cost ?? 0),
+        detail: `${usd(row?.cost ?? '0')} · ${this.words.translate('admin.costs.n_questions', { n: row?.questions ?? 0 })}`,
+      });
+    }
+    return out;
+  });
+
+  protected readonly userBars = computed<Bar[]>(() =>
+    [...(this.stats()?.by_user ?? [])]
+      .sort((a, b) => Number(b.cost ?? 0) - Number(a.cost ?? 0))
+      .slice(0, TOP)
+      .map((u) => ({
+        label: u.email,
+        value: Number(u.cost ?? 0),
+        detail: `${usd(u.cost)} · ${this.words.translate('admin.costs.n_questions', { n: u.questions })}`,
+      })),
+  );
+
+  protected readonly modelBars = computed<Bar[]>(() =>
+    (this.stats()?.by_model ?? []).map((m) => ({
+      label: `${m.kind} · ${m.model}`,
+      value: Number(m.cost ?? 0),
+      detail: `${usd(m.cost)} · ${this.words.translate('admin.costs.n_calls', { n: m.calls })}`,
+    })),
+  );
 
   constructor() {
     super();
-    this.fetchStats();
-    this.more();
+    this.refresh();
   }
 
   protected period(days: number): void {
-    this.days.set(days);
-    this.fetchStats();
+    this.days = days;
+    this.refresh();
+  }
+
+  protected openTab(value: string | number | undefined): void {
+    this.tab.set(value as Tab);
+  }
+
+  /** From an account to its questions. */
+  protected questionsOf(u: UsageAccount): void {
+    this.account.set({ user: u.user, email: u.email });
+    this.tab.set('question');
+    this.fetchQuestions(true);
+  }
+
+  /** From a question to its account's line. */
+  protected accountOf(q: QuestionCost): void {
+    this.focus.set(q.user);
+    this.tab.set('user');
+  }
+
+  protected allAccounts(): void {
+    this.account.set(null);
+    this.fetchQuestions(true);
   }
 
   protected perQuestion(cost: string | null | undefined, questions: number): string {
@@ -122,14 +127,24 @@ export class CostsComponent extends AdminPage {
   }
 
   protected more(): void {
+    this.fetchQuestions(false);
+  }
+
+  private refresh(): void {
+    this.load(this.api.adminUsageRetrieve({ days: this.days }), (s) => this.stats.set(s));
+    this.fetchQuestions(true);
+  }
+
+  private fetchQuestions(reset: boolean): void {
+    if (reset) {
+      this.page = 0;
+      this.questions.set([]);
+    }
     this.page += 1;
-    this.load(this.api.adminUsageQuestionsList({ page: this.page }), (p) => {
+    const user = this.account()?.user;
+    this.load(this.api.adminUsageQuestionsList({ page: this.page, days: this.days, ...(user ? { user } : {}) }), (p) => {
       this.questions.update((rows) => [...rows, ...p.results]);
       this.count.set(p.count);
     });
-  }
-
-  private fetchStats(): void {
-    this.load(this.api.adminUsageRetrieve({ days: this.days() }), (s) => this.stats.set(s));
   }
 }

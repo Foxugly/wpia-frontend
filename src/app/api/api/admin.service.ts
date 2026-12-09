@@ -1510,10 +1510,21 @@ export class AdminService extends BaseService implements AdminServiceInterface {
     public adminUsageQuestionsList(requestParameters?: AdminUsageQuestionsListRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<PaginatedQuestionCostList>>;
     public adminUsageQuestionsList(requestParameters?: AdminUsageQuestionsListRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<PaginatedQuestionCostList>>;
     public adminUsageQuestionsList(requestParameters?: AdminUsageQuestionsListRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const days = requestParameters?.days;
         const page = requestParameters?.page;
         const pageSize = requestParameters?.pageSize;
+        const user = requestParameters?.user;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'days',
+            <any>days,
+            QueryParamStyle.Form,
+            true,
+        );
+
 
         localVarQueryParameters = this.addToHttpParams(
             localVarQueryParameters,
@@ -1528,6 +1539,15 @@ export class AdminService extends BaseService implements AdminServiceInterface {
             localVarQueryParameters,
             'page_size',
             <any>pageSize,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'user',
+            <any>user,
             QueryParamStyle.Form,
             true,
         );

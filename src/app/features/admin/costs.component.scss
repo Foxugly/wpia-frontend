@@ -1,0 +1,13 @@
+.period { margin-bottom: 1rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+.tile { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.tile__label { color: var(--muted); font-size: 0.85rem; }
+.tile__value { font-size: 1.35rem; }
+.tip-head { cursor: help; white-space: nowrap; }
+.tip-head .pi { font-size: 0.75rem; color: var(--muted); }
+.cost-tabs { display: block; }
+// Optimus 2 makes a tab flex (fleet rule, OPERATIONS.md §3.27).
+:host ::ng-deep p-tab.p-tab { display: block; }
+.link { padding: 0; border: 0; background: none; color: var(--accent-strong); font: inherit; text-decoration: underline; cursor: pointer; }
+tr.focus td { background: var(--accent-soft); }
+.filter-user { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
