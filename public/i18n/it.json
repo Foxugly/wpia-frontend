@@ -187,7 +187,8 @@
       "glossary": "Glossario",
       "feedback": "Segnalazioni",
       "users": "Utenti",
-      "plans": "Piani"
+      "plans": "Piani",
+      "costs": "Costi"
     },
     "delete_confirm": "Eliminare definitivamente?",
     "language": "Lingua",
@@ -253,6 +254,28 @@
       "default": "predefinito",
       "make_default": "Predefinito",
       "help": "Il piano predefinito vale per i nuovi account e per quelli il cui piano è scaduto. Campo vuoto = illimitato."
+    },
+    "costs": {
+      "days": "{{n}} giorni",
+      "help": "Prezzi di listino in dollari USA (senza quote gratuite), calcolati a ogni chiamata.",
+      "questions": "Domande",
+      "input": "Token in ingresso",
+      "output": "Token in uscita",
+      "cache": "Token cache",
+      "cost": "Costo",
+      "per_question": "Per domanda",
+      "by_day": "Per giorno",
+      "by_user": "Per account",
+      "by_model": "Per modello",
+      "day": "Giorno",
+      "account": "Account",
+      "kind": "Tipo",
+      "model": "Modello",
+      "calls": "Chiamate",
+      "recent": "Domande",
+      "date": "Data",
+      "question": "Domanda",
+      "deleted": "(account eliminato)"
     }
   }
 }

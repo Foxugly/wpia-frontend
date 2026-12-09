@@ -187,7 +187,8 @@
       "glossary": "Glossaire",
       "feedback": "Signalements",
       "users": "Utilisateurs",
-      "plans": "Formules"
+      "plans": "Formules",
+      "costs": "Coûts"
     },
     "delete_confirm": "Supprimer définitivement ?",
     "language": "Langue",
@@ -253,6 +254,28 @@
       "default": "par défaut",
       "make_default": "Par défaut",
       "help": "La formule par défaut s'applique aux nouveaux comptes et à ceux dont la formule a pris fin. Champ vide = illimité."
+    },
+    "costs": {
+      "days": "{{n}} jours",
+      "help": "Prix catalogue en dollars US (sans les quotas gratuits), calculés à chaque appel.",
+      "questions": "Questions",
+      "input": "Tokens entrée",
+      "output": "Tokens sortie",
+      "cache": "Tokens cache",
+      "cost": "Coût",
+      "per_question": "Par question",
+      "by_day": "Par jour",
+      "by_user": "Par compte",
+      "by_model": "Par modèle",
+      "day": "Jour",
+      "account": "Compte",
+      "kind": "Type",
+      "model": "Modèle",
+      "calls": "Appels",
+      "recent": "Questions",
+      "date": "Date",
+      "question": "Question",
+      "deleted": "(compte supprimé)"
     }
   }
 }

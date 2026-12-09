@@ -187,7 +187,8 @@
       "glossary": "Woordenlijst",
       "feedback": "Meldingen",
       "users": "Gebruikers",
-      "plans": "Formules"
+      "plans": "Formules",
+      "costs": "Kosten"
     },
     "delete_confirm": "Definitief verwijderen?",
     "language": "Taal",
@@ -253,6 +254,28 @@
       "default": "standaard",
       "make_default": "Standaard",
       "help": "De standaardformule geldt voor nieuwe accounts en voor accounts waarvan de formule afgelopen is. Leeg veld = onbeperkt."
+    },
+    "costs": {
+      "days": "{{n}} dagen",
+      "help": "Catalogusprijzen in US-dollar (zonder gratis quota), berekend bij elke oproep.",
+      "questions": "Vragen",
+      "input": "Invoertokens",
+      "output": "Uitvoertokens",
+      "cache": "Cachetokens",
+      "cost": "Kosten",
+      "per_question": "Per vraag",
+      "by_day": "Per dag",
+      "by_user": "Per account",
+      "by_model": "Per model",
+      "day": "Dag",
+      "account": "Account",
+      "kind": "Soort",
+      "model": "Model",
+      "calls": "Oproepen",
+      "recent": "Vragen",
+      "date": "Datum",
+      "question": "Vraag",
+      "deleted": "(account verwijderd)"
     }
   }
 }

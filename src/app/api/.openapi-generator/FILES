@@ -55,6 +55,7 @@ model/paginated-account-out-list.ts
 model/paginated-admin-feedback-list.ts
 model/paginated-conversation-list.ts
 model/paginated-interpretation-list.ts
+model/paginated-question-cost-list.ts
 model/patched-account-patch.ts
 model/patched-admin-feedback.ts
 model/patched-glossary.ts
@@ -66,6 +67,7 @@ model/patched-version-patch.ts
 model/plan.ts
 model/preview-article.ts
 model/preview.ts
+model/question-cost.ts
 model/refresh-request.ts
 model/register.ts
 model/role-enum.ts
@@ -74,9 +76,14 @@ model/rule-version.ts
 model/set-password.ts
 model/source.ts
 model/state-enum.ts
+model/sums.ts
 model/token-refresh-response.ts
 model/token-response.ts
 model/ui-language-enum.ts
+model/usage-account.ts
+model/usage-day.ts
+model/usage-model.ts
+model/usage-stats.ts
 model/usage.ts
 model/user.ts
 param.ts

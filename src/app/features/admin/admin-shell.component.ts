@@ -24,5 +24,5 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminShellComponent {
-  protected readonly pages = ['versions', 'interpretations', 'glossary', 'feedback', 'users', 'plans'];
+  protected readonly pages = ['versions', 'interpretations', 'glossary', 'feedback', 'users', 'plans', 'costs'];
 }
