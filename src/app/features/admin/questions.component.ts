@@ -11,10 +11,10 @@ import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { AdminQuestionsListRequestParams, AdminService, Cited, QuestionGap } from '../../api';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { AdminPage } from './admin-page';
-import { plain } from './plain';
 import { CitedArticlesComponent } from './cited-articles.component';
 import { ProposeDraftComponent } from './propose-draft.component';
 import { ReplayComponent } from './replay.component';
+import { AnswerTextComponent } from './answer-text.component';
 
 export type GapReason = NonNullable<AdminQuestionsListRequestParams['reason']>;
 export const GAP_REASONS: GapReason[] = ['not_covered', 'feedback'];
@@ -39,7 +39,7 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
 @Component({
   selector: 'app-admin-questions',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent],
+  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent, AnswerTextComponent],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     @if (replaying(); as id) {
@@ -77,7 +77,7 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
           }
         </div>
         <p><strong>{{ q.question }}</strong></p>
-        <p class="muted">{{ plain(q.answer) }}</p>
+        <app-answer-text class="muted answer" [text]="q.answer" />
         @if (q.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ q.comment }}</p> }
         <app-cited-articles [citations]="q.citations" (interpret)="interpret(q, $event)" />
         <div class="admin-row">
@@ -104,7 +104,6 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
 })
 export class QuestionsComponent extends AdminPage {
   private readonly api = inject(AdminService);
-  protected readonly plain = plain;
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly reasons = GAP_REASONS;

@@ -26,3 +26,5 @@ progress { width: 10rem; max-width: 100%; }
 .dialog-form label { font-weight: 600; font-size: 0.9rem; }
 .dialog-form label.check { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; }
+// An answer, as the chat shows it (app-answer-text).
+.card app-answer-text.answer { margin: 0.35rem 0; }

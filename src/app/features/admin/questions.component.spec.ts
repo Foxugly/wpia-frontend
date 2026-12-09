@@ -339,3 +339,16 @@ describe('expected articles of a test case', () => {
     expect(parseExpected(': 5.2')).toBeNull();
   });
 });
+
+describe('answers in the administration', () => {
+  it('show their bold and their lines as the chat does, without the [n] markers nor raw HTML', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([{ ...GAP, answer: 'He is **excluded** [1].\n- for 20 s [2]\n- <b>not</b> sent off' }]));
+    await t.flush();
+    const answer = t.el.querySelector('app-answer-text.answer')!;
+    expect(answer.querySelector('strong')!.textContent).toBe('excluded');
+    expect(answer.textContent).toBe('He is excluded.\n- for 20 s\n- <b>not</b> sent off');
+    expect(answer.querySelector('b')).toBeNull();
+    expect(answer.textContent).not.toContain('**');
+  });
+});

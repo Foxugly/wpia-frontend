@@ -8,24 +8,24 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { AdminFeedback, AdminService, Cited } from '../../api';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { AdminPage } from './admin-page';
-import { plain } from './plain';
 import { CitedArticlesComponent } from './cited-articles.component';
 import { ProposeDraftComponent } from './propose-draft.component';
 import { onArticle } from './questions.component';
 import { ReplayComponent } from './replay.component';
+import { AnswerTextComponent } from './answer-text.component';
 
 /** `/admin/feedback`: the answers users reported. */
 @Component({
   selector: 'app-admin-feedback',
   standalone: true,
-  imports: [DatePipe, TranslocoPipe, ButtonModule, MessageModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent],
+  imports: [DatePipe, TranslocoPipe, ButtonModule, MessageModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent, AnswerTextComponent],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     @for (f of rows(); track f.id) {
       <article class="card" [class.card--done]="f.handled">
         <span class="muted">{{ f.email }} · {{ f.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
         <p><strong>{{ f.question }}</strong></p>
-        <p>{{ plain(f.answer) }}</p>
+        <app-answer-text class="answer" [text]="f.answer" />
         @if (f.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ f.comment }}</p> }
         <app-cited-articles [citations]="f.citations" (interpret)="interpret(f, $event)" />
         <p-button class="handle" size="small" severity="secondary" [outlined]="true" [label]="(f.handled ? 'admin.feedback.reopen' : 'admin.feedback.handle') | transloco" (onClick)="handle(f)" />
@@ -42,7 +42,6 @@ import { ReplayComponent } from './replay.component';
 })
 export class FeedbackComponent extends AdminPage {
   private readonly api = inject(AdminService);
-  protected readonly plain = plain;
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly rows = signal<AdminFeedback[]>([]);
