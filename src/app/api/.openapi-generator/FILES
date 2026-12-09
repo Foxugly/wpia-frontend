@@ -30,6 +30,7 @@ model/article-detail.ts
 model/article-link.ts
 model/article.ts
 model/ask.ts
+model/author-enum.ts
 model/carry-article.ts
 model/carry-pair.ts
 model/carry-proposal.ts
@@ -41,6 +42,7 @@ model/conversation-detail.ts
 model/conversation.ts
 model/delete-account.ts
 model/detail.ts
+model/draft-request.ts
 model/email.ts
 model/embedding-job.ts
 model/embedding-state-enum.ts
@@ -93,6 +95,7 @@ model/rule-version.ts
 model/set-password.ts
 model/source.ts
 model/state-enum.ts
+model/status-enum.ts
 model/sub-article.ts
 model/sums.ts
 model/token-refresh-response.ts

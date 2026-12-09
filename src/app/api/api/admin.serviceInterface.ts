@@ -17,6 +17,7 @@ import { AdminVersion } from '../model/models';
 import { ArticleDetail } from '../model/models';
 import { Carry } from '../model/models';
 import { CarryProposal } from '../model/models';
+import { DraftRequest } from '../model/models';
 import { Glossary } from '../model/models';
 import { Interpretation } from '../model/models';
 import { InterpretationSummary } from '../model/models';
@@ -94,16 +95,22 @@ export interface AdminInterpretationsCarryProposalRequestParams {
 export interface AdminInterpretationsCreateRequestParams {
     interpretation: Interpretation;
     state?: 'to_carry';
+    status?: 'draft' | 'validated';
 }
 
 export interface AdminInterpretationsDestroyRequestParams {
     id: number;
 }
 
+export interface AdminInterpretationsDraftRequestParams {
+    draftRequest: DraftRequest;
+}
+
 export interface AdminInterpretationsListRequestParams {
     page?: number;
     pageSize?: number;
     state?: 'to_carry';
+    status?: 'draft' | 'validated';
 }
 
 export interface AdminInterpretationsPartialUpdateRequestParams {
@@ -113,6 +120,11 @@ export interface AdminInterpretationsPartialUpdateRequestParams {
 
 export interface AdminInterpretationsRetrieveRequestParams {
     id: number;
+}
+
+export interface AdminInterpretationsValidateRequestParams {
+    id: number;
+    patchedInterpretation?: PatchedInterpretation;
 }
 
 export interface AdminPlansCreateRequestParams {
@@ -322,6 +334,14 @@ export interface AdminServiceInterface {
 
     /**
      * 
+     * Claude drafts an interpretation correcting this answer (&#x60;draft&#x60;, never searched until validated). Its errors: ai_unavailable, ai_refused, ai_bad_output, ai_not_configured, draft_without_article.
+     * @endpoint post /api/v1/admin/interpretations/draft/
+* @param requestParameters
+     */
+    adminInterpretationsDraft(requestParameters: AdminInterpretationsDraftRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
      * 
      * @endpoint get /api/v1/admin/interpretations/
 * @param requestParameters
@@ -350,6 +370,14 @@ export interface AdminServiceInterface {
      * @endpoint get /api/v1/admin/interpretations/summary/
 */
     adminInterpretationsSummary(extraHttpRequestParams?: any): Observable<InterpretationSummary>;
+
+    /**
+     * 
+     * The draft, edited with the fields given if any, is validated: searched and read by the answers; the answer it was drafted from is handled. 409 interpretation_not_draft.
+     * @endpoint post /api/v1/admin/interpretations/{id}/validate/
+* @param requestParameters
+     */
+    adminInterpretationsValidate(requestParameters: AdminInterpretationsValidateRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
 
     /**
      * 

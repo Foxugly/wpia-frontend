@@ -263,7 +263,7 @@ export class MockApi {
     [/^admin\/versions\/$/, { GET: () => json(data.ADMIN_VERSIONS) }],
     [/^admin\/sources\/$/, { GET: () => json(data.SOURCES) }],
     [/^admin\/interpretations\/$/, { GET: () => page(data.INTERPRETATIONS) }],
-    [/^admin\/interpretations\/summary\/$/, { GET: () => json({ to_carry: 0 }) }],
+    [/^admin\/interpretations\/summary\/$/, { GET: () => json({ to_carry: 0, drafts: 0 }) }],
     [/^admin\/glossary\/$/, { GET: () => json(data.GLOSSARY) }],
     [/^admin\/feedback\/$/, { GET: () => page(data.FEEDBACK) }],
     [/^admin\/questions\/$/, { GET: () => page(data.QUESTION_GAPS) }],

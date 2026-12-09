@@ -188,3 +188,84 @@ describe('interpreting an article an answer cited', () => {
     expect(handled.request.body).toEqual({ handled: true });
   });
 });
+
+describe('an interpretation drafted by Claude', () => {
+  const DRAFT = {
+    id: 9, articles: [50], version: 2, version_label: 'WA 2030 (en)', title: 'Splash', text: 'Out.', origin: 'Claude', date: null,
+    article_links: [{ id: 50, number: '2.2', title: 'Size' }], state: 'current', carried_to: null, status: 'draft', author: 'claude', source_message: 8,
+  };
+
+  it('is asked from a question, with the correction', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([GAP]));
+    await t.flush();
+    t.el.querySelector<HTMLElement>('.propose button')!.click();
+    await t.flush();
+    const area = t.el.querySelector<HTMLTextAreaElement>('textarea.correction')!;
+    area.value = ' He is excluded. ';
+    area.dispatchEvent(new Event('input'));
+    await t.flush();
+    const navigate = vi.spyOn(t.router, 'navigate').mockResolvedValue(true);
+    t.el.querySelector('.draft-form')!.dispatchEvent(new Event('submit'));
+    const req = t.http.expectOne(`${ADMIN}interpretations/draft/`);
+    expect(req.request.body).toEqual({ correction: 'He is excluded.', question: 8 });
+    req.flush(DRAFT);
+    await t.flush();
+    expect(navigate).toHaveBeenCalledWith(['..', 'interpretations'], expect.objectContaining({ queryParams: { draft: 9 } }));
+  });
+
+  it('is asked from a report', async () => {
+    const t = await setup(FeedbackComponent);
+    const row = { id: 2, email: 'u@x.be', question: 'q?', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: [] };
+    t.http.expectOne((r) => r.url === `${ADMIN}feedback/`).flush(page([row]));
+    await t.flush();
+    t.el.querySelector<HTMLElement>('.propose button')!.click();
+    await t.flush();
+    const area = t.el.querySelector<HTMLTextAreaElement>('textarea.correction')!;
+    area.value = 'Wrong';
+    area.dispatchEvent(new Event('input'));
+    await t.flush();
+    t.el.querySelector('.draft-form')!.dispatchEvent(new Event('submit'));
+    const req = t.http.expectOne(`${ADMIN}interpretations/draft/`);
+    expect(req.request.body).toEqual({ correction: 'Wrong', feedback: 2 });
+    req.flush({ code: 'ai_unavailable' }, { status: 502, statusText: 'x' });
+    await t.flush();
+    expect(t.el.querySelector('.draft-form [role=alert]')).not.toBeNull();
+  });
+
+  it('opens in the form, badged, and is validated with its edits', async () => {
+    window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+    const t = await setup(InterpretationsComponent, '/interpretations?draft=9');
+    t.http.expectOne(`${ADMIN}interpretations/?page=1`).flush(page([DRAFT]));
+    t.http.expectOne(`${API}/api/v1/rules/`).flush([{ id: 2, source: 'WA', edition: '2030', language: 'en' }]);
+    t.http.expectOne(`${ADMIN}interpretations/9/`).flush(DRAFT);
+    await t.flush();
+    t.http.expectOne(`${API}/api/v1/rules/2/`).flush({
+      articles: [
+        { id: 49, number: '2', title: 'FIELD', section: '', parent: null, text: '' },
+        { id: 50, number: '2.2', title: 'Size', section: '', parent: 49, text: '' },
+      ],
+    });
+    await t.flush();
+    expect(t.el.querySelector('article.card p-tag.draft')!.textContent).toContain('Brouillon (Claude)');
+    expect(t.el.querySelector('form p-tag.draft')).not.toBeNull();
+    expect(t.el.querySelector<HTMLInputElement>('#i-title')!.value).toBe('Splash');
+    expect(t.el.querySelector('.found')!.textContent).toContain('Size');
+    const title = t.el.querySelector<HTMLInputElement>('#i-title')!;
+    title.value = 'Splash, excluded';
+    title.dispatchEvent(new Event('input'));
+    await t.flush();
+    t.el.querySelector<HTMLElement>('.validate button')!.click();
+    const req = t.http.expectOne(`${ADMIN}interpretations/9/validate/`);
+    expect([req.request.method, req.request.body]).toEqual(['POST', { title: 'Splash, excluded', text: 'Out.', origin: 'Claude', articles: [50] }]);
+  });
+
+  it('is listed with the drafts filter', async () => {
+    const t = await setup(InterpretationsComponent);
+    t.http.expectOne(`${ADMIN}interpretations/?page=1`).flush(page([]));
+    await t.flush();
+    await t.pick('.state-filter', 'draft');
+    const req = t.http.expectOne((r) => r.url === `${ADMIN}interpretations/`);
+    expect([req.request.params.get('status'), req.request.params.get('state')]).toEqual(['draft', null]);
+  });
+});

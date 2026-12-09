@@ -29,8 +29,8 @@ export function adminPageOf(url: string): string | undefined {
         @for (p of pages; track p) {
           <p-tab [value]="p" [attr.data-page]="p">
             {{ 'admin.nav.' + p | transloco }}
-            @if (p === 'interpretations' && counts.toCarry(); as n) {
-              <span class="tab-count" [attr.aria-label]="'admin.interpretations.to_carry_count' | transloco: { count: n }">{{ n }}</span>
+            @if (p === 'interpretations' && counts.waiting(); as n) {
+              <span class="tab-count" [attr.aria-label]="'admin.interpretations.waiting_count' | transloco: { carry: counts.toCarry(), drafts: counts.drafts() }">{{ n }}</span>
             }
           </p-tab>
         }
