@@ -112,7 +112,11 @@
     "quota_exceeded": "Vous avez utilisé toutes vos questions du jour. Revenez demain.",
     "service_busy": "L'assistant a atteint sa limite du jour pour les comptes gratuits. Revenez demain.",
     "plan_in_use": "Des comptes ont encore cette formule.",
-    "default_plan_required": "Il faut toujours une formule par défaut : choisissez-en une autre d'abord."
+    "default_plan_required": "Il faut toujours une formule par défaut : choisissez-en une autre d'abord.",
+    "cannot_delete_self": "Vous ne pouvez pas supprimer votre propre compte.",
+    "invalid_filter": "Filtre inconnu.",
+    "version_exists": "Cette source a déjà cette édition dans cette langue.",
+    "invalid_dates": "La date de fin précède la date de début."
   },
   "account": {
     "first_name": "Prénom",
@@ -213,7 +217,8 @@
       "plan": "Formule",
       "until": "Jusqu'au",
       "today": "Questions aujourd'hui",
-      "default_plan": "Par défaut"
+      "default_plan": "Par défaut",
+      "edit": "Modifier le compte"
     },
     "feedback": {
       "none": "Aucune réponse signalée",
@@ -248,7 +253,10 @@
       "preview": "Aperçu",
       "new_source": "Ajouter une source",
       "source_name": "Nom",
-      "priority": "Priorité"
+      "priority": "Priorité",
+      "valid_from": "En vigueur à partir du",
+      "valid_to": "Jusqu'au",
+      "edit": "Modifier le règlement"
     },
     "plans": {
       "name": "Nom",
@@ -257,7 +265,9 @@
       "accounts": "Comptes",
       "default": "par défaut",
       "make_default": "Par défaut",
-      "help": "La formule par défaut s'applique aux nouveaux comptes et à ceux dont la formule a pris fin. Champ vide = illimité."
+      "help": "La formule par défaut s'applique aux nouveaux comptes et à ceux dont la formule a pris fin. Champ vide = illimité.",
+      "new": "Nouvelle formule",
+      "edit": "Modifier la formule"
     },
     "costs": {
       "days": "{{n}} jours",
@@ -280,6 +290,8 @@
       "date": "Date",
       "question": "Question",
       "deleted": "(compte supprimé)"
-    }
+    },
+    "filter": "Filtrer la liste",
+    "empty": "Aucun résultat"
   }
 }

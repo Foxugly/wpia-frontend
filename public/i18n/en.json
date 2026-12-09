@@ -112,7 +112,11 @@
     "quota_exceeded": "You have used all your questions for today. Come back tomorrow.",
     "service_busy": "The assistant has reached its daily limit for free accounts. Come back tomorrow.",
     "plan_in_use": "Some accounts still have this plan.",
-    "default_plan_required": "There must always be a default plan: choose another one first."
+    "default_plan_required": "There must always be a default plan: choose another one first.",
+    "cannot_delete_self": "You cannot delete your own account.",
+    "invalid_filter": "Unknown filter.",
+    "version_exists": "This source already has this edition in this language.",
+    "invalid_dates": "The end date is before the start date."
   },
   "account": {
     "first_name": "First name",
@@ -213,7 +217,8 @@
       "plan": "Plan",
       "until": "Until",
       "today": "Questions today",
-      "default_plan": "Default"
+      "default_plan": "Default",
+      "edit": "Edit the account"
     },
     "feedback": {
       "none": "No reported answers",
@@ -248,7 +253,10 @@
       "preview": "Preview",
       "new_source": "Add a source",
       "source_name": "Name",
-      "priority": "Priority"
+      "priority": "Priority",
+      "valid_from": "Valid from",
+      "valid_to": "Valid until",
+      "edit": "Edit the rulebook"
     },
     "plans": {
       "name": "Name",
@@ -257,7 +265,9 @@
       "accounts": "Accounts",
       "default": "default",
       "make_default": "Make default",
-      "help": "The default plan applies to new accounts and to those whose plan has ended. Empty = unlimited."
+      "help": "The default plan applies to new accounts and to those whose plan has ended. Empty = unlimited.",
+      "new": "New plan",
+      "edit": "Edit the plan"
     },
     "costs": {
       "days": "{{n}} days",
@@ -280,6 +290,8 @@
       "date": "Date",
       "question": "Question",
       "deleted": "(deleted account)"
-    }
+    },
+    "filter": "Filter the list",
+    "empty": "No results"
   }
 }

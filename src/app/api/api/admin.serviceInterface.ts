@@ -129,6 +129,10 @@ export interface AdminUsageRetrieveRequestParams {
     days?: number;
 }
 
+export interface AdminUsersDeleteRequestParams {
+    userId: number;
+}
+
 export interface AdminUsersInviteRequestParams {
     invite: Invite;
 }
@@ -136,7 +140,9 @@ export interface AdminUsersInviteRequestParams {
 export interface AdminUsersListRequestParams {
     page?: number;
     pageSize?: number;
+    plan?: string;
     q?: string;
+    status?: 'active' | 'blocked' | 'invited';
 }
 
 export interface AdminUsersUpdateRequestParams {
@@ -355,6 +361,14 @@ export interface AdminServiceInterface {
 * @param requestParameters
      */
     adminUsageRetrieve(requestParameters: AdminUsageRetrieveRequestParams, extraHttpRequestParams?: any): Observable<UsageStats>;
+
+    /**
+     * 
+     * Delete an account and its conversations. Its AI costs stay, anonymous. Never yourself nor a superadmin.
+     * @endpoint delete /api/v1/admin/users/{user_id}/
+* @param requestParameters
+     */
+    adminUsersDelete(requestParameters: AdminUsersDeleteRequestParams, extraHttpRequestParams?: any): Observable<{}>;
 
     /**
      * 

@@ -9,7 +9,13 @@
  */
 
 
+/**
+ * Every field optional: the metadata, and/or (de)activation.
+ */
 export interface PatchedVersionPatch { 
+    edition?: string;
+    valid_from?: string | null;
+    valid_to?: string | null;
     active?: boolean;
 }
 

@@ -1,0 +1,66 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { featureTestProviders } from '../../../testing/feature-test.testing';
+import { ADMIN_PAGES, AdminShellComponent, adminPageOf } from './admin-shell.component';
+
+@Component({ selector: 'app-page-stub', standalone: true, template: '<p class="stub">page</p>' })
+class PageStub {}
+
+const routes = [
+  {
+    path: 'fr/admin',
+    component: AdminShellComponent,
+    children: [{ path: '', pathMatch: 'full' as const, redirectTo: 'versions' }, ...ADMIN_PAGES.map((path) => ({ path, component: PageStub }))],
+  },
+];
+
+async function open(url: string) {
+  localStorage.setItem('lang', 'fr');
+  TestBed.configureTestingModule({ providers: featureTestProviders(routes) });
+  const harness = await RouterTestingHarness.create(url);
+  const el = harness.routeNativeElement!;
+  const tab = (page: string) => el.querySelector<HTMLElement>(`p-tab[data-page=${page}]`)!;
+  const settle = async () => {
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+  };
+  return { harness, el, tab, settle, router: TestBed.inject(Router) };
+}
+
+describe('admin shell', () => {
+  it('reads the page out of the URL', () => {
+    expect(adminPageOf('/fr/admin/users?q=x')).toBe('users');
+    expect(adminPageOf('/admin/plans#top')).toBe('plans');
+    expect(adminPageOf('/fr/admin')).toBeUndefined();
+    expect(adminPageOf('/fr/rules')).toBeUndefined();
+  });
+
+  it('shows one tab per page, the route one selected', async () => {
+    const t = await open('/fr/admin/users');
+    expect(t.el.querySelectorAll('p-tab').length).toBe(ADMIN_PAGES.length);
+    expect(t.el.querySelector('[role=tablist]')).not.toBeNull();
+    expect(t.tab('users').getAttribute('aria-selected')).toBe('true');
+    expect(t.tab('versions').getAttribute('aria-selected')).toBe('false');
+    expect(t.tab('plans').textContent).toContain('Formules');
+    expect(t.el.querySelector('.stub')).not.toBeNull();
+  });
+
+  it('opens the page of the tab chosen', async () => {
+    const t = await open('/fr/admin');
+    expect(t.router.url).toBe('/fr/admin/versions');
+    expect(t.tab('versions').getAttribute('aria-selected')).toBe('true');
+    t.tab('plans').click();
+    await t.settle();
+    expect(t.router.url).toBe('/fr/admin/plans');
+    expect(t.tab('plans').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('follows a navigation made elsewhere', async () => {
+    const t = await open('/fr/admin/versions');
+    await t.harness.navigateByUrl('/fr/admin/costs');
+    expect(t.tab('costs').getAttribute('aria-selected')).toBe('true');
+  });
+});

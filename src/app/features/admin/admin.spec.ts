@@ -12,8 +12,8 @@ import { FeedbackComponent } from './feedback.component';
 import { GlossaryComponent } from './glossary.component';
 import { InterpretationsComponent } from './interpretations.component';
 import { PlansComponent, dailyLimit } from './plans.component';
-import { UsersComponent } from './users.component';
-import { VersionsComponent } from './versions.component';
+import { UsersComponent, statusOf } from './users.component';
+import { VersionsComponent, filterVersions } from './versions.component';
 
 const ADMIN = `${API}/api/v1/admin/`;
 const page = (results: unknown[]) => ({ count: results.length, next: null, previous: null, results });
@@ -36,15 +36,25 @@ async function setup(type: Type<unknown>) {
     await flush();
     return req.request;
   };
+  // The whole document: Optimus dialogs may be appended to the body.
+  const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector);
   const type_ = (selector: string, value: string) => {
-    const input = el.querySelector<HTMLInputElement>(selector)!;
+    const input = $<HTMLInputElement>(selector)!;
     input.value = value;
     input.dispatchEvent(new Event('input'));
   };
-  const submit = (selector: string) => el.querySelector(selector)!.dispatchEvent(new Event('submit'));
-  const click = (selector: string) => el.querySelector(selector)!.closest('button')!.click();
+  const pick = (selector: string, value: string) => {
+    const select = $<HTMLSelectElement>(selector)!;
+    select.value = [...select.options].find((o) => o.value.endsWith(value))!.value;
+    select.dispatchEvent(new Event('change'));
+  };
+  const submit = (selector: string) => $(selector)!.dispatchEvent(new Event('submit'));
+  const click = async (selector: string) => {
+    $(selector)!.closest('button')!.click();
+    await flush();
+  };
   await flush();
-  return { el, http, flush, answer, type: type_, submit, click };
+  return { el, $, http, flush, answer, type: type_, pick, submit, click };
 }
 
 describe('adminGuard', () => {
@@ -62,16 +72,36 @@ describe('adminGuard', () => {
 });
 
 describe('administration', () => {
-  it('invites a user', async () => {
+  it('invites a user from the dialog', async () => {
     const t = await setup(UsersComponent);
     await t.answer('/admin/users/', page([]));
-    t.type('input[name=email]', ' ann@x.be ');
-    t.submit('.invite');
+    expect(t.$('form.invite')).toBeNull();
+    await t.click('.add button');
+    t.type('#u-email', ' ann@x.be ');
+    t.submit('form.invite');
     const req = t.http.expectOne(`${ADMIN}users/`);
     expect([req.request.method, req.request.body]).toEqual(['POST', { email: 'ann@x.be', ui_language: 'fr' }]);
     req.flush({ code: 'account_exists' }, { status: 400, statusText: 'x' });
     await t.flush();
-    expect(t.el.querySelector('[role=alert]')!.textContent).toContain('existe déjà');
+    expect(t.$('p-dialog [role=alert]')!.textContent).toContain('existe déjà');
+  });
+
+  it('filters the accounts on the server', async () => {
+    const t = await setup(UsersComponent);
+    await t.answer('/admin/plans/', [{ id: 3, name: 'Pro', daily_questions: 50, is_default: false, users: 0 }]);
+    await t.answer('/admin/users/', page([]));
+    t.pick('select.status-filter', 'invited');
+    let req = t.http.expectOne((r) => r.url.endsWith('/admin/users/'));
+    expect([req.request.params.get('status'), req.request.params.get('plan')]).toEqual(['invited', null]);
+    req.flush(page([]));
+    t.pick('select.plan-filter', '3');
+    req = t.http.expectOne((r) => r.url.endsWith('/admin/users/'));
+    expect(req.request.params.get('plan')).toBe('3');
+    req.flush(page([]));
+    t.type('input[name=q]', ' ann ');
+    t.submit('form.search');
+    req = t.http.expectOne((r) => r.url.endsWith('/admin/users/'));
+    expect([req.request.params.get('q'), req.request.params.get('status'), req.request.params.get('page')]).toEqual(['ann', 'invited', '1']);
   });
 
   it('blocks a user, never the superadmin', async () => {
@@ -79,47 +109,111 @@ describe('administration', () => {
     const ann = { id: 4, email: 'ann@x.be', invited: false, is_active: true, is_superuser: false };
     await t.answer('/admin/users/', page([{ ...ann, id: 1, is_superuser: true }, ann]));
     expect(t.el.querySelectorAll('.block').length).toBe(1);
-    t.click('.block button');
+    expect(t.el.querySelectorAll('.delete').length).toBe(1);
+    await t.click('.block button');
     const req = await t.answer('/admin/users/4/', { ...ann, is_active: false });
     expect(req.body).toEqual({ is_active: false });
     expect(t.el.querySelector('.unblock')).not.toBeNull();
+    expect(t.el.querySelector('td.status')!.textContent).toContain('Actif');
   });
 
-  it('sets the plan of an account', async () => {
+  it('shows an invitation as invited', () => {
+    const a = { id: 4, email: 'a@x.be', invited: true, is_active: true } as never;
+    expect([statusOf(a), statusOf({ ...(a as object), is_active: false } as never)]).toEqual(['invited', 'blocked']);
+  });
+
+  it('edits an account in the dialog, sending only what changed', async () => {
     const t = await setup(UsersComponent);
-    const ann = { id: 4, email: 'ann@x.be', invited: false, is_active: true, is_superuser: false, plan: null, plan_until: null, plan_in_force: 'Gratuit', questions_today: 3 };
+    const ann = { id: 4, email: 'ann@x.be', first_name: 'Ann', last_name: '', invited: false, is_active: true, is_superuser: false, plan: null, plan_until: null, plan_in_force: 'Gratuit', questions_today: 3 };
     await t.answer('/admin/plans/', [{ id: 3, name: 'Pro', daily_questions: 50, is_default: false, users: 0 }]);
     await t.answer('/admin/users/', page([ann]));
     expect(t.el.querySelector('tbody')!.textContent).toContain('Gratuit');
-    const select = t.el.querySelector<HTMLSelectElement>('select.plan')!;
-    select.value = select.options[1].value;
-    select.dispatchEvent(new Event('change'));
-    const req = await t.answer('/admin/users/4/', { ...ann, plan: 3, plan_in_force: 'Pro' });
-    expect(req.body).toEqual({ plan: 3 });
-    const until = t.el.querySelector<HTMLInputElement>('input.until')!;
-    until.value = '2031-01-31';
-    until.dispatchEvent(new Event('change'));
-    const req2 = await t.answer('/admin/users/4/', { ...ann, plan: 3, plan_until: '2031-01-31' });
-    expect(req2.body).toEqual({ plan_until: '2031-01-31' });
+    await t.click('.edit button');
+    expect(t.$<HTMLInputElement>('#u-first')!.value).toBe('Ann');
+    t.type('#u-last', ' Lee ');
+    t.pick('#u-plan', '3');
+    t.type('#u-until', '2031-01-31');
+    await t.flush();
+    t.submit('form.account');
+    const req = await t.answer('/admin/users/4/', { ...ann, last_name: 'Lee', plan: 3, plan_until: '2031-01-31', plan_in_force: 'Pro' });
+    expect([req.method, req.body]).toEqual(['PATCH', { last_name: 'Lee', plan: 3, plan_until: '2031-01-31' }]);
+    expect(t.el.querySelector('tbody')!.textContent).toContain('Pro');
+    expect(t.$('form.account')).toBeNull();
   });
 
-  it('edits the plans', async () => {
+  it('deletes an account after confirming', async () => {
+    const t = await setup(UsersComponent);
+    const ann = { id: 4, email: 'ann@x.be', invited: false, is_active: true, is_superuser: false };
+    await t.answer('/admin/users/', page([ann]));
+    const confirm = vi.spyOn(TestBed.inject(ConfirmationService), 'confirm');
+    await t.click('.delete button');
+    t.http.expectNone(`${ADMIN}users/4/`);
+    confirm.mock.calls[0][0].accept!();
+    const req = t.http.expectOne(`${ADMIN}users/4/`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    await t.flush();
+    expect(t.el.querySelector('tbody')!.textContent).not.toContain('ann@x.be');
+  });
+
+  it('says why an account cannot be deleted', async () => {
+    const t = await setup(UsersComponent);
+    const ann = { id: 4, email: 'ann@x.be', invited: false, is_active: true, is_superuser: false };
+    await t.answer('/admin/users/', page([ann]));
+    const confirm = vi.spyOn(TestBed.inject(ConfirmationService), 'confirm');
+    await t.click('.delete button');
+    confirm.mock.calls[0][0].accept!();
+    t.http.expectOne(`${ADMIN}users/4/`).flush({ code: 'cannot_delete_self' }, { status: 400, statusText: 'x' });
+    await t.flush();
+    expect(t.el.querySelector('[role=alert]')!.textContent).toContain('votre propre compte');
+  });
+
+  it('adds, filters and edits the plans', async () => {
     const t = await setup(PlansComponent);
     const free = { id: 1, name: 'Gratuit', daily_questions: 5, is_default: true, position: 0, users: 2 };
     const pro = { id: 3, name: 'Pro', daily_questions: 50, is_default: false, position: 2, users: 0 };
-    await t.answer('/admin/plans/', [free, { ...pro, id: 4, name: 'Ultimate', daily_questions: null }]);
+    const ultimate = { ...pro, id: 4, name: 'Ultimate', daily_questions: null };
+    await t.answer('/admin/plans/', [free, ultimate]);
     expect(t.el.textContent).toContain('Illimité');
     expect(t.el.querySelectorAll('.make-default').length).toBe(1);
+    t.type('input.filter', 'ULTI');
+    await t.flush();
+    expect(t.el.querySelectorAll('tbody tr').length).toBe(1);
+    t.type('input.filter', 'nothing');
+    await t.flush();
+    expect(t.el.querySelector('tbody')!.textContent).toContain('Aucun résultat');
+    t.type('input.filter', '');
+    await t.flush();
+    expect(t.$('form.plan-form')).toBeNull();
+    await t.click('.add button');
     t.type('#p-name', ' Club ');
     t.type('#p-daily', '20');
-    t.submit('form');
+    t.submit('form.plan-form');
     const req = t.http.expectOne(`${ADMIN}plans/`);
     expect([req.request.method, req.request.body]).toEqual(['POST', { name: 'Club', daily_questions: 20 }]);
     req.flush({ ...pro, id: 5, name: 'Club', daily_questions: 20 });
-    await t.answer('/admin/plans/', [free, { ...pro, id: 4, name: 'Ultimate', daily_questions: null }]);
-    t.click('.make-default button');
+    await t.answer('/admin/plans/', [free, ultimate]);
+    expect(t.$('form.plan-form')).toBeNull();
+    await t.click('tbody tr:nth-child(2) .edit button');
+    expect(t.$<HTMLInputElement>('#p-name')!.value).toBe('Ultimate');
+    t.type('#p-daily', '100');
+    t.submit('form.plan-form');
+    const edited = t.http.expectOne((r) => r.url.endsWith('/admin/plans/4/'));
+    expect([edited.request.method, edited.request.body]).toEqual(['PATCH', { name: 'Ultimate', daily_questions: 100 }]);
+    edited.flush({ ...ultimate, daily_questions: 100 });
+    await t.answer('/admin/plans/', [free, ultimate]);
+    await t.click('.make-default button');
     const made = t.http.expectOne((r) => r.url.endsWith('/admin/plans/4/'));
     expect([made.request.method, made.request.body]).toEqual(['PATCH', { is_default: true }]);
+  });
+
+  it('deletes a plan after confirming', async () => {
+    const t = await setup(PlansComponent);
+    await t.answer('/admin/plans/', [{ id: 3, name: 'Pro', daily_questions: 50, is_default: false, position: 2, users: 0 }]);
+    const confirm = vi.spyOn(TestBed.inject(ConfirmationService), 'confirm');
+    await t.click('.delete button');
+    confirm.mock.calls[0][0].accept!();
+    expect(t.http.expectOne(`${ADMIN}plans/3/`).request.method).toBe('DELETE');
   });
 
   it('reads an empty limit as unlimited', () => {
@@ -130,7 +224,7 @@ describe('administration', () => {
     const t = await setup(FeedbackComponent);
     const row = { id: 2, email: 'u@x.be', question: 'q', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z' };
     await t.answer('/admin/feedback/', page([row]));
-    t.click('.handle button');
+    await t.click('.handle button');
     const req = await t.answer('/admin/feedback/2/', { ...row, handled: true });
     expect(req.body).toEqual({ handled: true });
     expect(t.el.querySelector('.card--done')).not.toBeNull();
@@ -162,37 +256,116 @@ describe('administration', () => {
     expect(req.request.body).toEqual({ title: 'Case 7', text: 'Juggling', origin: '', article: 50 });
   });
 
-  it('imports a file only after its preview', async () => {
+  it('imports a file from the dialog, only after its preview', async () => {
     const t = await setup(VersionsComponent);
     await t.answer('/admin/versions/', []);
     await t.answer('/admin/sources/', [{ id: 3, name: 'WA' }]);
-    const input = t.el.querySelector<HTMLInputElement>('#v-file')!;
+    expect(t.$('#v-file')).toBeNull();
+    await t.click('.add button');
+    const input = t.$<HTMLInputElement>('#v-file')!;
     Object.defineProperty(input, 'files', { value: [new File(['x'], 'a.md')] });
     input.dispatchEvent(new Event('change'));
-    t.type('input[name=edition]', '2031');
+    t.type('#v-edition', '2031');
+    t.type('#v-from', '2031-01-01');
     await t.flush();
-    t.submit('.import');
+    t.submit('form.import');
     t.http.expectNone((r) => r.method === 'POST');
-    t.click('.look button');
+    await t.click('.look button');
     await t.answer('/versions/preview/', { articles: [{ number: '1', title: 'FIELD', text: '' }], warnings: ['odd'], preamble: [], dropped: [] });
-    expect(t.el.querySelector('.preview')!.textContent).toContain('odd');
-    t.submit('.import');
-    const body = t.http.expectOne((r) => r.url.endsWith('/admin/versions/')).request.body as FormData;
-    expect([body.get('source'), body.get('language'), body.get('edition'), (body.get('file') as File).name]).toEqual(['3', 'fr', '2031', 'a.md']);
+    expect(t.$('.preview')!.textContent).toContain('odd');
+    t.submit('form.import');
+    const req = t.http.expectOne((r) => r.url.endsWith('/admin/versions/'));
+    const body = req.request.body as FormData;
+    expect([body.get('source'), body.get('language'), body.get('edition'), body.get('valid_from'), body.get('valid_to'), (body.get('file') as File).name]).toEqual(['3', 'fr', '2031', '2031-01-01', null, 'a.md']);
+    req.flush(V);
+    await t.answer('/admin/versions/', [V]);
+    expect(t.$('form.import')).toBeNull();
+  });
+
+  it('adds a source from its dialog', async () => {
+    const t = await setup(VersionsComponent);
+    await t.answer('/admin/versions/', []);
+    await t.answer('/admin/sources/', []);
+    await t.click('.add-source button');
+    t.type('#s-name', 'FRBN');
+    t.type('#s-slug', 'frbn');
+    t.submit('form.source');
+    const req = t.http.expectOne(`${ADMIN}sources/`);
+    expect(req.request.body).toEqual({ name: 'FRBN', slug: 'frbn', priority: 0 });
+  });
+
+  it('filters the versions', async () => {
+    const t = await setup(VersionsComponent);
+    const other = { ...V, id: 2, source: 4, source_name: 'FRBN', edition: '2024', language: 'fr', active: true };
+    await t.answer('/admin/versions/', [V, other]);
+    await t.answer('/admin/sources/', [{ id: 3, name: 'WA' }, { id: 4, name: 'FRBN' }]);
+    const rows = () => t.el.querySelectorAll('tbody tr').length;
+    expect(rows()).toBe(2);
+    t.pick('select.state-filter', 'in_force');
+    await t.flush();
+    expect(t.el.querySelector('tbody')!.textContent).toContain('FRBN');
+    expect(rows()).toBe(1);
+    t.pick('select.state-filter', '');
+    t.pick('select.language-filter', 'en');
+    await t.flush();
+    expect(t.el.querySelector('tbody')!.textContent).toContain('WA 2030');
+    expect(rows()).toBe(1);
+  });
+
+  it('filters on text, source, language and state', () => {
+    const list = [V, { ...V, id: 2, source: 4, source_name: 'FRBN', edition: '2024', language: 'fr', active: true }] as never[];
+    const none = { q: '', source: null, language: '', state: '' };
+    const ids = (f: object) => filterVersions(list, { ...none, ...f }).map((v) => v.id);
+    expect(ids({})).toEqual([1, 2]);
+    expect(ids({ q: 'frbn 20' })).toEqual([2]);
+    expect(ids({ q: 'a.md' })).toEqual([1, 2]);
+    expect(ids({ source: 3 })).toEqual([1]);
+    expect(ids({ language: 'fr' })).toEqual([2]);
+    expect(ids({ state: 'ready' })).toEqual([1]);
+    expect(ids({ state: 'in_force' })).toEqual([2]);
+  });
+
+  it('edits the metadata of a version', async () => {
+    const t = await setup(VersionsComponent);
+    await t.answer('/admin/versions/', [{ ...V, valid_from: null, valid_to: null }]);
+    await t.answer('/admin/sources/', []);
+    await t.click('.edit button');
+    expect(t.$<HTMLInputElement>('#e-edition')!.value).toBe('2030');
+    t.type('#e-edition', '2030b');
+    t.type('#e-to', '2031-12-31');
+    await t.flush();
+    t.submit('form.version');
+    const req = await t.answer('/admin/versions/1/', { ...V, edition: '2030b', valid_to: '2031-12-31' });
+    expect([req.method, req.body]).toEqual(['PATCH', { edition: '2030b', valid_to: '2031-12-31' }]);
+    expect(t.el.querySelector('tbody')!.textContent).toContain('WA 2030b');
+    expect(t.$('form.version')).toBeNull();
+  });
+
+  it('keeps the dialog open on a refused edit', async () => {
+    const t = await setup(VersionsComponent);
+    await t.answer('/admin/versions/', [V]);
+    await t.answer('/admin/sources/', []);
+    await t.click('.edit button');
+    t.type('#e-edition', '2031');
+    t.submit('form.version');
+    t.http.expectOne(`${ADMIN}versions/1/`).flush({ code: 'version_exists' }, { status: 400, statusText: 'x' });
+    await t.flush();
+    expect(t.$('p-dialog [role=alert]')!.textContent).toContain('déjà cette édition');
+    expect(t.$('form.version')).not.toBeNull();
   });
 
   it('puts a version in force, indexes it, deletes it', async () => {
     const t = await setup(VersionsComponent);
     await t.answer('/admin/sources/', []);
     await t.answer('/admin/versions/', [V]);
-    t.click('.switch button');
+    await t.click('.switch button');
     expect((await t.answer('/admin/versions/1/', V)).body).toEqual({ active: true });
     await t.answer('/admin/versions/', [V]);
-    t.click('.embed button');
+    await t.click('.embed button');
     await t.answer('/versions/1/embed/', V);
     await t.answer('/admin/versions/', [V]);
     const confirm = vi.spyOn(TestBed.inject(ConfirmationService), 'confirm');
-    t.click('.pi-trash');
+    await t.click('.delete button');
     expect(confirm).toHaveBeenCalledOnce();
     t.http.expectNone(`${ADMIN}versions/1/`);
     confirm.mock.calls[0][0].accept!();
@@ -232,7 +405,7 @@ describe('costs', () => {
     const t = await setup(CostsComponent);
     await t.answer('/admin/usage/', stats);
     await t.answer('/admin/usage/questions/', page([]));
-    t.click('.days-7 button');
+    await t.click('.days-7 button');
     const req = t.http.expectOne((r) => r.url.endsWith('/admin/usage/'));
     expect(req.request.params.get('days')).toBe('7');
   });
