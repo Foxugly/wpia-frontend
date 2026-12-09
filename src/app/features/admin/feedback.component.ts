@@ -1,18 +1,21 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
 
-import { AdminFeedback, AdminService } from '../../api';
+import { AdminFeedback, AdminService, Cited } from '../../api';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { AdminPage } from './admin-page';
+import { CitedArticlesComponent } from './cited-articles.component';
+import { onArticle } from './questions.component';
 
 /** `/admin/feedback`: the answers users reported. */
 @Component({
   selector: 'app-admin-feedback',
   standalone: true,
-  imports: [DatePipe, TranslocoPipe, ButtonModule, MessageModule, EmptyStateComponent],
+  imports: [DatePipe, TranslocoPipe, ButtonModule, MessageModule, EmptyStateComponent, CitedArticlesComponent],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     @for (f of rows(); track f.id) {
@@ -21,6 +24,7 @@ import { AdminPage } from './admin-page';
         <p><strong>{{ f.question }}</strong></p>
         <p>{{ f.answer }}</p>
         @if (f.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ f.comment }}</p> }
+        <app-cited-articles [citations]="f.citations" (interpret)="interpret(f, $event)" />
         <p-button class="handle" size="small" severity="secondary" [outlined]="true" [label]="(f.handled ? 'admin.feedback.reopen' : 'admin.feedback.handle') | transloco" (onClick)="handle(f)" />
       </article>
     } @empty {
@@ -33,6 +37,8 @@ import { AdminPage } from './admin-page';
 })
 export class FeedbackComponent extends AdminPage {
   private readonly api = inject(AdminService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   protected readonly rows = signal<AdminFeedback[]>([]);
   protected readonly count = signal(0);
   private page = 0;
@@ -48,6 +54,12 @@ export class FeedbackComponent extends AdminPage {
       this.count.set(p.count);
       this.rows.update((list) => [...list, ...p.results]);
     });
+  }
+
+  /** The interpretation form on the cited article; saving it handles this report. */
+  protected interpret(f: AdminFeedback, cited: Cited): void {
+    const queryParams = onArticle({ feedback: String(f.id), text: f.question }, cited);
+    void this.router.navigate(['..', 'interpretations'], { relativeTo: this.route, queryParams });
   }
 
   protected handle(f: AdminFeedback): void {

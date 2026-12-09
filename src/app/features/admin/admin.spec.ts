@@ -223,7 +223,7 @@ describe('administration', () => {
 
   it('handles a reported answer', async () => {
     const t = await setup(FeedbackComponent);
-    const row = { id: 2, email: 'u@x.be', question: 'q', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z' };
+    const row = { id: 2, email: 'u@x.be', question: 'q', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: [] };
     await t.answer('/admin/feedback/', page([row]));
     await t.click('.handle button');
     const req = await t.answer('/admin/feedback/2/', { ...row, handled: true });

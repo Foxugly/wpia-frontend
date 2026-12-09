@@ -332,6 +332,11 @@
       }
     },
     "filter": "Filter the list",
-    "empty": "No results"
+    "empty": "No results",
+    "cited": {
+      "title": "Articles cited:",
+      "interpret": "Write an interpretation of this article",
+      "gone": "This article no longer exists"
+    }
   }
 }

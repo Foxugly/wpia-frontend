@@ -332,6 +332,11 @@
       }
     },
     "filter": "Lijst filteren",
-    "empty": "Geen resultaten"
+    "empty": "Geen resultaten",
+    "cited": {
+      "title": "Geciteerde artikels:",
+      "interpret": "Een interpretatie van dit artikel schrijven",
+      "gone": "Dit artikel bestaat niet meer"
+    }
   }
 }

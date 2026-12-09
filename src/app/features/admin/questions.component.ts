@@ -8,25 +8,35 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { TagModule } from '@openng/optimus-ui/tag';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 
-import { AdminQuestionsListRequestParams, AdminService, QuestionGap } from '../../api';
+import { AdminQuestionsListRequestParams, AdminService, Cited, QuestionGap } from '../../api';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { AdminPage } from './admin-page';
+import { CitedArticlesComponent } from './cited-articles.component';
 
 export type GapReason = NonNullable<AdminQuestionsListRequestParams['reason']>;
 export const GAP_REASONS: GapReason[] = ['not_covered', 'feedback'];
 export const GAP_PERIODS = [7, 30, 90, 365];
 
-/** The query parameters `/admin/interpretations` reads to start from a question. */
+/**
+ * The query parameters `/admin/interpretations` reads to start from a question (`question`)
+ * or a report (`feedback`), on the article an answer cited (`version` + `article`).
+ */
 export interface FromQuestion {
-  question: string;
+  question?: string;
+  feedback?: string;
   text: string;
+  version?: string;
+  article?: string;
 }
+
+/** The same, on the article `c`. */
+export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...base, version: String(c.version), article: String(c.article) });
 
 /** `/admin/questions`: the answers not covered or reported, to fill the gaps of the rules. */
 @Component({
   selector: 'app-admin-questions',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent],
+  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent, CitedArticlesComponent],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <div class="admin-toolbar">
@@ -57,6 +67,7 @@ export interface FromQuestion {
         <p><strong>{{ q.question }}</strong></p>
         <p class="muted">{{ q.answer }}</p>
         @if (q.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ q.comment }}</p> }
+        <app-cited-articles [citations]="q.citations" (interpret)="interpret(q, $event)" />
         <div class="admin-row">
           <label class="admin-row">
             <p-toggleswitch class="handled" [ngModel]="q.handled" (ngModelChange)="mark(q, $event)" [inputId]="'gap-' + q.id" />
@@ -113,8 +124,9 @@ export class QuestionsComponent extends AdminPage {
   }
 
   /** The interpretation form, prefilled with the question; saving it marks this row handled. */
-  protected interpret(q: QuestionGap): void {
-    const queryParams: FromQuestion = { question: String(q.id), text: q.question ?? '' };
+  protected interpret(q: QuestionGap, cited?: Cited): void {
+    const base: FromQuestion = { question: String(q.id), text: q.question ?? '' };
+    const queryParams = cited ? onArticle(base, cited) : base;
     void this.router.navigate(['..', 'interpretations'], { relativeTo: this.route, queryParams });
   }
 }
