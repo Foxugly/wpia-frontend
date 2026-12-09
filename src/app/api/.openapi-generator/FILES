@@ -42,6 +42,7 @@ model/embedding-state-enum.ts
 model/feedback.ts
 model/glossary.ts
 model/hit.ts
+model/interpretation-article.ts
 model/interpretation-out.ts
 model/interpretation.ts
 model/invite.ts

@@ -18,6 +18,7 @@ export * from './feedback';
 export * from './glossary';
 export * from './hit';
 export * from './interpretation';
+export * from './interpretation-article';
 export * from './interpretation-out';
 export * from './invite';
 export * from './language-enum';

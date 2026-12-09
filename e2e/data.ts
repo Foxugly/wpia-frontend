@@ -325,9 +325,10 @@ export const ADMIN_VERSIONS: AdminVersion[] = [
 export const INTERPRETATIONS: Interpretation[] = [
   {
     id: 1,
-    article: 102,
-    article_number: '8.2',
-    version: 'WP 2025-2028 (en)',
+    articles: [102],
+    article_links: [{ id: 102, number: '8.2', title: ARTICLES.find((x) => x.id === 102)!.title }],
+    version: VERSIONS[0].id,
+    version_label: 'WP 2025-2028 (en)',
     title: 'Ball under water during a counter-attack',
     text: 'An invented reading: the referee looks at the intent of the player.',
     origin: 'Referees seminar',
@@ -335,9 +336,10 @@ export const INTERPRETATIONS: Interpretation[] = [
   },
   {
     id: 2,
-    article: 201,
-    article_number: '20.1',
-    version: 'WP 2025-2028 (en)',
+    articles: [201],
+    article_links: [{ id: 201, number: '20.1', title: ARTICLES.find((x) => x.id === 201)!.title }],
+    version: VERSIONS[0].id,
+    version_label: 'WP 2025-2028 (en)',
     title: 'Free throw taken from the wrong place',
     text: 'An invented reading: a small distance is tolerated if it brings no advantage.',
     origin: 'Technical committee',

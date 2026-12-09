@@ -7,13 +7,15 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { InterpretationArticle } from './interpretation-article';
 
 
 export interface Interpretation { 
     readonly id: number;
-    article: number;
-    readonly article_number: string;
-    readonly version: string;
+    articles: Array<number>;
+    readonly article_links: Array<InterpretationArticle>;
+    readonly version: number;
+    readonly version_label: string;
     title: string;
     text: string;
     origin?: string;
