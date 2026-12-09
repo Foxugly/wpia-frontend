@@ -180,7 +180,19 @@ export function articleDetail(id: number): ArticleDetail | undefined {
           },
         ]
       : [];
-  return { ...a, included: true, version: VERSIONS[0], interpretations, children };
+  const link = (x: Art | undefined) => (x ? { id: x.id, number: x.number, title: x.title } : null);
+  const ancestors = a.parent === null ? [] : [link(ARTICLES.find((x) => x.id === a.parent))!];
+  const at = ARTICLES.indexOf(a);
+  return {
+    ...a,
+    included: true,
+    version: VERSIONS[0],
+    interpretations,
+    children,
+    ancestors,
+    previous: link(ARTICLES[at - 1]),
+    next: link(ARTICLES[at + 1]),
+  };
 }
 
 export const HITS: Hit[] = [
