@@ -5,10 +5,16 @@ export const API_ERROR_CODES = [
   'forbidden', 'invalid_password', 'superadmin_protected', 'ai_not_configured', 'ai_unavailable', 'ai_refused', 'ai_bad_output',
   'file_too_large', 'invalid_file', 'version_active', 'embeddings_missing', 'version_not_ready', 'account_exists',
   'too_many_asks', 'interpretations_lost', 'quota_exceeded', 'service_busy', 'plan_in_use', 'default_plan_required',
-  'cannot_delete_self', 'invalid_filter', 'version_exists', 'invalid_dates',
+  'cannot_delete_self', 'invalid_filter', 'version_exists', 'invalid_dates', 'embedding_running',
+  'embedding_interrupted', 'embedding_failed',
 ] as const;
 
 const KNOWN = new Set<string>(API_ERROR_CODES);
+
+/** Transloco key of the message for an error code (a failed job's, for example). */
+export function errorCodeKey(code: string): string {
+  return KNOWN.has(code) ? `errors.${code}` : 'errors.generic';
+}
 
 /** Transloco key of the message for a failed API call (never the raw `detail`). */
 export function apiErrorKey(err: unknown): string {
