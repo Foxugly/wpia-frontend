@@ -171,7 +171,8 @@
     "reported": "Gemeld",
     "disclaimer": "De assistent kan zich vergissen: alleen het reglement is bindend.",
     "quota_left": "U hebt vandaag nog {{n}} van {{limit}} vraag/vragen.",
-    "quota_none": "U hebt al uw vragen van vandaag gebruikt. Nieuwe vragen om {{time}}."
+    "quota_none": "U hebt al uw vragen van vandaag gebruikt. Nieuwe vragen om {{time}}.",
+    "to_end": "Naar het einde van het antwoord"
   },
   "rules": {
     "search": "Zoeken in het reglement",
@@ -181,12 +182,17 @@
     "versions": "Reglementen",
     "untitled": "Zonder titel",
     "old_version": "Dit artikel is niet meer van kracht.",
-    "parent": "Bovenliggend artikel",
     "interpretations": "Interpretaties",
     "sub_articles": "Subartikelen",
     "split": "Loskoppelen",
     "include": "Opnemen",
-    "sub_articles_help": "Een opgenomen subartikel wordt samen met dit artikel gelezen, gezocht en geciteerd. De wijziging geldt meteen voor de assistent."
+    "sub_articles_help": "Een opgenomen subartikel wordt samen met dit artikel gelezen, gezocht en geciteerd. De wijziging geldt meteen voor de assistent.",
+    "breadcrumb": "Kruimelpad",
+    "rulebook": "Reglement",
+    "pager": "Vorig en volgend artikel",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "pager_keys": "Met de pijltjestoetsen ← en → ga je van artikel naar artikel."
   },
   "admin": {
     "nav": {

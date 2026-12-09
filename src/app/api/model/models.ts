@@ -3,6 +3,7 @@ export * from './admin-feedback';
 export * from './admin-version';
 export * from './article';
 export * from './article-detail';
+export * from './article-link';
 export * from './ask';
 export * from './citation';
 export * from './conversation';

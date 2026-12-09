@@ -1,11 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ConfirmationService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
+import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { Subscription } from 'rxjs';
@@ -15,6 +16,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/errors/api-errors';
 import { AskStream } from './ask-stream';
+import { atBottom, keyboardInset } from './follow';
 import { segments } from './segments';
 
 type Shown = Pick<Message, 'role' | 'text' | 'covered' | 'citations' | 'reported'> & { id: number | null };
@@ -23,10 +25,12 @@ type Shown = Pick<Message, 'role' | 'text' | 'covered' | 'citations' | 'reported
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, TranslocoPipe, ButtonModule, MessageModule, TextareaModule, EmptyStateComponent, PageHeaderComponent],
+  imports: [DatePipe, NgTemplateOutlet, FormsModule, RouterLink, TranslocoPipe, ButtonModule, DrawerModule, MessageModule, TextareaModule, EmptyStateComponent, PageHeaderComponent],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // The height the on-screen keyboard hides (iOS): the question box stays above it.
+  host: { '[style.--kb.px]': 'keyboard()' },
 })
 export class ChatComponent {
   private readonly stream = inject(AskStream);
@@ -57,6 +61,13 @@ export class ChatComponent {
   /** Questions left today under the account's plan; null until known. */
   protected readonly usage = signal<Usage | null>(null);
   protected comment = '';
+  /** The reader sees the end of the conversation: the answer is followed. */
+  protected readonly following = signal(true);
+  /** The reader scrolled up while there is something below: offer « ↓ ». */
+  protected readonly jump = computed(() => !this.following() && this.messages().length > 0);
+  protected readonly keyboard = signal(0);
+  /** Small screens: the conversations are in a drawer. */
+  protected readonly drawer = signal(false);
 
   /** The answer being read, or the conversation being loaded. */
   private running?: Subscription;
@@ -64,7 +75,24 @@ export class ChatComponent {
   constructor() {
     this.loadHistory();
     this.loadUsage();
-    inject(DestroyRef).onDestroy(() => this.running?.unsubscribe());
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => this.running?.unsubscribe());
+    afterNextRender(() => {
+      const view = window.visualViewport;
+      const measure = () => this.measure();
+      const options = { passive: true };
+      window.addEventListener('scroll', measure, options);
+      window.addEventListener('resize', measure, options);
+      view?.addEventListener('resize', measure, options);
+      view?.addEventListener('scroll', measure, options);
+      destroyRef.onDestroy(() => {
+        window.removeEventListener('scroll', measure);
+        window.removeEventListener('resize', measure);
+        view?.removeEventListener('resize', measure);
+        view?.removeEventListener('scroll', measure);
+      });
+      measure();
+    });
     effect(() => {
       const id = Number(this.c()) || null;
       untracked(() => {
@@ -86,13 +114,16 @@ export class ChatComponent {
       { ...common, role: RoleEnum.User, text: question },
       { ...common, role: RoleEnum.Assistant, text: '' },
     ]);
-    this.scroll();
+    this.toEnd();
     this.running = this.stream.ask(question, this.current()).subscribe({
       next: (event) => {
         if (event.kind === 'start') this.started(event.conversation);
-        else if (event.kind === 'delta') this.replaceLast((m) => ({ ...m, text: m.text + event.text }));
-        else if (event.kind === 'done') {
+        else if (event.kind === 'delta') {
+          this.replaceLast((m) => ({ ...m, text: m.text + event.text }));
+          this.follow();
+        } else if (event.kind === 'done') {
           this.replaceLast(() => event.message);
+          this.follow();
           this.busy.set(false);
           this.loadHistory();
           this.loadUsage();
@@ -131,6 +162,12 @@ export class ChatComponent {
     });
   }
 
+  /** The « ↓ » button, and a new question: to the end of the conversation. */
+  protected toEnd(): void {
+    this.following.set(true);
+    this.scroll();
+  }
+
   protected toggle(message: Shown, citation: Citation): void {
     this.opened.update((o) => (o?.message === message && o.citation === citation ? null : { message, citation }));
   }
@@ -164,7 +201,7 @@ export class ChatComponent {
       next: (conversation) => {
         this.loading.set(false);
         this.messages.set(conversation.messages);
-        this.scroll();
+        this.toEnd();
       },
       error: (err: unknown) => {
         this.loading.set(false);
@@ -212,7 +249,19 @@ export class ChatComponent {
     this.usageApi.usage().subscribe({ next: (u) => this.usage.set(u), error: () => undefined });
   }
 
+  /** The answer grew: keep its end in sight, unless the reader went up to read. */
+  private follow(): void {
+    if (this.following()) this.scroll();
+  }
+
   private scroll(): void {
     setTimeout(() => this.bottom()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
+  }
+
+  /** Where the reader is, and what the keyboard hides. */
+  private measure(): void {
+    this.keyboard.set(keyboardInset(window));
+    const end = this.bottom()?.nativeElement;
+    if (end) this.following.set(atBottom(end.getBoundingClientRect().bottom, window));
   }
 }

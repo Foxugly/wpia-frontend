@@ -171,7 +171,8 @@
     "reported": "Notificada",
     "disclaimer": "El asistente puede equivocarse: solo el reglamento es válido.",
     "quota_left": "Te quedan {{n}} de {{limit}} preguntas hoy.",
-    "quota_none": "Has usado todas tus preguntas de hoy. Nuevas preguntas a las {{time}}."
+    "quota_none": "Has usado todas tus preguntas de hoy. Nuevas preguntas a las {{time}}.",
+    "to_end": "Ir al final de la respuesta"
   },
   "rules": {
     "search": "Buscar en el reglamento",
@@ -181,12 +182,17 @@
     "versions": "Reglamentos",
     "untitled": "Sin título",
     "old_version": "Este artículo ya no está vigente.",
-    "parent": "Artículo superior",
     "interpretations": "Interpretaciones",
     "sub_articles": "Subartículos",
     "split": "Separar",
     "include": "Incluir",
-    "sub_articles_help": "Un subartículo incluido se lee, busca y cita con este artículo. El cambio se aplica de inmediato al asistente."
+    "sub_articles_help": "Un subartículo incluido se lee, busca y cita con este artículo. El cambio se aplica de inmediato al asistente.",
+    "breadcrumb": "Ruta de navegación",
+    "rulebook": "Reglamento",
+    "pager": "Artículo anterior y siguiente",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pager_keys": "Las flechas ← y → del teclado pasan de un artículo a otro."
   },
   "admin": {
     "nav": {

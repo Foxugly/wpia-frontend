@@ -27,6 +27,7 @@ model/account-out.ts
 model/admin-feedback.ts
 model/admin-version.ts
 model/article-detail.ts
+model/article-link.ts
 model/article.ts
 model/ask.ts
 model/citation.ts

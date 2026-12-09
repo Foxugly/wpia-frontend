@@ -101,6 +101,38 @@ describe('ChatComponent', () => {
     expect(asked[1]).toEqual(['kicks', 7]);
   });
 
+  it('follows the answer only while the reader is at the bottom', async () => {
+    const { el, flush, send } = await setup();
+    await send('splashes');
+    streams[0].next({ kind: 'delta', text: 'Ou' });
+    await flush();
+    expect(el.querySelector('.jump')).toBeNull();
+    // The reader scrolls up: the end of the conversation is far below.
+    const end = el.querySelector<HTMLElement>('.chat__main > div:last-child')!;
+    end.getBoundingClientRect = () => ({ bottom: 5000 }) as DOMRect;
+    window.dispatchEvent(new Event('scroll'));
+    streams[0].next({ kind: 'delta', text: 'i' });
+    await flush();
+    const jump = el.querySelector<HTMLButtonElement>('.jump button')!;
+    expect(jump).not.toBeNull();
+    end.scrollIntoView = vi.fn();
+    jump.click();
+    await flush();
+    await new Promise((r) => setTimeout(r));
+    expect(end.scrollIntoView).toHaveBeenCalled();
+    expect(el.querySelector('.jump')).toBeNull();
+  });
+
+  it('puts the conversations in a drawer on small screens', async () => {
+    const { el, flush } = await setup();
+    const toggle = el.querySelector<HTMLButtonElement>('.history-toggle button')!;
+    expect(toggle).not.toBeNull();
+    toggle.click();
+    await flush();
+    await flush();
+    expect(document.body.querySelector('.p-drawer a[href="/chat?c=4"]')).not.toBeNull();
+  });
+
   it('shows the questions left today, and when they come back', async () => {
     const { el, http, flush, send } = await setup();
     const usage = (remaining: number) => ({ plan: 'Gratuit', limit: 5, used: 5 - remaining, remaining, resets_at: '2030-01-02T00:00:00+01:00' });
