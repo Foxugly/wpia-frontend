@@ -116,7 +116,10 @@
     "cannot_delete_self": "You cannot delete your own account.",
     "invalid_filter": "Unknown filter.",
     "version_exists": "This source already has this edition in this language.",
-    "invalid_dates": "The end date is before the start date."
+    "invalid_dates": "The end date is before the start date.",
+    "embedding_running": "This version is already being indexed.",
+    "embedding_interrupted": "Indexing was interrupted (server restart): relaunch it.",
+    "embedding_failed": "Indexing failed: relaunch it."
   },
   "account": {
     "first_name": "First name",
@@ -280,7 +283,11 @@
       "priority": "Priority",
       "valid_from": "Valid from",
       "valid_to": "Valid until",
-      "edit": "Edit the rulebook"
+      "edit": "Edit the rulebook",
+      "job_running": "Indexing: {{done}} / {{total}}",
+      "job_done": "Indexing done",
+      "job_failed": "Indexing failed",
+      "relaunch": "Relaunch"
     },
     "plans": {
       "name": "Name",

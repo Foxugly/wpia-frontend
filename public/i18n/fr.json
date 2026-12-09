@@ -116,7 +116,10 @@
     "cannot_delete_self": "Vous ne pouvez pas supprimer votre propre compte.",
     "invalid_filter": "Filtre inconnu.",
     "version_exists": "Cette source a déjà cette édition dans cette langue.",
-    "invalid_dates": "La date de fin précède la date de début."
+    "invalid_dates": "La date de fin précède la date de début.",
+    "embedding_running": "L'indexation de cette version est déjà en cours.",
+    "embedding_interrupted": "L'indexation a été interrompue (redémarrage du serveur) : relancez-la.",
+    "embedding_failed": "L'indexation a échoué : relancez-la."
   },
   "account": {
     "first_name": "Prénom",
@@ -280,7 +283,11 @@
       "priority": "Priorité",
       "valid_from": "En vigueur à partir du",
       "valid_to": "Jusqu'au",
-      "edit": "Modifier le règlement"
+      "edit": "Modifier le règlement",
+      "job_running": "Indexation : {{done}} / {{total}}",
+      "job_done": "Indexation terminée",
+      "job_failed": "Indexation échouée",
+      "relaunch": "Relancer"
     },
     "plans": {
       "name": "Nom",
