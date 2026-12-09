@@ -106,7 +106,9 @@
     "version_active": "Deactiveer deze versie voor je ze verwijdert.",
     "embeddings_missing": "De indexering van deze versie is niet klaar.",
     "version_not_ready": "Deze versie is niet klaar.",
-    "account_exists": "Er bestaat al een actief account voor dit adres."
+    "account_exists": "Er bestaat al een actief account voor dit adres.",
+    "too_many_asks": "Wacht tot de lopende antwoorden klaar zijn.",
+    "interpretations_lost": "In dit bestand ontbreken artikels met interpretaties."
   },
   "account": {
     "first_name": "Voornaam",

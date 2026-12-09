@@ -45,6 +45,7 @@ export class ChatComponent {
   protected readonly history = signal<Conversation[]>([]);
   protected readonly messages = signal<Shown[]>([]);
   protected readonly busy = signal(false);
+  protected readonly loading = signal(false);
   protected readonly errorKey = signal<string | null>(null);
   /** The opened citation, with the message it belongs to. */
   protected readonly opened = signal<{ message: Shown; citation: Citation } | null>(null);
@@ -69,7 +70,7 @@ export class ChatComponent {
 
   protected send(): void {
     const question = this.question().trim();
-    if (!question || this.busy()) return;
+    if (!question || this.busy() || this.loading()) return;
     this.running?.unsubscribe();
     this.question.set('');
     this.errorKey.set(null);
@@ -151,13 +152,21 @@ export class ChatComponent {
     this.reporting.set(null);
     this.messages.set([]);
     this.current.set(id);
+    this.loading.set(id !== null);
     if (id === null) return;
     this.running = this.conversationsApi.conversationsRetrieve({ id }).subscribe({
       next: (conversation) => {
+        this.loading.set(false);
         this.messages.set(conversation.messages);
         this.scroll();
       },
-      error: (err: unknown) => this.errorKey.set(apiErrorKey(err)),
+      error: (err: unknown) => {
+        this.loading.set(false);
+        if (!(err instanceof HttpErrorResponse) || err.status !== 404) return this.errorKey.set(apiErrorKey(err));
+        // Deleted, or left before its first answer.
+        this.current.set(null);
+        void this.router.navigate(['/chat'], { replaceUrl: true });
+      },
     });
   }
 
