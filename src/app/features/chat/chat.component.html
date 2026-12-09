@@ -10,7 +10,7 @@
     @if (!messages().length && !current()) {
       <app-empty-state icon="pi-comments" [title]="'chat.empty_title' | transloco" [subtitle]="'chat.empty_subtitle' | transloco" />
     }
-    @for (m of messages(); track $index; let last = $last) {
+    @for (m of messages(); track $index; let last = $last; let mi = $index) {
       <article class="msg" [class]="'msg--' + m.role">
         @if (m.role === assistant && m.covered === false) {
           <p class="not-covered"><i class="pi pi-info-circle" aria-hidden="true"></i> {{ 'chat.not_covered' | transloco }}</p>
@@ -18,7 +18,22 @@
         <div class="msg__text">
           @for (s of segments(m.text, m.citations); track $index) {
             @if (s.citation; as citation) {
-              <button type="button" class="cite" [attr.aria-label]="citation.label" [attr.aria-expanded]="opened()?.message === m && opened()?.citation === citation" (click)="toggle(m, citation)">{{ citation.position }}</button>
+              @let open = isOpen(m, citation);
+              @let pop = 'cite-' + mi + '-' + citation.position;
+              <span class="cite-wrap" (pointerenter)="hover($event, m, citation)" (pointerleave)="leave($event, m, citation)" (focusout)="blurred($event, m, citation)" (keydown.escape)="close($event)">
+                <button type="button" class="cite" [attr.aria-label]="citation.label" [attr.aria-expanded]="open" [attr.aria-controls]="open ? pop : null" (focus)="show(m, citation)" (click)="toggle(m, citation)">{{ citation.position }}</button>
+                @if (open) {
+                  <span class="cite-pop" role="dialog" [id]="pop" [attr.aria-label]="citation.label">
+                    <strong class="cite-pop__label">{{ citation.label }}</strong>
+                    @if (citation.quote) {
+                      <span class="cite-pop__quote">{{ citation.quote }}</span>
+                    }
+                    @if (citation.link) {
+                      <a class="cite-pop__link" [routerLink]="['/rules/article', citation.link]" [queryParams]="highlight(citation)">{{ 'chat.read_article' | transloco }}</a>
+                    }
+                  </span>
+                }
+              </span>
             } @else {
               @if (s.strong) {
                 <strong>{{ s.text }}</strong>
@@ -31,17 +46,6 @@
             <span class="thinking" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ 'chat.thinking' | transloco }}</span>
           }
         </div>
-        @if (opened(); as o) {
-          @if (o.message === m) {
-            <aside class="citation">
-              <strong>{{ o.citation.label }}</strong>
-              <blockquote>{{ o.citation.quote }}</blockquote>
-              @if (o.citation.article; as article) {
-                <a [routerLink]="['/rules/article', article]">{{ 'chat.read_article' | transloco }}</a>
-              }
-            </aside>
-          }
-        }
         @if (m.role === assistant && m.id !== null) {
           <footer class="msg__foot">
             @if (m.reported) {

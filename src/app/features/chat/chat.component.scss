@@ -11,8 +11,11 @@
 .not-covered { margin: 0 0 0.5rem; font-weight: 600; color: var(--muted); }
 .cite { min-width: 1.5rem; margin: 0 0.1rem; padding: 0 0.35rem; border: 0; border-radius: var(--radius); background: var(--accent-soft); color: #065f46; font: inherit; font-size: 0.75rem; font-weight: 700; line-height: 1.5rem; cursor: pointer; }
 .cite:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.citation { margin-top: 0.75rem; padding: 0.75rem 1rem; border-left: 3px solid var(--accent); background: var(--surface-2); }
-.citation blockquote { margin: 0.5rem 0; white-space: pre-wrap; }
+.cite-wrap { position: relative; display: inline-block; }
+.msg__text .cite-pop { position: absolute; z-index: 20; top: calc(100% + 0.25rem); left: 50%; transform: translateX(-50%); display: block; width: min(24rem, 80vw); padding: 0.75rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--surface); box-shadow: 0 6px 20px rgb(0 0 0 / 15%); font-size: 0.9rem; line-height: 1.5; text-align: left; white-space: normal; }
+.msg__text .cite-pop__label { display: block; }
+.msg__text .cite-pop__quote { display: block; max-height: 12rem; margin: 0.5rem 0; overflow-y: auto; padding-left: 0.5rem; border-left: 2px solid var(--border); color: var(--ink-soft); white-space: pre-wrap; }
+.msg__text .cite-pop__link { display: inline-block; font-weight: 600; }
 .report-form { display: grid; gap: 0.35rem; max-width: 32rem; }
 .report-form__actions { display: flex; gap: 0.5rem; }
 // --kb: what the on-screen keyboard hides (iOS, set from visualViewport).
@@ -32,6 +35,12 @@
 @media (max-width: 900px) {
   .chat { flex-direction: column; align-items: stretch; }
   .history { flex: none; max-height: none; }
+}
+
+/* A phone: the popover is a sheet above the question box, never off-screen. */
+@media (max-width: 600px) {
+  .cite-wrap { position: static; }
+  .msg__text .cite-pop { position: fixed; top: auto; right: 0.5rem; bottom: 0.5rem; left: 0.5rem; width: auto; transform: none; }
 }
 
 .quota { margin: 0; text-align: center; color: var(--muted); font-size: 0.85rem; }

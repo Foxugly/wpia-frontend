@@ -38,15 +38,19 @@ import { apiErrorKey } from '../../shared/errors/api-errors';
       <div class="article">
         <p class="article__where">{{ a.version.source }} {{ a.version.edition }} · {{ a.section }}</p>
         @if (!a.version.active) { <p-message class="old-version" severity="warn" [text]="'rules.old_version' | transloco" /> }
+        <div class="rule" [class.cited]="cited(a.id)">
+        @if (cited(a.id)) { <p class="cited-badge">{{ 'rules.cited' | transloco }}</p> }
         <p class="article__text">{{ a.text }}</p>
         @for (c of included(); track c.id) {
-          <div class="point">
+          <div class="point" [class.cited]="cited(c.id)">
+            @if (cited(c.id)) { <p class="cited-badge">{{ 'rules.cited' | transloco }}</p> }
             <p class="article__text"><strong>{{ c.number }}@if (c.title) { {{ c.title }}}</strong> {{ c.text }}</p>
             @if (admin()) {
               <p-button class="split" size="small" severity="secondary" [text]="true" icon="pi pi-arrow-up-right" [label]="'rules.split' | transloco" [loading]="busy() === c.id" (onClick)="setIncluded(c, false)" />
             }
           </div>
         }
+        </div>
         @if (others().length) {
           <h2>{{ 'rules.sub_articles' | transloco }}</h2>
           <ul class="subs">
@@ -64,8 +68,11 @@ import { apiErrorKey } from '../../shared/errors/api-errors';
         @if (a.interpretations.length) {
           <h2>{{ 'rules.interpretations' | transloco }}</h2>
           @for (i of a.interpretations; track $index) {
-            <h3>{{ i.title }}</h3>
-            <p class="article__text">{{ i.text }}</p>
+            <div class="interpretation" [class.cited]="i.id === hliId()">
+              @if (i.id === hliId()) { <p class="cited-badge">{{ 'rules.cited' | transloco }}</p> }
+              <h3>{{ i.title }}</h3>
+              <p class="article__text">{{ i.text }}</p>
+            </div>
           }
         }
       </div>
@@ -99,6 +106,8 @@ import { apiErrorKey } from '../../shared/errors/api-errors';
     .subs { padding-left: 1.25rem; }
     .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem; }
     .hint { color: var(--muted); font-size: 0.85rem; }
+    .cited { margin-inline: -0.5rem; padding: 0.25rem 0.5rem; border-radius: var(--radius); background: var(--accent-soft); outline: none; scroll-margin-top: 5rem; }
+    .cited-badge { margin: 0 0 0.25rem; color: var(--accent-strong); font-size: 0.8rem; font-weight: 700; }
     .crumbs ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0; margin: 0 0 0.75rem; padding: 0; list-style: none; font-size: 0.875rem; color: var(--muted); }
     .crumbs li { display: inline-flex; align-items: baseline; min-width: 0; }
     .crumbs li + li::before { content: '›'; padding: 0 0.5rem; color: var(--muted); }
@@ -131,6 +140,10 @@ export class ArticleComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly id = input.required<string>();
+  /** `?hl=`: the cited article (this one, or a point included in it). */
+  readonly hl = input<string>();
+  /** `?hli=`: the cited interpretation. */
+  readonly hli = input<string>();
 
   protected readonly article = signal<ArticleDetail | null>(null);
   protected readonly errorKey = signal<string | null>(null);
@@ -138,6 +151,8 @@ export class ArticleComponent {
   protected readonly busy = signal<number | null>(null);
   protected readonly admin = computed(() => !!this.auth.user()?.is_superuser);
   protected readonly included = computed(() => this.article()?.children.filter((c) => c.included) ?? []);
+  protected readonly hlId = computed(() => Number(this.hl()) || null);
+  protected readonly hliId = computed(() => Number(this.hli()) || null);
   protected readonly others = computed(() => this.article()?.children.filter((c) => !c.included) ?? []);
   private loading?: Subscription;
 
@@ -151,6 +166,11 @@ export class ArticleComponent {
         this.fetch(id);
       });
     });
+  }
+
+  /** The cited article: the rule shown, or one of the points included in it. */
+  protected cited(id: number): boolean {
+    return this.hlId() === id;
   }
 
   protected label(a: ArticleLink): string {
@@ -188,8 +208,23 @@ export class ArticleComponent {
     this.loading?.unsubscribe();
     this.errorKey.set(null);
     this.loading = this.api.articlesRetrieve({ id }).subscribe({
-      next: (a) => this.article.set(a),
+      next: (a) => {
+        this.article.set(a);
+        this.reveal();
+      },
       error: (err: unknown) => this.errorKey.set(apiErrorKey(err)),
+    });
+  }
+
+  /** Bring the cited passage into view, and give it the focus for screen readers. */
+  private reveal(): void {
+    if (this.hlId() === null && this.hliId() === null) return;
+    setTimeout(() => {
+      const cited = this.host.nativeElement.querySelector<HTMLElement>('.cited');
+      if (!cited) return;
+      cited.tabIndex = -1;
+      cited.scrollIntoView?.({ block: 'center' });
+      cited.focus({ preventScroll: true });
     });
   }
 }
