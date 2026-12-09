@@ -23,16 +23,19 @@ import { PaginatedAccountOutList } from '../model/models';
 import { PaginatedAdminFeedbackList } from '../model/models';
 import { PaginatedInterpretationList } from '../model/models';
 import { PaginatedQuestionCostList } from '../model/models';
+import { PaginatedQuestionGapList } from '../model/models';
 import { PatchedAccountPatch } from '../model/models';
 import { PatchedAdminFeedback } from '../model/models';
 import { PatchedArticleIncluded } from '../model/models';
 import { PatchedGlossary } from '../model/models';
 import { PatchedInterpretation } from '../model/models';
 import { PatchedPlan } from '../model/models';
+import { PatchedQuestionGap } from '../model/models';
 import { PatchedSource } from '../model/models';
 import { PatchedVersionPatch } from '../model/models';
 import { Plan } from '../model/models';
 import { Preview } from '../model/models';
+import { QuestionGap } from '../model/models';
 import { Source } from '../model/models';
 import { UsageStats } from '../model/models';
 
@@ -109,6 +112,19 @@ export interface AdminPlansPartialUpdateRequestParams {
 
 export interface AdminPlansRetrieveRequestParams {
     id: number;
+}
+
+export interface AdminQuestionsListRequestParams {
+    days?: number;
+    handled?: boolean;
+    page?: number;
+    pageSize?: number;
+    reason?: 'feedback' | 'not_covered';
+}
+
+export interface AdminQuestionsPartialUpdateRequestParams {
+    id: number;
+    patchedQuestionGap?: PatchedQuestionGap;
 }
 
 export interface AdminSourcesCreateRequestParams {
@@ -324,6 +340,22 @@ export interface AdminServiceInterface {
 * @param requestParameters
      */
     adminPlansRetrieve(requestParameters: AdminPlansRetrieveRequestParams, extraHttpRequestParams?: any): Observable<Plan>;
+
+    /**
+     * 
+     * The answers not covered or reported, newest first.
+     * @endpoint get /api/v1/admin/questions/
+* @param requestParameters
+     */
+    adminQuestionsList(requestParameters: AdminQuestionsListRequestParams, extraHttpRequestParams?: any): Observable<PaginatedQuestionGapList>;
+
+    /**
+     * 
+     * Mark a row handled (its report too), or not.
+     * @endpoint patch /api/v1/admin/questions/{id}/
+* @param requestParameters
+     */
+    adminQuestionsPartialUpdate(requestParameters: AdminQuestionsPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<QuestionGap>;
 
     /**
      * 

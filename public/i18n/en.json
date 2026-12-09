@@ -194,6 +194,7 @@
       "interpretations": "Interpretations",
       "glossary": "Glossary",
       "feedback": "Reports",
+      "questions": "To handle",
       "users": "Users",
       "plans": "Plans",
       "costs": "Costs"
@@ -225,6 +226,18 @@
       "handle": "Mark as handled",
       "reopen": "Reopen"
     },
+    "questions": {
+      "reason": "Reason",
+      "not_covered": "Not covered",
+      "feedback": "Reported",
+      "open": "To handle",
+      "handled": "Handled",
+      "period": "Period",
+      "all_time": "All time",
+      "last_days": "Last {{days}} days",
+      "interpret": "Create an interpretation",
+      "none": "No question to handle"
+    },
     "glossary": {
       "term": "French term",
       "synonyms": "French synonyms, separated by commas",
@@ -239,7 +252,8 @@
       "origin": "Origin (optional)",
       "pick": "Pick an article",
       "find": "Search (number or word)",
-      "no_article": "No article"
+      "no_article": "No article",
+      "from_question": "Drafted from a question to handle: saving it marks the question handled."
     },
     "versions": {
       "articles": "{{n}} articles",
