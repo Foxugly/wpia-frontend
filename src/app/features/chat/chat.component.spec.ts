@@ -22,6 +22,22 @@ it('splits an answer on its citations only', () => {
   ]);
 });
 
+it('shows **text** in bold, even around a citation', () => {
+  expect(segments('A **b [1] c** d', [CITATION]).map((s) => [s.text, !!s.citation, !!s.strong])).toEqual([
+    ['A ', false, false],
+    ['b ', false, true],
+    ['[1]', true, true],
+    [' c', false, true],
+    [' d', false, false],
+  ]);
+});
+
+it('keeps an unpaired ** as written', () => {
+  const shown = segments('x **y', []);
+  expect(shown.map((s) => s.text).join('')).toBe('x **y');
+  expect(shown.some((s) => s.strong)).toBe(false);
+});
+
 describe('ChatComponent', () => {
   let streams: Subject<AskEvent>[];
   let asked: unknown[][];
