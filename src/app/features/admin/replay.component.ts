@@ -7,7 +7,7 @@ import { MessageModule } from '@openng/optimus-ui/message';
 
 import { AdminService, EvalCase, Replay, ReplayRequest } from '../../api';
 import { AdminPage } from './admin-page';
-import { plain } from './plain';
+import { AnswerTextComponent } from './answer-text.component';
 
 /** Any source, in a test case (`run_eval`). */
 const ANY = '*';
@@ -43,7 +43,7 @@ export function parseExpected(text: string): Record<string, string[]> | null {
 @Component({
   selector: 'app-replay',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, AnswerTextComponent],
   template: `
     @if (!result()) {
       <p-button class="replay" size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="(busy() ? 'admin.replay.running' : 'admin.replay.start') | transloco" [loading]="busy()" (onClick)="run()" />
@@ -55,12 +55,12 @@ export function parseExpected(text: string): Record<string, string[]> | null {
         <div class="sides">
           <div class="side old">
             <span class="muted">{{ 'admin.replay.before' | transloco }}</span>
-            <p class="text">{{ plain(r.previous_text) }}</p>
+            <app-answer-text class="text" [text]="r.previous_text" />
             <ul class="labels">@for (c of r.previous_citations; track c.position) { <li>{{ c.label }}</li> }</ul>
           </div>
           <div class="side new">
             <span class="muted">{{ 'admin.replay.after' | transloco }}</span>
-            <p class="text">{{ plain(r.text) }}</p>
+            <app-answer-text class="text" [text]="r.text" />
             <ul class="labels">@for (c of r.citations; track c.position) { <li>{{ c.label }}</li> }</ul>
             @if (!r.covered) { <p class="muted">{{ 'admin.replay.not_covered' | transloco }}</p> }
           </div>
@@ -101,7 +101,6 @@ export function parseExpected(text: string): Record<string, string[]> | null {
 })
 export class ReplayComponent extends AdminPage implements OnInit {
   private readonly api = inject(AdminService);
-  protected readonly plain = plain;
   protected readonly languages = UI_LANGUAGES;
   /** The answer, as a « Questions à traiter » row (its id). */
   readonly question = input<number | null>(null);

@@ -71,3 +71,28 @@
     opacity: 0.9;
   }
 }
+
+// Narrow screens: centred lines that wrap between whole items, never inside one; the `·`
+// separators would dangle at a line's end, so they go.
+@media (max-width: 40rem) {
+  .footer__inner {
+    justify-content: center;
+    text-align: center;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .footer__spacer,
+  .footer__sep {
+    display: none;
+  }
+
+  .footer__meta {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+
+    > span {
+      white-space: nowrap;
+    }
+  }
+}
