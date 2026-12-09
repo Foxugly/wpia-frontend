@@ -121,7 +121,9 @@
     "invalid_dates": "La fecha de fin es anterior a la de inicio.",
     "embedding_running": "La indexación de esta versión ya está en curso.",
     "embedding_interrupted": "La indexación se interrumpió (reinicio del servidor): relánzala.",
-    "embedding_failed": "La indexación ha fallado: relánzala."
+    "embedding_failed": "La indexación ha fallado: relánzala.",
+    "interpretation_not_to_carry": "Esta interpretación no está por trasladar (ya trasladada o archivada, o su reglamento está en vigor).",
+    "carry_wrong_version": "Elige artículos de la edición en vigor."
   },
   "account": {
     "first_name": "Nombre",
@@ -265,7 +267,21 @@
       "pick": "Elegir uno o varios artículos",
       "find": "Buscar (número o palabra)",
       "no_article": "Ningún artículo",
-      "from_question": "Redactada a partir de una pregunta por tratar: guardarla la marca como tratada."
+      "from_question": "Redactada a partir de una pregunta por tratar: guardarla la marca como tratada.",
+      "carry": "Trasladar",
+      "archive": "Archivar",
+      "all": "Todas las interpretaciones",
+      "carry_help": "Interpretación de {{from}}, sustituido por {{to}}. Compara los artículos, ajústalos si hace falta y guarda: se crea una copia vinculada a la nueva edición, la antigua queda en el historial.",
+      "changed": "Modificado",
+      "unchanged": "Idéntico",
+      "missing": "Ausente",
+      "missing_help": "Este número ya no existe en la nueva edición.",
+      "to_carry_count": "{{count}} por trasladar",
+      "state": {
+        "to_carry": "Por trasladar",
+        "carried": "Trasladada",
+        "archived": "Archivada"
+      }
     },
     "versions": {
       "articles": "{{n}} artículos",

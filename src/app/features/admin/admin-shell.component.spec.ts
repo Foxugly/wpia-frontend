@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -62,5 +63,16 @@ describe('admin shell', () => {
     const t = await open('/fr/admin/versions');
     await t.harness.navigateByUrl('/fr/admin/costs');
     expect(t.tab('costs').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('counts the interpretations to carry over on their tab', async () => {
+    const t = await open('/fr/admin/versions');
+    expect(t.el.querySelector('.tab-count')).toBeNull();
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url.endsWith('/admin/interpretations/summary/'))
+      .flush({ to_carry: 3 });
+    await t.settle();
+    expect(t.tab('interpretations').querySelector('.tab-count')!.textContent!.trim()).toBe('3');
+    expect(t.tab('versions').querySelector('.tab-count')).toBeNull();
   });
 });

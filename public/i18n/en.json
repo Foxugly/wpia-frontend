@@ -121,7 +121,9 @@
     "invalid_dates": "The end date is before the start date.",
     "embedding_running": "This version is already being indexed.",
     "embedding_interrupted": "Indexing was interrupted (server restart): relaunch it.",
-    "embedding_failed": "Indexing failed: relaunch it."
+    "embedding_failed": "Indexing failed: relaunch it.",
+    "interpretation_not_to_carry": "This interpretation is not to carry over (already carried over or archived, or its rulebook is in force).",
+    "carry_wrong_version": "Choose articles of the edition in force."
   },
   "account": {
     "first_name": "First name",
@@ -265,7 +267,21 @@
       "pick": "Pick one or more articles",
       "find": "Search (number or word)",
       "no_article": "No article",
-      "from_question": "Drafted from a question to handle: saving it marks the question handled."
+      "from_question": "Drafted from a question to handle: saving it marks the question handled.",
+      "carry": "Carry over",
+      "archive": "Archive",
+      "all": "All interpretations",
+      "carry_help": "Interpretation of {{from}}, replaced by {{to}}. Compare the articles, adjust them if needed, then save: a copy linked to the new edition is created, the old one stays in the history.",
+      "changed": "Changed",
+      "unchanged": "Unchanged",
+      "missing": "Missing",
+      "missing_help": "This number no longer exists in the new edition.",
+      "to_carry_count": "{{count}} to carry over",
+      "state": {
+        "to_carry": "To carry over",
+        "carried": "Carried over",
+        "archived": "Archived"
+      }
     },
     "versions": {
       "articles": "{{n}} articles",

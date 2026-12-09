@@ -333,6 +333,8 @@ export const INTERPRETATIONS: Interpretation[] = [
     text: 'An invented reading: the referee looks at the intent of the player.',
     origin: 'Referees seminar',
     date: '2025-09-14',
+    state: 'current' as Interpretation['state'],
+    carried_to: null,
   },
   {
     id: 2,
@@ -344,6 +346,8 @@ export const INTERPRETATIONS: Interpretation[] = [
     text: 'An invented reading: a small distance is tolerated if it brings no advantage.',
     origin: 'Technical committee',
     date: '2026-02-03',
+    state: 'current' as Interpretation['state'],
+    carried_to: null,
   },
 ];
 
