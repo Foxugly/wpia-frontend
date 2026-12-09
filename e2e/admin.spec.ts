@@ -1,0 +1,102 @@
+import { PASSWORD, PLAYER, SUPERADMIN, TOTP } from './data';
+import { expect, t, test } from './fixtures';
+
+test('superadmin: TOTP sign-in, then every administration tab', async ({ page }) => {
+  await page.goto('/admin');
+  await expect(page).toHaveURL(/\/login/);
+  await page.getByLabel(t('login.email')).fill(SUPERADMIN.email);
+  await page.locator('#login-password').fill(PASSWORD);
+  await page.getByRole('button', { name: t('login.submit') }).click();
+  await page.getByLabel(t('auth.mfa.code')).fill(TOTP);
+  await page.getByRole('button', { name: t('auth.mfa.validate') }).click();
+  await expect(page).toHaveURL(/\/admin\/versions$/);
+  await expect(page.getByText('wp-2025-en.pdf')).toBeVisible();
+
+  const tab = (page: string) => `p-tab[data-page="${page}"]`;
+  await page.locator(tab('users')).click();
+  await expect(page).toHaveURL(/\/admin\/users$/);
+  await expect(page.getByText('referee@example.test')).toBeVisible();
+
+  await page.locator(tab('plans')).click();
+  await expect(page).toHaveURL(/\/admin\/plans$/);
+  await expect(page.getByRole('cell', { name: 'Federation' })).toBeVisible();
+
+  await page.locator(tab('costs')).click();
+  await expect(page).toHaveURL(/\/admin\/costs$/);
+  // The day chart: one bar per day of the period (30 by default).
+  const dayChart = page.getByRole('img', { name: t('admin.costs.chart_day') });
+  await expect(dayChart).toBeVisible();
+  await expect(dayChart.locator('path.bar')).toHaveCount(30);
+  await page.getByRole('tab', { name: t('admin.costs.by_user') }).click();
+  await expect(
+    page.getByRole('img', { name: t('admin.costs.chart_user') }).locator('path.bar'),
+  ).toHaveCount(3);
+  await page.getByRole('tab', { name: t('admin.costs.by_model') }).click();
+  await expect(
+    page.getByRole('img', { name: t('admin.costs.chart_model') }).locator('path.bar'),
+  ).toHaveCount(3);
+  await page.getByRole('tab', { name: t('admin.costs.by_question') }).click();
+  await expect(page.getByText('How long does an exclusion last in extra time?')).toBeVisible();
+
+  for (const name of ['interpretations', 'glossary', 'feedback', 'questions'] as const) {
+    await page.locator(tab(name)).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/${name}$`));
+  }
+  await expect(
+    page.getByText('Can the goalkeeper score directly from a goal throw?'),
+  ).toBeVisible();
+});
+
+test('plans: add, edit and delete one', async ({ page, api }) => {
+  api.signIn(SUPERADMIN);
+  await page.goto('/admin/plans');
+  const rows = page.locator('.admin-table tbody tr');
+  await expect(rows).toHaveCount(3);
+
+  // Add
+  await page.getByRole('button', { name: t('common.add') }).click();
+  const dialog = page.getByRole('dialog', { name: t('admin.plans.new') });
+  await dialog.getByLabel(t('admin.plans.name')).fill('Club');
+  await dialog.getByLabel(t('admin.plans.daily')).fill('20');
+  await dialog.getByRole('button', { name: t('common.save') }).click();
+  await expect(dialog).toBeHidden();
+  const club = rows.filter({ hasText: 'Club' });
+  await expect(club).toContainText('20');
+  await expect(rows).toHaveCount(4);
+
+  // Edit
+  await club.getByRole('button', { name: t('common.edit') }).click();
+  const edit = page.getByRole('dialog', { name: t('admin.plans.edit') });
+  await expect(edit.getByLabel(t('admin.plans.name'))).toHaveValue('Club');
+  await edit.getByLabel(t('admin.plans.name')).fill('Club pro');
+  // ngModel fills the dialog a tick after it opens: wait for it, then empty the
+  // number field with the keyboard, again until it stays empty.
+  const daily = edit.getByLabel(t('admin.plans.daily'));
+  await expect(daily).toHaveValue('20');
+  await expect(async () => {
+    await daily.click();
+    await daily.press('ControlOrMeta+a');
+    await daily.press('Backspace');
+    await expect(daily).toHaveValue('', { timeout: 500 });
+  }).toPass();
+  await expect(edit.getByLabel(t('admin.plans.name'))).toHaveValue('Club pro');
+  await edit.getByRole('button', { name: t('common.save') }).click();
+  const pro = rows.filter({ hasText: 'Club pro' });
+  await expect(pro).toContainText(t('admin.plans.unlimited'));
+
+  // Delete, after the confirmation
+  await pro.getByRole('button', { name: t('common.delete') }).click();
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: t('common.delete') })
+    .click();
+  await expect(rows).toHaveCount(3);
+  await expect(rows.filter({ hasText: 'Club' })).toHaveCount(0);
+  expect(api.plans.map((p) => p.name)).toEqual(['Free', 'Referee', 'Federation']);
+});
+
+test('a player is kept out of the administration', async ({ page, api }) => {
+  api.signIn(PLAYER);
+  await page.goto('/admin/plans');
+  await expect(page).toHaveURL(/\/chat$/);
+});

@@ -45,3 +45,8 @@ __screenshots__/
 Thumbs.db
 
 .superpowers/
+
+# Playwright
+/test-results
+/playwright-report
+/e2e-screenshots
