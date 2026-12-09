@@ -1,8 +1,11 @@
-.admin-form { display: grid; gap: 0.75rem; max-width: 44rem; margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.admin-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 44rem; margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 .admin-form h2 { margin: 0; font-size: 1.05rem; }
 .admin-form select { padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; }
 .admin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .admin-table { overflow-x: auto; }
+// A flex cell leaves the table's row height.
+td.admin-row { display: table-cell; }
+input, select { min-width: 0; max-width: 100%; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .card { margin-bottom: 0.75rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }

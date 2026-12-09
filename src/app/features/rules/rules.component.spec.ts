@@ -27,18 +27,20 @@ async function setup(url: string) {
   return { el: harness.fixture.nativeElement as HTMLElement, http: TestBed.inject(HttpTestingController), flush };
 }
 
-it('groups articles by section, in order', () => {
-  const groups = bySection([article(1, 'A', '1'), article(2, 'A', '2'), article(3, 'B', '3')]);
-  expect(groups.map((g) => [g.title, g.articles.length])).toEqual([
-    ['A', 2],
+it('groups articles by chapter, then by appendix', () => {
+  const child = { ...article(2, 'A', '1.1'), parent: 1 };
+  const list = [article(1, 'A', '1'), child, article(3, 'A', 'FRBN 1'), article(4, 'A', '2'), article(5, 'B', 'Annexe 1')];
+  expect(bySection(list).map((g) => [g.title, g.articles.length])).toEqual([
+    ['1. T1', 3],
+    ['2. T4', 1],
     ['B', 1],
   ]);
 });
 
 describe('rules', () => {
-  it('shows the first version and opens a section on demand', async () => {
+  it('shows the version in the language of the user and opens a section on demand', async () => {
     const { el, http, flush } = await setup('/rules');
-    http.expectOne((r) => r.url.endsWith('/rules/')).flush([V]);
+    http.expectOne((r) => r.url.endsWith('/rules/')).flush([{ ...V, id: 9 }, { ...V, language: 'fr' }]);
     await flush();
     http.expectOne((r) => r.url.endsWith('/rules/1/')).flush({ ...V, articles: [article(1, 'A', '1'), article(2, 'B', '2')] });
     await flush();

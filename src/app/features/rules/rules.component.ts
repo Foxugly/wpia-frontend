@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
@@ -17,13 +17,15 @@ export interface Section {
   articles: Article[];
 }
 
-/** Consecutive articles of the same section, in the order of the rulebook. */
+/** The chapters, in the order of the rulebook: a top-level article (« 3 ») or a new section (an appendix) starts one. */
 export function bySection(articles: readonly Article[]): Section[] {
   const out: Section[] = [];
+  let section: string | undefined;
   for (const a of articles) {
-    const last = out.at(-1);
-    if (last && last.title === a.section) last.articles.push(a);
-    else out.push({ title: a.section, articles: [a] });
+    const chapter = a.parent === null && /^[0-9]+$/.test(a.number);
+    if (chapter || a.section !== section) out.push({ title: chapter ? `${a.number}. ${a.title}` : a.section, articles: [] });
+    section = a.section;
+    out[out.length - 1].articles.push(a);
   }
   return out;
 }
@@ -103,6 +105,7 @@ export function bySection(articles: readonly Article[]): Section[] {
 export class RulesComponent {
   private readonly api = inject(RulesService);
   private readonly router = inject(Router);
+  private readonly lang: string = inject(TranslocoService).getActiveLang();
 
   readonly v = input<string>();
   readonly q = input<string>();
@@ -114,7 +117,9 @@ export class RulesComponent {
   protected readonly hits = signal<Hit[] | null>(null);
   protected readonly open = signal<ReadonlySet<number>>(new Set());
   protected readonly errorKey = signal<string | null>(null);
-  protected readonly shown = computed(() => Number(this.v()) || this.versions()[0]?.id || null);
+  protected readonly shown = computed(
+    () => Number(this.v()) || (this.versions().find((v) => v.language === this.lang) ?? this.versions()[0])?.id || null,
+  );
 
   private articles?: Subscription;
   private searching?: Subscription;
