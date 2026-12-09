@@ -74,7 +74,13 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     <form class="admin-form" (ngSubmit)="submit()">
       <h2>{{ (carrying() ? 'admin.interpretations.carry' : editing() ? 'common.edit' : 'common.add') | transloco }}</h2>
       @if (fromQuestion() || fromReport()) { <p-message class="from-question" severity="info" [text]="'admin.interpretations.from_question' | transloco" /> }
-      @if (editing(); as e) { <span class="muted">{{ e.version_label }}</span> }
+      @if (editing(); as e) {
+        <div class="admin-row">
+          <span class="muted">{{ e.version_label }}</span>
+          @if (e.status === 'draft') { <p-tag class="draft" severity="info" [value]="'admin.drafts.badge.' + e.author | transloco" /> }
+        </div>
+        @if (e.status === 'draft') { <p-message severity="info" [text]="'admin.drafts.help' | transloco" /> }
+      }
       @if (carrying(); as c) {
         <p-message severity="info" [text]="'admin.interpretations.carry_help' | transloco: { from: c.note.version_label, to: c.proposal.target.label }" />
         <div class="compare">
@@ -127,7 +133,8 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
       <label for="i-origin">{{ 'admin.interpretations.origin' | transloco }}</label>
       <input pInputText id="i-origin" name="origin" [(ngModel)]="origin" />
       <div class="admin-row">
-        <p-button type="submit" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" />
+        <p-button type="submit" [icon]="drafting() ? 'pi pi-save' : 'pi pi-check'" [severity]="drafting() ? 'secondary' : undefined" [label]="(drafting() ? 'admin.drafts.keep' : 'common.save') | transloco" [loading]="busy()" />
+        @if (drafting()) { <p-button class="validate" icon="pi pi-check" [label]="'admin.drafts.validate' | transloco" [loading]="busy()" (onClick)="submit(true)" /> }
         @if (editing() || carrying()) { <p-button severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="edit(null)" /> }
       </div>
     </form>
@@ -136,6 +143,8 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
         <select class="state-filter" name="state" [(ngModel)]="state" (ngModelChange)="fetch(1)" [attr.aria-label]="'admin.state' | transloco">
           <option value="">{{ 'admin.interpretations.all' | transloco }}</option>
           <option value="to_carry">{{ 'admin.interpretations.state.to_carry' | transloco }} ({{ counts.toCarry() }})</option>
+          <option value="draft">{{ 'admin.drafts.drafts' | transloco }} ({{ counts.drafts() }})</option>
+          <option value="validated">{{ 'admin.drafts.validated' | transloco }}</option>
         </select>
       </div>
     </div>
@@ -144,6 +153,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
         <div class="admin-row">
           <span class="muted">{{ i.version_label }} · {{ numbers(i) }} {{ i.origin }}</span>
           @if (severity[i.state]; as sev) { <p-tag class="state" [severity]="sev" [value]="'admin.interpretations.state.' + i.state | transloco" /> }
+          @if (i.status === 'draft') { <p-tag class="draft" severity="info" [value]="'admin.drafts.badge.' + i.author | transloco" /> }
         </div>
         <p><strong>{{ i.title }}</strong></p>
         <p>{{ i.text }}</p>
@@ -181,7 +191,10 @@ export class InterpretationsComponent extends AdminPage {
   protected readonly carrying = signal<{ note: Interpretation; proposal: CarryProposal } | null>(null);
   protected readonly counts = inject(InterpretationCountsService);
   protected readonly severity = STATE_SEVERITY;
-  protected state: '' | 'to_carry' = '';
+  /** The form is on a draft: « Valider » next to « Enregistrer le brouillon ». */
+  protected readonly drafting = computed(() => this.editing()?.status === 'draft');
+  /** The list's filter: an edition replaced, or a status. */
+  protected state: '' | 'to_carry' | 'draft' | 'validated' = '';
   private readonly articles = signal<Article[]>([]);
   protected readonly tree = computed(() => articleTree(this.articles()));
   /** The nodes ticked in the tree (a section has no article: never kept). */
@@ -207,6 +220,7 @@ export class InterpretationsComponent extends AdminPage {
     const params = this.route.snapshot.queryParamMap;
     const question = Number(params.get('question'));
     const report = Number(params.get('feedback'));
+    const drafted = Number(params.get('draft'));
     const asked = (params.get('text') ?? '').trim();
     const version = Number(params.get('version'));
     const article = Number(params.get('article'));
@@ -220,9 +234,12 @@ export class InterpretationsComponent extends AdminPage {
     this.fetch(1);
     this.load(this.rules.rulesList(), (list) => {
       this.versions.set(list);
+      if (drafted > 0) return;
       const first = list.find((v) => v.id === version) ?? list[0];
       if (first) this.pick(first.id);
     });
+    // Claude's draft (« Proposer une interprétation »): open in the form, to edit and validate.
+    if (drafted > 0) this.load(this.api.adminInterpretationsRetrieve({ id: drafted }), (draft) => this.edit(draft));
   }
 
   protected pick(id: number): void {
@@ -262,7 +279,8 @@ export class InterpretationsComponent extends AdminPage {
     return this.articles().indexOf(a);
   }
 
-  protected submit(): void {
+  /** `validate`: a draft is saved and validated in one go. */
+  protected submit(validate = false): void {
     const body = { title: this.title.trim(), text: this.text.trim(), origin: this.origin.trim() };
     if (!body.title || !body.text) return;
     const editing = this.editing();
@@ -278,6 +296,17 @@ export class InterpretationsComponent extends AdminPage {
         this.edit(null);
         this.fetch(1);
         this.counts.refresh();
+      });
+      return;
+    }
+    if (validate && editing) {
+      const patchedInterpretation = { ...body, articles };
+      this.save(this.api.adminInterpretationsValidate({ id: editing.id, patchedInterpretation }), () => {
+        this.edit(null);
+        this.fetch(1);
+        this.counts.refresh();
+        // Out of the URL: a reload must not reopen it.
+        void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
       });
       return;
     }
@@ -347,7 +376,8 @@ export class InterpretationsComponent extends AdminPage {
   protected fetch(page: number): void {
     this.page = page;
     const params: AdminInterpretationsListRequestParams = { page };
-    if (this.state) params.state = this.state;
+    if (this.state === 'to_carry') params.state = this.state;
+    else if (this.state) params.status = this.state;
     this.load(this.api.adminInterpretationsList(params), (p) => {
       this.count.set(p.count);
       this.rows.update((list) => (page === 1 ? p.results : [...list, ...p.results]));

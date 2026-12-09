@@ -7,6 +7,8 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { StatusEnum } from './status-enum';
+import { AuthorEnum } from './author-enum';
 import { InterpretationStateEnum } from './interpretation-state-enum';
 import { InterpretationArticle } from './interpretation-article';
 
@@ -23,6 +25,9 @@ export interface PatchedInterpretation {
     date?: string | null;
     readonly state?: InterpretationStateEnum;
     readonly carried_to?: number | null;
+    readonly status?: StatusEnum;
+    readonly author?: AuthorEnum;
+    readonly source_message?: number | null;
 }
 
 

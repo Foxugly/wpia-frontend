@@ -10,13 +10,14 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 import { AdminPage } from './admin-page';
 import { plain } from './plain';
 import { CitedArticlesComponent } from './cited-articles.component';
+import { ProposeDraftComponent } from './propose-draft.component';
 import { onArticle } from './questions.component';
 
 /** `/admin/feedback`: the answers users reported. */
 @Component({
   selector: 'app-admin-feedback',
   standalone: true,
-  imports: [DatePipe, TranslocoPipe, ButtonModule, MessageModule, EmptyStateComponent, CitedArticlesComponent],
+  imports: [DatePipe, TranslocoPipe, ButtonModule, MessageModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     @for (f of rows(); track f.id) {
@@ -27,6 +28,7 @@ import { onArticle } from './questions.component';
         @if (f.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ f.comment }}</p> }
         <app-cited-articles [citations]="f.citations" (interpret)="interpret(f, $event)" />
         <p-button class="handle" size="small" severity="secondary" [outlined]="true" [label]="(f.handled ? 'admin.feedback.reopen' : 'admin.feedback.handle') | transloco" (onClick)="handle(f)" />
+        <app-propose-draft [feedback]="f.id" />
       </article>
     } @empty {
       <app-empty-state icon="pi-flag" tone="gray" [title]="'admin.feedback.none' | transloco" />

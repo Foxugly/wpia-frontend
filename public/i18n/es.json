@@ -123,7 +123,9 @@
     "embedding_interrupted": "La indexación se interrumpió (reinicio del servidor): relánzala.",
     "embedding_failed": "La indexación ha fallado: relánzala.",
     "interpretation_not_to_carry": "Esta interpretación no está por trasladar (ya trasladada o archivada, o su reglamento está en vigor).",
-    "carry_wrong_version": "Elige artículos de la edición en vigor."
+    "carry_wrong_version": "Elige artículos de la edición en vigor.",
+    "draft_without_article": "Ningún artículo al que vincular la interpretación: cita al menos un artículo en tu corrección.",
+    "interpretation_not_draft": "Esta interpretación ya no es un borrador."
   },
   "account": {
     "first_name": "Nombre",
@@ -276,12 +278,12 @@
       "unchanged": "Idéntico",
       "missing": "Ausente",
       "missing_help": "Este número ya no existe en la nueva edición.",
-      "to_carry_count": "{{count}} por trasladar",
       "state": {
         "to_carry": "Por trasladar",
         "carried": "Trasladada",
         "archived": "Archivada"
-      }
+      },
+      "waiting_count": "{{carry}} por trasladar, {{drafts}} borrador(es) por validar"
     },
     "versions": {
       "articles": "{{n}} artículos",
@@ -354,7 +356,8 @@
       "kinds": {
         "ask": "Respuesta (Claude)",
         "embed_query": "Búsqueda (Voyage)",
-        "embed_document": "Indexación (Voyage)"
+        "embed_document": "Indexación (Voyage)",
+        "draft": "Borrador de interpretación (Claude)"
       }
     },
     "filter": "Filtrar la lista",
@@ -363,6 +366,22 @@
       "title": "Artículos citados:",
       "interpret": "Escribir una interpretación de este artículo",
       "gone": "Este artículo ya no existe"
+    },
+    "drafts": {
+      "propose": "Proponer una interpretación",
+      "correction": "Qué está mal, o la regla correcta",
+      "correction_help": "En pocas palabras: Claude redacta un borrador de interpretación a partir de tu corrección y de los artículos citados.",
+      "ask": "Redactar el borrador",
+      "drafting": "Claude está redactando…",
+      "drafts": "Borradores",
+      "validated": "Validadas",
+      "badge": {
+        "claude": "Borrador (Claude)",
+        "admin": "Borrador"
+      },
+      "help": "Borrador redactado por Claude: el asistente no lo usa. Reléelo, corrige el texto y los artículos y luego valídalo (o elimínalo).",
+      "keep": "Guardar el borrador",
+      "validate": "Validar"
     }
   }
 }

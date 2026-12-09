@@ -335,6 +335,9 @@ export const INTERPRETATIONS: Interpretation[] = [
     date: '2025-09-14',
     state: 'current' as Interpretation['state'],
     carried_to: null,
+    status: 'validated' as Interpretation['status'],
+    author: 'admin' as Interpretation['author'],
+    source_message: null,
   },
   {
     id: 2,
@@ -348,6 +351,9 @@ export const INTERPRETATIONS: Interpretation[] = [
     date: '2026-02-03',
     state: 'current' as Interpretation['state'],
     carried_to: null,
+    status: 'validated' as Interpretation['status'],
+    author: 'admin' as Interpretation['author'],
+    source_message: null,
   },
 ];
 

@@ -13,6 +13,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 import { AdminPage } from './admin-page';
 import { plain } from './plain';
 import { CitedArticlesComponent } from './cited-articles.component';
+import { ProposeDraftComponent } from './propose-draft.component';
 
 export type GapReason = NonNullable<AdminQuestionsListRequestParams['reason']>;
 export const GAP_REASONS: GapReason[] = ['not_covered', 'feedback'];
@@ -37,7 +38,7 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
 @Component({
   selector: 'app-admin-questions',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent, CitedArticlesComponent],
+  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <div class="admin-toolbar">
@@ -78,6 +79,7 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
             <p-button class="interpret" size="small" severity="secondary" [outlined]="true" icon="pi pi-book" [label]="'admin.questions.interpret' | transloco" (onClick)="interpret(q)" />
           }
         </div>
+        @if (q.question) { <app-propose-draft [question]="q.id" /> }
       </article>
     } @empty {
       <app-empty-state icon="pi-check-circle" tone="gray" [title]="'admin.questions.none' | transloco" />
