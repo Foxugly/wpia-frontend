@@ -340,6 +340,11 @@
       }
     },
     "filter": "Filtrar la lista",
-    "empty": "Sin resultados"
+    "empty": "Sin resultados",
+    "cited": {
+      "title": "Artículos citados:",
+      "interpret": "Escribir una interpretación de este artículo",
+      "gone": "Este artículo ya no existe"
+    }
   }
 }

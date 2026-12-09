@@ -17,6 +17,16 @@ const TITLE_MAX = 200;
 
 const short = (text: string): string => (text.length > 80 ? `${text.slice(0, 79)}…` : text);
 
+/** The node of that key, at any depth. */
+export function findNode<T>(nodes: TreeNode<T>[], key: string): TreeNode<T> | null {
+  for (const node of nodes) {
+    if (node.key === key) return node;
+    const below = findNode(node.children ?? [], key);
+    if (below) return below;
+  }
+  return null;
+}
+
 /**
  * The articles of a version as a tree, by their parents, in the rulebook's order. A root in a
  * section (an appendix) sits under a node of that section, which cannot be picked.
@@ -58,7 +68,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <form class="admin-form" (ngSubmit)="submit()">
       <h2>{{ (editing() ? 'common.edit' : 'common.add') | transloco }}</h2>
-      @if (fromQuestion()) { <p-message class="from-question" severity="info" [text]="'admin.interpretations.from_question' | transloco" /> }
+      @if (fromQuestion() || fromReport()) { <p-message class="from-question" severity="info" [text]="'admin.interpretations.from_question' | transloco" /> }
       @if (editing(); as e) {
         <span class="muted">{{ e.version }} · {{ e.article_number }}</span>
       } @else {
@@ -132,21 +142,31 @@ export class InterpretationsComponent extends AdminPage {
   private readonly route = inject(ActivatedRoute);
   /** The « Questions à traiter » row this form started from: saving marks it handled. */
   protected readonly fromQuestion = signal<number | null>(null);
+  /** The « Signalements » report this form started from: saving marks it handled. */
+  protected readonly fromReport = signal<number | null>(null);
+  /** The article to start on (from a citation), picked once its version is loaded. */
+  private start: number | null = null;
 
   constructor() {
     super();
     const params = this.route.snapshot.queryParamMap;
     const question = Number(params.get('question'));
+    const report = Number(params.get('feedback'));
     const asked = (params.get('text') ?? '').trim();
-    if (question > 0 && asked) {
-      this.fromQuestion.set(question);
+    const version = Number(params.get('version'));
+    const article = Number(params.get('article'));
+    if (article > 0) this.start = article;
+    if (question > 0) this.fromQuestion.set(question);
+    if (report > 0) this.fromReport.set(report);
+    if (asked) {
       this.title = asked.length > TITLE_MAX ? `${asked.slice(0, TITLE_MAX - 1)}…` : asked;
       this.text = asked;
     }
     this.fetch(1);
     this.load(this.rules.rulesList(), (list) => {
       this.versions.set(list);
-      if (list.length) this.pick(list[0].id);
+      const first = list.find((v) => v.id === version) ?? list[0];
+      if (first) this.pick(first.id);
     });
   }
 
@@ -155,7 +175,11 @@ export class InterpretationsComponent extends AdminPage {
     this.articles.set([]);
     this.picked.set(null);
     this.load(this.rules.rulesRetrieve({ id }), (v) => {
-      if (this.version() === id) this.articles.set(v.articles);
+      if (this.version() !== id) return;
+      this.articles.set(v.articles);
+      const start = this.start;
+      this.start = null;
+      if (start !== null) this.picked.set(findNode(this.tree(), String(start)));
     });
   }
 
@@ -179,11 +203,13 @@ export class InterpretationsComponent extends AdminPage {
       ? this.api.adminInterpretationsPartialUpdate({ id: editing.id, patchedInterpretation: body })
       : this.api.adminInterpretationsCreate({ interpretation: { ...body, article: article!.id } as Interpretation });
     const question = editing ? null : this.fromQuestion();
+    const report = editing ? null : this.fromReport();
     this.save(call, () => {
       this.edit(null);
       this.picked.set(null);
       this.fetch(1);
       if (question !== null) this.handled(question);
+      if (report !== null) this.reportHandled(report);
     });
   }
 
@@ -191,6 +217,13 @@ export class InterpretationsComponent extends AdminPage {
   private handled(question: number): void {
     this.fromQuestion.set(null);
     this.load(this.api.adminQuestionsPartialUpdate({ id: question, patchedQuestionGap: { handled: true } }), () => undefined);
+    void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+  }
+
+  /** The report is answered by the new interpretation. */
+  private reportHandled(report: number): void {
+    this.fromReport.set(null);
+    this.load(this.api.adminFeedbackPartialUpdate({ id: report, patchedAdminFeedback: { handled: true } }), () => undefined);
     void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 

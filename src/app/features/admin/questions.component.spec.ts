@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { InterpretationsComponent } from './interpretations.component';
+import { FeedbackComponent } from './feedback.component';
 import { QuestionsComponent } from './questions.component';
 
 const ADMIN = `${API}/api/v1/admin/`;
@@ -19,6 +20,10 @@ const GAP = {
   reasons: ['not_covered', 'feedback'],
   comment: 'Wrong',
   handled: false,
+  citations: [
+    { position: 1, label: 'WA 2.2', article: 50, version: 1 },
+    { position: 2, label: 'gone', article: null, version: null },
+  ],
 };
 
 async function setup(type: Type<unknown>, url = '/') {
@@ -129,5 +134,57 @@ describe('questions to handle', () => {
     t.http.expectOne(`${ADMIN}interpretations/?page=1`).flush(page([]));
     await t.flush();
     expect(t.router.url).toBe('/interpretations');
+  });
+});
+
+describe('interpreting an article an answer cited', () => {
+  const tree = () => {
+    window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+  };
+
+  it('offers each cited article from a question, and only those that still exist', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([GAP]));
+    await t.flush();
+    const cited = [...t.el.querySelectorAll<HTMLButtonElement>('.cited button')];
+    expect(cited.map((b) => [b.textContent!.trim(), b.disabled])).toEqual([['WA 2.2', false], ['gone', true]]);
+    const navigate = vi.spyOn(t.router, 'navigate').mockResolvedValue(true);
+    cited[0].click();
+    expect(navigate).toHaveBeenCalledWith(['..', 'interpretations'], expect.objectContaining({ queryParams: { question: '8', text: 'Who splashes?', version: '1', article: '50' } }));
+  });
+
+  it('offers each cited article from a report', async () => {
+    const t = await setup(FeedbackComponent);
+    const row = { id: 2, email: 'u@x.be', question: 'q?', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: GAP.citations };
+    t.http.expectOne((r) => r.url === `${ADMIN}feedback/`).flush(page([row]));
+    await t.flush();
+    const navigate = vi.spyOn(t.router, 'navigate').mockResolvedValue(true);
+    t.el.querySelector<HTMLButtonElement>('.cited button')!.click();
+    expect(navigate).toHaveBeenCalledWith(['..', 'interpretations'], expect.objectContaining({ queryParams: { feedback: '2', text: 'q?', version: '1', article: '50' } }));
+  });
+
+  it('starts the interpretation on the cited article, and handles the report once saved', async () => {
+    tree();
+    const t = await setup(InterpretationsComponent, '/interpretations?feedback=2&text=q%3F&version=2&article=50');
+    t.http.expectOne(`${ADMIN}interpretations/?page=1`).flush(page([]));
+    t.http.expectOne(`${API}/api/v1/rules/`).flush([
+      { id: 1, source: 'FRBN', edition: '2030', language: 'fr' },
+      { id: 2, source: 'WA', edition: '2030', language: 'en' },
+    ]);
+    t.http.expectOne(`${API}/api/v1/rules/2/`).flush({
+      articles: [
+        { id: 49, number: '2', title: 'FIELD', section: '', parent: null, text: '' },
+        { id: 50, number: '2.2', title: 'Size', section: '', parent: 49, text: '' },
+      ],
+    });
+    await t.flush();
+    expect(t.el.querySelector('.found')!.textContent).toContain('Size');
+    t.el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    const created = t.http.expectOne(`${ADMIN}interpretations/`);
+    expect(created.request.body).toEqual({ title: 'q?', text: 'q?', origin: '', article: 50 });
+    created.flush({ id: 3 });
+    await t.flush();
+    const handled = t.http.expectOne(`${ADMIN}feedback/2/`);
+    expect(handled.request.body).toEqual({ handled: true });
   });
 });
