@@ -31,7 +31,7 @@ import { apiErrorKey } from '../../shared/errors/api-errors';
             <button type="button" class="head" [attr.aria-expanded]="open() === r.id" (click)="open.set(open() === r.id ? null : r.id)">
               <i class="pi" [class.pi-chevron-down]="open() === r.id" [class.pi-chevron-right]="open() !== r.id" aria-hidden="true"></i>
               <strong>{{ 'admin.history.action.' + r.action | transloco }}</strong>
-              <span class="muted">{{ r.at | date: 'short' }} · {{ r.user ?? ('admin.history.nobody' | transloco) }}</span>
+              <span class="muted">{{ r.at | date: 'dd/MM/yyyy HH:mm' }} · {{ r.user ?? ('admin.history.nobody' | transloco) }}</span>
               @if (r.status === 'draft') { <p-tag severity="info" [value]="'admin.drafts.drafts' | transloco" /> }
             </button>
             @if (open() === r.id) {
