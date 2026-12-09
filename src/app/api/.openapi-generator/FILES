@@ -58,6 +58,7 @@ model/paginated-interpretation-list.ts
 model/paginated-question-cost-list.ts
 model/patched-account-patch.ts
 model/patched-admin-feedback.ts
+model/patched-article-included.ts
 model/patched-glossary.ts
 model/patched-interpretation.ts
 model/patched-plan.ts
@@ -76,6 +77,7 @@ model/rule-version.ts
 model/set-password.ts
 model/source.ts
 model/state-enum.ts
+model/sub-article.ts
 model/sums.ts
 model/token-refresh-response.ts
 model/token-response.ts

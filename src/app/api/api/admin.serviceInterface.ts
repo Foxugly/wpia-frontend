@@ -14,6 +14,7 @@ import { Observable }                                        from 'rxjs';
 import { AccountOut } from '../model/models';
 import { AdminFeedback } from '../model/models';
 import { AdminVersion } from '../model/models';
+import { ArticleDetail } from '../model/models';
 import { Glossary } from '../model/models';
 import { Interpretation } from '../model/models';
 import { Invite } from '../model/models';
@@ -24,6 +25,7 @@ import { PaginatedInterpretationList } from '../model/models';
 import { PaginatedQuestionCostList } from '../model/models';
 import { PatchedAccountPatch } from '../model/models';
 import { PatchedAdminFeedback } from '../model/models';
+import { PatchedArticleIncluded } from '../model/models';
 import { PatchedGlossary } from '../model/models';
 import { PatchedInterpretation } from '../model/models';
 import { PatchedPlan } from '../model/models';
@@ -37,6 +39,11 @@ import { UsageStats } from '../model/models';
 
 import { Configuration }                                     from '../configuration';
 
+
+export interface AdminArticlesPartialUpdateRequestParams {
+    id: number;
+    patchedArticleIncluded?: PatchedArticleIncluded;
+}
 
 export interface AdminFeedbackListRequestParams {
     page?: number;
@@ -173,6 +180,14 @@ export interface AdminVersionsUpdateRequestParams {
 export interface AdminServiceInterface {
     defaultHeaders: HttpHeaders;
     configuration: Configuration;
+
+    /**
+     * 
+     * 
+     * @endpoint patch /api/v1/admin/articles/{id}/
+* @param requestParameters
+     */
+    adminArticlesPartialUpdate(requestParameters: AdminArticlesPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<ArticleDetail>;
 
     /**
      * 

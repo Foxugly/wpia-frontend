@@ -3,6 +3,37 @@ info:
   title: WPIA API
   version: 1.0.0
 paths:
+  /api/v1/admin/articles/{id}/:
+    patch:
+      operationId: admin_articles_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedArticleIncluded'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedArticleIncluded'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedArticleIncluded'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleDetail'
+          description: ''
   /api/v1/admin/feedback/:
     get:
       operationId: admin_feedback_list
@@ -1576,6 +1607,9 @@ components:
         text:
           type: string
           readOnly: true
+        included:
+          type: boolean
+          readOnly: true
         version:
           allOf:
           - $ref: '#/components/schemas/RuleVersion'
@@ -1585,8 +1619,15 @@ components:
           items:
             $ref: '#/components/schemas/InterpretationOut'
           readOnly: true
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubArticle'
+          readOnly: true
       required:
+      - children
       - id
+      - included
       - interpretations
       - number
       - parent
@@ -2134,6 +2175,11 @@ components:
           type: string
           format: date-time
           readOnly: true
+    PatchedArticleIncluded:
+      type: object
+      properties:
+        included:
+          type: boolean
     PatchedGlossary:
       type: object
       properties:
@@ -2542,6 +2588,30 @@ components:
         * `importing` - importing
         * `ready` - ready
         * `failed` - failed
+    SubArticle:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        included:
+          type: boolean
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - included
+      - number
+      - text
+      - title
     TokenRefreshResponse:
       type: object
       properties:

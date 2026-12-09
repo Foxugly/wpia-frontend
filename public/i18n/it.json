@@ -182,7 +182,11 @@
     "untitled": "Senza titolo",
     "old_version": "Questo articolo non è più in vigore.",
     "parent": "Articolo superiore",
-    "interpretations": "Interpretazioni"
+    "interpretations": "Interpretazioni",
+    "sub_articles": "Sottoarticoli",
+    "split": "Separa",
+    "include": "Includi",
+    "sub_articles_help": "Un sottoarticolo incluso viene letto, cercato e citato con questo articolo. La modifica vale subito per l'assistente."
   },
   "admin": {
     "nav": {

@@ -23,6 +23,8 @@ import { AdminFeedback } from '../model/admin-feedback';
 // @ts-ignore
 import { AdminVersion } from '../model/admin-version';
 // @ts-ignore
+import { ArticleDetail } from '../model/article-detail';
+// @ts-ignore
 import { Glossary } from '../model/glossary';
 // @ts-ignore
 import { Interpretation } from '../model/interpretation';
@@ -42,6 +44,8 @@ import { PaginatedQuestionCostList } from '../model/paginated-question-cost-list
 import { PatchedAccountPatch } from '../model/patched-account-patch';
 // @ts-ignore
 import { PatchedAdminFeedback } from '../model/patched-admin-feedback';
+// @ts-ignore
+import { PatchedArticleIncluded } from '../model/patched-article-included';
 // @ts-ignore
 import { PatchedGlossary } from '../model/patched-glossary';
 // @ts-ignore
@@ -67,6 +71,7 @@ import { Configuration }                                     from '../configurat
 import { BaseService } from '../api.base.service';
 import {
     AdminServiceInterface,
+    AdminArticlesPartialUpdateRequestParams,
     AdminFeedbackListRequestParams,
     AdminFeedbackPartialUpdateRequestParams,
     AdminGlossaryCreateRequestParams,
@@ -106,6 +111,78 @@ export class AdminService extends BaseService implements AdminServiceInterface {
 
     constructor(protected httpClient: HttpClient, @Optional() @Inject(BASE_PATH) basePath: string|string[], @Optional() configuration?: Configuration) {
         super(basePath, configuration);
+    }
+
+    /**
+     * @endpoint patch /api/v1/admin/articles/{id}/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public adminArticlesPartialUpdate(requestParameters: AdminArticlesPartialUpdateRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ArticleDetail>;
+    public adminArticlesPartialUpdate(requestParameters: AdminArticlesPartialUpdateRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ArticleDetail>>;
+    public adminArticlesPartialUpdate(requestParameters: AdminArticlesPartialUpdateRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ArticleDetail>>;
+    public adminArticlesPartialUpdate(requestParameters: AdminArticlesPartialUpdateRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const id = requestParameters?.id;
+        if (id === null || id === undefined) {
+            throw new Error('Required parameter id was null or undefined when calling adminArticlesPartialUpdate.');
+        }
+        const patchedArticleIncluded = requestParameters?.patchedArticleIncluded;
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json',
+            'application/x-www-form-urlencoded',
+            'multipart/form-data'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/admin/articles/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: undefined})}/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ArticleDetail>('patch', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: patchedArticleIncluded,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
     }
 
     /**
