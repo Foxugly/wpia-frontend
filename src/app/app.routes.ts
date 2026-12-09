@@ -67,6 +67,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/admin/plans.component').then((m) => m.PlansComponent),
             data: { titleKey: 'admin.nav.plans' },
           },
+          {
+            path: 'costs',
+            loadComponent: () => import('./features/admin/costs.component').then((m) => m.CostsComponent),
+            data: { titleKey: 'admin.nav.costs' },
+          },
         ],
       },
       {

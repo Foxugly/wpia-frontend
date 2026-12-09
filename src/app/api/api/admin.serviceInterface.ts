@@ -21,6 +21,7 @@ import { LanguageEnum } from '../model/models';
 import { PaginatedAccountOutList } from '../model/models';
 import { PaginatedAdminFeedbackList } from '../model/models';
 import { PaginatedInterpretationList } from '../model/models';
+import { PaginatedQuestionCostList } from '../model/models';
 import { PatchedAccountPatch } from '../model/models';
 import { PatchedAdminFeedback } from '../model/models';
 import { PatchedGlossary } from '../model/models';
@@ -31,6 +32,7 @@ import { PatchedVersionPatch } from '../model/models';
 import { Plan } from '../model/models';
 import { Preview } from '../model/models';
 import { Source } from '../model/models';
+import { UsageStats } from '../model/models';
 
 
 import { Configuration }                                     from '../configuration';
@@ -109,6 +111,15 @@ export interface AdminSourcesCreateRequestParams {
 export interface AdminSourcesPartialUpdateRequestParams {
     id: number;
     patchedSource?: PatchedSource;
+}
+
+export interface AdminUsageQuestionsListRequestParams {
+    page?: number;
+    pageSize?: number;
+}
+
+export interface AdminUsageRetrieveRequestParams {
+    days?: number;
 }
 
 export interface AdminUsersInviteRequestParams {
@@ -313,6 +324,22 @@ export interface AdminServiceInterface {
 * @param requestParameters
      */
     adminSourcesPartialUpdate(requestParameters: AdminSourcesPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<Source>;
+
+    /**
+     * 
+     * The questions asked, newest first, with what answering each one cost.
+     * @endpoint get /api/v1/admin/usage/questions/
+* @param requestParameters
+     */
+    adminUsageQuestionsList(requestParameters: AdminUsageQuestionsListRequestParams, extraHttpRequestParams?: any): Observable<PaginatedQuestionCostList>;
+
+    /**
+     * 
+     * 
+     * @endpoint get /api/v1/admin/usage/
+* @param requestParameters
+     */
+    adminUsageRetrieve(requestParameters: AdminUsageRetrieveRequestParams, extraHttpRequestParams?: any): Observable<UsageStats>;
 
     /**
      * 

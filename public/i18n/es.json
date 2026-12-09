@@ -187,7 +187,8 @@
       "glossary": "Glosario",
       "feedback": "Notificaciones",
       "users": "Usuarios",
-      "plans": "Planes"
+      "plans": "Planes",
+      "costs": "Costes"
     },
     "delete_confirm": "¿Eliminar definitivamente?",
     "language": "Idioma",
@@ -253,6 +254,28 @@
       "default": "por defecto",
       "make_default": "Por defecto",
       "help": "El plan por defecto se aplica a las cuentas nuevas y a aquellas cuyo plan ha terminado. Campo vacío = ilimitado."
+    },
+    "costs": {
+      "days": "{{n}} días",
+      "help": "Precios de catálogo en dólares EE. UU. (sin cuotas gratuitas), calculados en cada llamada.",
+      "questions": "Preguntas",
+      "input": "Tokens de entrada",
+      "output": "Tokens de salida",
+      "cache": "Tokens de caché",
+      "cost": "Coste",
+      "per_question": "Por pregunta",
+      "by_day": "Por día",
+      "by_user": "Por cuenta",
+      "by_model": "Por modelo",
+      "day": "Día",
+      "account": "Cuenta",
+      "kind": "Tipo",
+      "model": "Modelo",
+      "calls": "Llamadas",
+      "recent": "Preguntas",
+      "date": "Fecha",
+      "question": "Pregunta",
+      "deleted": "(cuenta eliminada)"
     }
   }
 }

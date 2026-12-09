@@ -187,7 +187,8 @@
       "glossary": "Glossary",
       "feedback": "Reports",
       "users": "Users",
-      "plans": "Plans"
+      "plans": "Plans",
+      "costs": "Costs"
     },
     "delete_confirm": "Delete permanently?",
     "language": "Language",
@@ -253,6 +254,28 @@
       "default": "default",
       "make_default": "Make default",
       "help": "The default plan applies to new accounts and to those whose plan has ended. Empty = unlimited."
+    },
+    "costs": {
+      "days": "{{n}} days",
+      "help": "List prices in US dollars (free tiers ignored), computed at each call.",
+      "questions": "Questions",
+      "input": "Input tokens",
+      "output": "Output tokens",
+      "cache": "Cache tokens",
+      "cost": "Cost",
+      "per_question": "Per question",
+      "by_day": "Per day",
+      "by_user": "Per account",
+      "by_model": "Per model",
+      "day": "Day",
+      "account": "Account",
+      "kind": "Kind",
+      "model": "Model",
+      "calls": "Calls",
+      "recent": "Questions",
+      "date": "Date",
+      "question": "Question",
+      "deleted": "(deleted account)"
     }
   }
 }
