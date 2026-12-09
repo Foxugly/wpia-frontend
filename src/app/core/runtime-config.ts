@@ -12,7 +12,7 @@ declare global {
   interface Window {
     /** Injected by the deploy (SSM) before bootstrap; absent in dev. */
     __WPIA__?: Partial<AppRuntimeConfig>;
-    __FLASHCARDS_VERSION?: string;
+    __WPIA_VERSION?: string;
   }
 }
 

@@ -3,9 +3,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 const BUILD_VERSION = '0.1.0';
 
-/** Runtime version injected via SSM (window.__FLASHCARDS_VERSION), else build-time. */
+/** Runtime version injected via SSM (window.__WPIA_VERSION), else build-time. */
 function resolveVersion(): string {
-  const injected = typeof window !== 'undefined' ? window.__FLASHCARDS_VERSION : undefined;
+  const injected = typeof window !== 'undefined' ? window.__WPIA_VERSION : undefined;
   return injected || BUILD_VERSION;
 }
 
