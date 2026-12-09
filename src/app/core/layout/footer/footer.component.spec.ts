@@ -6,7 +6,7 @@ import { FooterComponent } from './footer.component';
 
 describe('FooterComponent version', () => {
   afterEach(() => {
-    delete window.__FLASHCARDS_VERSION;
+    delete window.__WPIA_VERSION;
   });
 
   function render(): string {
@@ -16,8 +16,8 @@ describe('FooterComponent version', () => {
     return TestBed.createComponent(FooterComponent).componentInstance.version;
   }
 
-  it('shows window.__FLASHCARDS_VERSION when set', () => {
-    window.__FLASHCARDS_VERSION = 'abc1234 (2026-11-21)';
+  it('shows window.__WPIA_VERSION when set', () => {
+    window.__WPIA_VERSION = 'abc1234 (2026-11-21)';
     expect(render()).toBe('abc1234 (2026-11-21)');
   });
 
