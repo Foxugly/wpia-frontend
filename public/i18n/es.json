@@ -126,7 +126,8 @@
     "carry_wrong_version": "Elige artículos de la edición en vigor.",
     "draft_without_article": "Ningún artículo al que vincular la interpretación: cita al menos un artículo en tu corrección.",
     "interpretation_not_draft": "Esta interpretación ya no es un borrador.",
-    "interpretation_not_validated": "Solo una interpretación validada puede traducirse."
+    "interpretation_not_validated": "Solo una interpretación validada puede traducirse.",
+    "question_gone": "La pregunta de esta respuesta ya no existe."
   },
   "account": {
     "first_name": "Nombre",
@@ -374,7 +375,8 @@
         "embed_document": "Indexación (Voyage)",
         "draft": "Borrador de interpretación (Claude)",
         "carry": "Actualización de interpretación (Claude)",
-        "translate": "Traducción de interpretación (Claude)"
+        "translate": "Traducción de interpretación (Claude)",
+        "replay": "Pregunta repetida (Claude)"
       }
     },
     "filter": "Filtrar la lista",
@@ -471,6 +473,22 @@
       "stale_filter": "Traducciones por revisar",
       "repropose": "Volver a proponer la traducción (Claude)",
       "group": "Idiomas: ✓ validada, ✎ borrador, ⚠ por revisar"
+    },
+    "replay": {
+      "title": "Pregunta repetida",
+      "start": "Repetir la pregunta",
+      "running": "El asistente está respondiendo…",
+      "offer": "Esta interpretación corrige una respuesta: repita la pregunta para comprobar la nueva respuesta.",
+      "before": "Respuesta dada",
+      "after": "Nueva respuesta",
+      "not_covered": "No cubierta por el reglamento.",
+      "again": "Repetir otra vez",
+      "expected": "Artículos esperados",
+      "expected_help": "frbn: 5.2, 5.3; world-aquatics: 5.2 (vacío: fuera del reglamento)",
+      "bad_expected": "Escriba « fuente: números » separados por « ; », por ejemplo « frbn: 5.2, 5.3 ».",
+      "language": "Idioma de la pregunta",
+      "add": "Añadir al conjunto de prueba",
+      "added": "Añadida al conjunto de prueba (run_eval --from-db)."
     }
   }
 }

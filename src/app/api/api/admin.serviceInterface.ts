@@ -19,6 +19,7 @@ import { Carry } from '../model/models';
 import { CarryDraft } from '../model/models';
 import { CarryProposal } from '../model/models';
 import { DraftRequest } from '../model/models';
+import { EvalCase } from '../model/models';
 import { Glossary } from '../model/models';
 import { Interpretation } from '../model/models';
 import { InterpretationSummary } from '../model/models';
@@ -26,6 +27,7 @@ import { Invite } from '../model/models';
 import { LanguageEnum } from '../model/models';
 import { PaginatedAccountOutList } from '../model/models';
 import { PaginatedAdminFeedbackList } from '../model/models';
+import { PaginatedEvalCaseList } from '../model/models';
 import { PaginatedInterpretationList } from '../model/models';
 import { PaginatedQuestionCostList } from '../model/models';
 import { PaginatedQuestionGapList } from '../model/models';
@@ -41,6 +43,8 @@ import { PatchedVersionPatch } from '../model/models';
 import { Plan } from '../model/models';
 import { Preview } from '../model/models';
 import { QuestionGap } from '../model/models';
+import { Replay } from '../model/models';
+import { ReplayRequest } from '../model/models';
 import { Revision } from '../model/models';
 import { Source } from '../model/models';
 import { TranslateRequest } from '../model/models';
@@ -54,6 +58,19 @@ import { Configuration }                                     from '../configurat
 export interface AdminArticlesPartialUpdateRequestParams {
     id: number;
     patchedArticleIncluded?: PatchedArticleIncluded;
+}
+
+export interface AdminEvalCasesCreateRequestParams {
+    evalCase: EvalCase;
+}
+
+export interface AdminEvalCasesDestroyRequestParams {
+    id: number;
+}
+
+export interface AdminEvalCasesListRequestParams {
+    page?: number;
+    pageSize?: number;
 }
 
 export interface AdminFeedbackListRequestParams {
@@ -177,6 +194,10 @@ export interface AdminQuestionsPartialUpdateRequestParams {
     patchedQuestionGap?: PatchedQuestionGap;
 }
 
+export interface AdminReplayRequestParams {
+    replayRequest?: ReplayRequest;
+}
+
 export interface AdminSourcesCreateRequestParams {
     source: Source;
 }
@@ -256,6 +277,30 @@ export interface AdminServiceInterface {
 * @param requestParameters
      */
     adminArticlesPartialUpdate(requestParameters: AdminArticlesPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<ArticleDetail>;
+
+    /**
+     * 
+     * The questions added to the search regression set (&#x60;run_eval --from-db&#x60;).
+     * @endpoint post /api/v1/admin/eval-cases/
+* @param requestParameters
+     */
+    adminEvalCasesCreate(requestParameters: AdminEvalCasesCreateRequestParams, extraHttpRequestParams?: any): Observable<EvalCase>;
+
+    /**
+     * 
+     * 
+     * @endpoint delete /api/v1/admin/eval-cases/{id}/
+* @param requestParameters
+     */
+    adminEvalCasesDestroy(requestParameters: AdminEvalCasesDestroyRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * The questions added to the search regression set (&#x60;run_eval --from-db&#x60;).
+     * @endpoint get /api/v1/admin/eval-cases/
+* @param requestParameters
+     */
+    adminEvalCasesList(requestParameters: AdminEvalCasesListRequestParams, extraHttpRequestParams?: any): Observable<PaginatedEvalCaseList>;
 
     /**
      * 
@@ -477,6 +522,14 @@ export interface AdminServiceInterface {
 * @param requestParameters
      */
     adminQuestionsPartialUpdate(requestParameters: AdminQuestionsPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<QuestionGap>;
+
+    /**
+     * 
+     * The question of this answer asked again, as a real answer is made (search, the rules in force and their interpretations, the same prompt), but never reusing a stored answer, saving nothing and using no one\&#39;s quota; billed as &#x60;replay&#x60;. Waits for the whole answer. question_gone, ai_unavailable, ai_refused, ai_bad_output, ai_not_configured.
+     * @endpoint post /api/v1/admin/replay/
+* @param requestParameters
+     */
+    adminReplay(requestParameters: AdminReplayRequestParams, extraHttpRequestParams?: any): Observable<Replay>;
 
     /**
      * 

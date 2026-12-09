@@ -126,7 +126,8 @@
     "carry_wrong_version": "Scegli articoli dell'edizione in vigore.",
     "draft_without_article": "Nessun articolo a cui collegare l'interpretazione: cita almeno un articolo nella tua correzione.",
     "interpretation_not_draft": "Questa interpretazione non è più una bozza.",
-    "interpretation_not_validated": "Solo un'interpretazione convalidata può essere tradotta."
+    "interpretation_not_validated": "Solo un'interpretazione convalidata può essere tradotta.",
+    "question_gone": "La domanda di questa risposta non esiste più."
   },
   "account": {
     "first_name": "Nome",
@@ -374,7 +375,8 @@
         "embed_document": "Indicizzazione (Voyage)",
         "draft": "Bozza di interpretazione (Claude)",
         "carry": "Aggiornamento di un'interpretazione (Claude)",
-        "translate": "Traduzione di un'interpretazione (Claude)"
+        "translate": "Traduzione di un'interpretazione (Claude)",
+        "replay": "Domanda riproposta (Claude)"
       }
     },
     "filter": "Filtra l'elenco",
@@ -471,6 +473,22 @@
       "stale_filter": "Traduzioni da rivedere",
       "repropose": "Riproporre la traduzione (Claude)",
       "group": "Lingue: ✓ convalidata, ✎ bozza, ⚠ da rivedere"
+    },
+    "replay": {
+      "title": "Domanda riproposta",
+      "start": "Riproporre la domanda",
+      "running": "L'assistente sta rispondendo…",
+      "offer": "Questa interpretazione corregge una risposta: riproponete la domanda per verificare la nuova risposta.",
+      "before": "Risposta data",
+      "after": "Nuova risposta",
+      "not_covered": "Non coperta dal regolamento.",
+      "again": "Riproporre ancora",
+      "expected": "Articoli attesi",
+      "expected_help": "frbn: 5.2, 5.3; world-aquatics: 5.2 (vuoto: fuori regolamento)",
+      "bad_expected": "Scrivete « fonte: numeri » separati da « ; », per esempio « frbn: 5.2, 5.3 ».",
+      "language": "Lingua della domanda",
+      "add": "Aggiungere al set di test",
+      "added": "Aggiunta al set di test (run_eval --from-db)."
     }
   }
 }

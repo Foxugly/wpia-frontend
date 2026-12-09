@@ -14,6 +14,7 @@ import { AdminPage } from './admin-page';
 import { plain } from './plain';
 import { CitedArticlesComponent } from './cited-articles.component';
 import { ProposeDraftComponent } from './propose-draft.component';
+import { ReplayComponent } from './replay.component';
 
 export type GapReason = NonNullable<AdminQuestionsListRequestParams['reason']>;
 export const GAP_REASONS: GapReason[] = ['not_covered', 'feedback'];
@@ -38,9 +39,18 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
 @Component({
   selector: 'app-admin-questions',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent],
+  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+    @if (replaying(); as id) {
+      <article class="card replay-card">
+        <div class="admin-row">
+          <strong>{{ 'admin.replay.title' | transloco }}</strong>
+          <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [ariaLabel]="'common.cancel' | transloco" (onClick)="replaying.set(null)" />
+        </div>
+        <app-replay [question]="id" [autostart]="true" />
+      </article>
+    }
     <div class="admin-toolbar">
       <div class="admin-filters">
         <select class="reason-filter" name="reason" [(ngModel)]="reason" (ngModelChange)="fetch(1)" [attr.aria-label]="'admin.questions.reason' | transloco">
@@ -79,7 +89,10 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
             <p-button class="interpret" size="small" severity="secondary" [outlined]="true" icon="pi pi-book" [label]="'admin.questions.interpret' | transloco" (onClick)="interpret(q)" />
           }
         </div>
-        @if (q.question) { <app-propose-draft [question]="q.id" /> }
+        @if (q.question) {
+          <app-propose-draft [question]="q.id" />
+          <app-replay [question]="q.id" />
+        }
       </article>
     } @empty {
       <app-empty-state icon="pi-check-circle" tone="gray" [title]="'admin.questions.none' | transloco" />
@@ -103,9 +116,13 @@ export class QuestionsComponent extends AdminPage {
   protected handled: 'true' | 'false' | '' = 'false';
   protected days = '';
   protected page = 1;
+  /** The answer replayed on arrival (`?replay=`: an interpretation drafted from it was just validated). */
+  protected readonly replaying = signal<number | null>(null);
 
   constructor() {
     super();
+    const replay = Number(this.route.snapshot.queryParamMap.get('replay'));
+    if (replay > 0) this.replaying.set(replay);
     this.fetch(1);
   }
 
