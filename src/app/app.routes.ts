@@ -58,6 +58,11 @@ export const routes: Routes = [
             data: { titleKey: 'admin.nav.feedback' },
           },
           {
+            path: 'questions',
+            loadComponent: () => import('./features/admin/questions.component').then((m) => m.QuestionsComponent),
+            data: { titleKey: 'admin.nav.questions' },
+          },
+          {
             path: 'users',
             loadComponent: () => import('./features/admin/users.component').then((m) => m.UsersComponent),
             data: { titleKey: 'admin.nav.users' },
