@@ -31,6 +31,7 @@ model/article-link.ts
 model/article.ts
 model/ask.ts
 model/citation.ts
+model/cited.ts
 model/conversation-detail.ts
 model/conversation.ts
 model/delete-account.ts

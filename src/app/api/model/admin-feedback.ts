@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { Cited } from './cited';
 
 
 export interface AdminFeedback { 
@@ -20,5 +21,6 @@ export interface AdminFeedback {
     readonly comment: string;
     handled?: boolean;
     readonly created_at: string;
+    readonly citations: Array<Cited>;
 }
 
