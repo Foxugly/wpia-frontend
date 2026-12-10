@@ -592,16 +592,39 @@ describe('administration', () => {
     expect(t.$('form.import')).toBeNull();
   });
 
-  it('adds a source from its dialog', async () => {
+  it('adds a source from the import dialog, then goes back to it', async () => {
     const t = await setup(VersionsComponent);
     await t.answer('/admin/versions/', []);
-    await t.answer('/admin/sources/', []);
+    await t.answer('/admin/sources/', [{ id: 3, name: 'WA' }]);
+    // Not in the toolbar: next to the « Source » list of the import.
+    expect(t.$('.add-source')).toBeNull();
+    await t.click('.add button');
+    const input = t.$<HTMLInputElement>('p-fileupload input[type=file]')!;
+    Object.defineProperty(input, 'files', { value: [new File(['x'], 'a.md')] });
+    input.dispatchEvent(new Event('change'));
     await t.click('.add-source button');
+    expect(t.$('form.import')).toBeNull();
     t.type('#s-name', 'FRBN');
     t.type('#s-slug', 'frbn');
     t.submit('form.source');
     const req = t.http.expectOne(`${ADMIN}sources/`);
     expect(req.request.body).toEqual({ name: 'FRBN', slug: 'frbn', priority: 0 });
+    req.flush({ id: 4, name: 'FRBN', slug: 'frbn', priority: 0 });
+    await t.answer('/admin/sources/', [{ id: 3, name: 'WA' }, { id: 4, name: 'FRBN' }]);
+    // Back on the import: the new source picked, the file still chosen.
+    expect(t.$('form.import')).not.toBeNull();
+    expect(t.$<HTMLSelectElement>('#v-source')!.selectedOptions[0].textContent).toContain('FRBN');
+    expect(t.$('p-fileupload')!.textContent).toContain('a.md');
+  });
+
+  it('cancelling a new source goes back to the import', async () => {
+    const t = await setup(VersionsComponent);
+    await t.answer('/admin/versions/', []);
+    await t.answer('/admin/sources/', [{ id: 3, name: 'WA' }]);
+    await t.click('.add button');
+    await t.click('.add-source button');
+    await t.click('form.source .cancel button');
+    expect(t.$('form.import')).not.toBeNull();
   });
 
   it('filters the versions', async () => {

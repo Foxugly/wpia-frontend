@@ -64,7 +64,6 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
         <p-button severity="secondary" [text]="true" icon="pi pi-refresh" [ariaLabel]="'admin.refresh' | transloco" [title]="'admin.refresh' | transloco" (onClick)="fetch()" />
       </div>
       <div class="admin-row">
-        <p-button class="add-source" severity="secondary" [outlined]="true" icon="pi pi-plus" [label]="'admin.versions.new_source' | transloco" (onClick)="openSource()" />
         <p-button class="add" icon="pi pi-plus" [label]="'common.add' | transloco" (onClick)="openImport()" />
       </div>
     </div>
@@ -126,11 +125,14 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
         @case ('import') {
           <form class="dialog-form import" (ngSubmit)="import()">
             <span class="field-label" id="v-file-label">{{ 'admin.versions.file' | transloco }}</span>
-            <p-fileupload class="file" mode="basic" accept=".md,.txt,.pdf" [customUpload]="true" [auto]="false" chooseIcon="pi pi-file" uploadIcon="pi pi-file" [chooseLabel]="'admin.versions.choose' | transloco" [chooseButtonProps]="{ severity: 'secondary', outlined: true }" (onSelect)="choose($event.currentFiles)" />
+            <p-fileupload class="file" mode="basic" accept=".md,.txt,.pdf" [customUpload]="true" [auto]="false" chooseIcon="pi pi-file" uploadIcon="pi pi-file" [chooseLabel]="'admin.versions.choose' | transloco" [chooseButtonProps]="{ severity: 'secondary', outlined: true }" [files]="chosen()" (onSelect)="choose($event.currentFiles)" />
             <label for="v-source">{{ 'admin.versions.source' | transloco }}</label>
-            <select id="v-source" name="source" [(ngModel)]="source">
-              @for (s of sources(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
-            </select>
+            <div class="source-row">
+              <select id="v-source" name="source" [(ngModel)]="source">
+                @for (s of sources(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
+              </select>
+              <p-button class="add-source" severity="secondary" [outlined]="true" icon="pi pi-plus" [ariaLabel]="'admin.versions.new_source' | transloco" [title]="'admin.versions.new_source' | transloco" (onClick)="openSource()" />
+            </div>
             <label for="v-language">{{ 'admin.language' | transloco }}</label>
             <select id="v-language" name="language" [(ngModel)]="language">
               @for (l of languages; track l) { <option [value]="l">{{ l }}</option> }
@@ -181,7 +183,7 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
             <label for="s-priority">{{ 'admin.versions.priority' | transloco }}</label>
             <input pInputText id="s-priority" name="priority" type="number" min="0" [(ngModel)]="priority" />
             <div class="dialog-actions">
-              <p-button severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="dialog.set(null)" />
+              <p-button class="cancel" severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="show('import')" />
               <p-button type="submit" icon="pi pi-plus" [label]="'common.add' | transloco" [loading]="busy()" />
             </div>
           </form>
@@ -208,6 +210,11 @@ export class VersionsComponent extends AdminPage {
   protected readonly shown = computed(() => filterVersions(this.versions(), this.filter()));
   protected readonly preview = signal<Preview | null>(null);
   protected readonly file = signal<File | null>(null);
+  /** The file chosen, shown again by the import dialog when back from a new source. */
+  protected readonly chosen = computed(() => {
+    const file = this.file();
+    return file ? [file] : [];
+  });
   /** Which dialog is open. */
   protected readonly dialog = signal<'import' | 'edit' | 'source' | null>(null);
   protected readonly editing = signal<AdminVersion | null>(null);
@@ -321,6 +328,7 @@ export class VersionsComponent extends AdminPage {
     );
   }
 
+  /** From the import dialog, which it goes back to (the file and fields kept). */
   protected openSource(): void {
     this.name = this.slug = '';
     this.priority = 0;
@@ -330,13 +338,14 @@ export class VersionsComponent extends AdminPage {
   protected addSource(): void {
     const source = { name: this.name.trim(), slug: this.slug.trim(), priority: this.priority };
     if (!source.name || !source.slug) return;
-    this.save(this.api.adminSourcesCreate({ source: source as Source }), () => {
-      this.dialog.set(null);
+    this.save(this.api.adminSourcesCreate({ source: source as Source }), (created) => {
+      this.source = created.id;
       this.fetchSources();
+      this.show('import');
     });
   }
 
-  private show(dialog: 'import' | 'edit' | 'source'): void {
+  protected show(dialog: 'import' | 'edit' | 'source'): void {
     this.errorKey.set(null);
     this.dialog.set(dialog);
   }
