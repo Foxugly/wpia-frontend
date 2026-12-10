@@ -43,6 +43,7 @@ import { PatchedVersionPatch } from '../model/models';
 import { Plan } from '../model/models';
 import { Preview } from '../model/models';
 import { QuestionGap } from '../model/models';
+import { RelatedReplays } from '../model/models';
 import { Replay } from '../model/models';
 import { ReplayRequest } from '../model/models';
 import { Revision } from '../model/models';
@@ -150,6 +151,10 @@ export interface AdminInterpretationsPartialUpdateRequestParams {
     patchedInterpretation?: PatchedInterpretation;
 }
 
+export interface AdminInterpretationsReplaysRequestParams {
+    id: number;
+}
+
 export interface AdminInterpretationsRetrieveRequestParams {
     id: number;
 }
@@ -186,7 +191,7 @@ export interface AdminQuestionsListRequestParams {
     handled?: boolean;
     page?: number;
     pageSize?: number;
-    reason?: 'feedback' | 'not_covered';
+    reason?: 'citation_unread' | 'feedback' | 'not_covered';
 }
 
 export interface AdminQuestionsPartialUpdateRequestParams {
@@ -439,6 +444,14 @@ export interface AdminServiceInterface {
 
     /**
      * 
+     * The flagged answers (not covered or reported) this validated interpretation answers, newest first: the open ones citing one of its rules (any edition or language of its source, or a point included in it), it or one of its translations, and the ones it was drafted from, even handled. Each is to replay with &#x60;admin/replay/&#x60;, one after the other; the cost is estimated from the last replays. 409 interpretation_not_validated.
+     * @endpoint get /api/v1/admin/interpretations/{id}/replays/
+* @param requestParameters
+     */
+    adminInterpretationsReplays(requestParameters: AdminInterpretationsReplaysRequestParams, extraHttpRequestParams?: any): Observable<RelatedReplays>;
+
+    /**
+     * 
      * 
      * @endpoint get /api/v1/admin/interpretations/{id}/
 * @param requestParameters
@@ -509,7 +522,7 @@ export interface AdminServiceInterface {
 
     /**
      * 
-     * The answers not covered or reported, newest first.
+     * The answers not covered, reported or naming unread articles, newest first.
      * @endpoint get /api/v1/admin/questions/
 * @param requestParameters
      */

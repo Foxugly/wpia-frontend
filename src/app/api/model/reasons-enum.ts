@@ -10,12 +10,14 @@
 
 
 /**
- * * `not_covered` - not_covered * `feedback` - feedback
+ * * `not_covered` - not_covered * `feedback` - feedback * `citation_unread` - citation_unread
  */
 export enum ReasonsEnum {
 
     NotCovered = 'not_covered',
 
-    Feedback = 'feedback'
+    Feedback = 'feedback',
+
+    CitationUnread = 'citation_unread'
 }
 

@@ -20,6 +20,7 @@ const GAP = {
   answer: 'Not covered.',
   reasons: ['not_covered', 'feedback'],
   comment: 'Wrong',
+  unread_citations: [],
   handled: false,
   citations: [
     { position: 1, label: 'WA 2.2', article: 50, version: 1 },
@@ -65,6 +66,18 @@ describe('questions to handle', () => {
     expect(card.textContent).toContain('Wrong');
     expect(card.textContent).toContain('Non couverte');
     expect(card.textContent).toContain('Signalée');
+  });
+
+  it('shows the articles an answer cited without reading them', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([{ ...GAP, reasons: ['citation_unread'], comment: null, unread_citations: ['21.3', 'Annex 3'] }]));
+    await t.flush();
+    const card = t.el.querySelector('.gap')!;
+    expect(card.textContent).toContain('Article non lu');
+    expect(card.querySelector('.unread-citations')!.textContent).toContain('Articles cités sans avoir été lus : 21.3, Annex 3');
+    expect(card.textContent).not.toContain('Signalée');
+    await t.pick('.reason-filter', 'citation_unread');
+    t.list().flush(page([]));
   });
 
   it('filters on the reason, the state and the period', async () => {
