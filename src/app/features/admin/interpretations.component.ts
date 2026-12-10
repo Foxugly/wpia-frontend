@@ -258,7 +258,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     @for (i of rows(); track i.id) {
       <article class="card" [class.card--done]="i.state === 'carried' || i.state === 'archived'">
         <div class="admin-row">
-          <span class="muted">{{ i.version_label }} · {{ numbers(i) }} {{ i.origin }}</span>
+          <span class="muted">{{ i.version_label }} · {{ numbers(i) }}@if (i.origin) { · <span class="origin">{{ 'admin.interpretations.origin_of' | transloco: { origin: i.origin } }}</span>}</span>
           @if (severity[i.state]; as sev) { <p-tag class="state" [severity]="sev" [value]="'admin.interpretations.state.' + i.state | transloco" /> }
           @if (i.status === 'draft') { <p-tag class="draft" severity="info" [value]="'admin.drafts.badge.' + i.author | transloco" /> }
           @if (i.translation_stale) { <p-tag class="stale" severity="warn" [value]="'admin.translations.stale' | transloco" /> }
@@ -406,7 +406,7 @@ export class InterpretationsComponent extends AdminPage {
       const first = list.find((v) => v.id === version) ?? list[0];
       if (first) this.pick(first.id);
     });
-    // Claude's draft (« Proposer une interprétation »): open in the form, to edit and validate.
+    // Claude's draft (« Faire rédiger par Claude »): open in the form, to edit and validate.
     if (drafted > 0) this.load(this.api.adminInterpretationsRetrieve({ id: drafted }), (draft) => this.edit(draft));
   }
 

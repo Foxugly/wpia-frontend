@@ -255,7 +255,7 @@
       "period": "Periodo",
       "all_time": "Da sempre",
       "last_days": "Ultimi {{days}} giorni",
-      "interpret": "Crea un'interpretazione",
+      "interpret": "Scrivi un'interpretazione",
       "none": "Nessuna domanda da trattare"
     },
     "glossary": {
@@ -270,6 +270,7 @@
       "title": "Titolo",
       "text": "Testo",
       "origin": "Origine (facoltativo)",
+      "origin_of": "Origine: {{origin}}",
       "pick": "Scegli uno o più articoli",
       "find": "Cerca (numero o parola)",
       "no_article": "Nessun articolo",
@@ -391,7 +392,7 @@
       "gone": "Questo articolo non esiste più"
     },
     "drafts": {
-      "propose": "Proporre un'interpretazione",
+      "propose": "Fai redigere a Claude",
       "correction": "Cosa è sbagliato, o la regola giusta",
       "correction_help": "In poche parole: Claude scrive una bozza di interpretazione dalla tua correzione e dagli articoli citati.",
       "ask": "Scrivere la bozza",
@@ -431,7 +432,7 @@
       },
       "drafts": {
         "title": "Le bozze scritte da Claude",
-        "1": "In « Da trattare » o « Segnalazioni », clicca « Proporre un'interpretazione » e scrivi in poche parole cosa è sbagliato.",
+        "1": "In « Da trattare » o « Segnalazioni », clicca « Fai redigere a Claude » e scrivi in poche parole cosa è sbagliato.",
         "2": "Claude scrive una bozza, che si apre qui nel modulo.",
         "3": "Rileggila, correggi il testo e gli articoli, poi clicca « Convalidare » (o eliminala)."
       },

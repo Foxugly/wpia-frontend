@@ -29,7 +29,7 @@ export const dailyLimit = (text: string): number | null => (text.trim() === '' ?
     <div class="admin-table">
       <table>
         <thead>
-          <tr><th>{{ 'admin.plans.name' | transloco }}</th><th>{{ 'admin.plans.daily' | transloco }}</th><th>{{ 'admin.plans.accounts' | transloco }}</th><th></th></tr>
+          <tr><th>{{ 'admin.plans.name' | transloco }}</th><th>{{ 'admin.plans.daily' | transloco }}</th><th>{{ 'admin.plans.accounts' | transloco }}</th><th class="actions"></th></tr>
         </thead>
         <tbody>
           @for (p of shown(); track p.id) {
@@ -37,7 +37,7 @@ export const dailyLimit = (text: string): number | null => (text.trim() === '' ?
               <td><strong>{{ p.name }}</strong> @if (p.is_default) { <span class="muted">({{ 'admin.plans.default' | transloco }})</span> }</td>
               <td>{{ p.daily_questions ?? ('admin.plans.unlimited' | transloco) }}</td>
               <td>{{ p.users }}</td>
-              <td class="admin-row">
+              <td class="admin-row actions">
                 @if (!p.is_default) {
                   <p-button class="make-default" size="small" severity="secondary" [text]="true" [label]="'admin.plans.make_default' | transloco" (onClick)="makeDefault(p)" />
                 }

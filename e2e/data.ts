@@ -680,7 +680,11 @@ export const QUESTION_GAPS: QuestionGap[] = [
     reasons: ['citation_unread' as QuestionGap['reasons'][number]],
     comment: null,
     handled: false,
-    citations: [{ position: 1, label: 'WP 5.3', article: 302, version: 1 }],
+    citations: [
+      { position: 1, label: 'WP 5.3', article: 302, version: 1 },
+      // A national rule whose number repeats the source name (invented).
+      { position: 2, label: 'WP 2025-2028, WP 1', article: 302, version: 1 },
+    ],
     unread_citations: ['9.9'],
   },
 ];

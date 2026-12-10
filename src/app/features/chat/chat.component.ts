@@ -14,6 +14,7 @@ import { Subscription } from 'rxjs';
 import { Citation, Conversation, ConversationsService, FeedbackService, Message, RoleEnum, Usage, UsageService } from '../../api';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { CitationLabelPipe } from '../../shared/citation-label';
 import { apiErrorKey } from '../../shared/errors/api-errors';
 import { AskStream } from './ask-stream';
 import { atBottom, keyboardInset } from './follow';
@@ -25,7 +26,7 @@ type Shown = Pick<Message, 'role' | 'text' | 'covered' | 'citations' | 'reported
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [DatePipe, NgTemplateOutlet, FormsModule, RouterLink, TranslocoPipe, ButtonModule, DrawerModule, MessageModule, TextareaModule, EmptyStateComponent, PageHeaderComponent],
+  imports: [DatePipe, NgTemplateOutlet, FormsModule, RouterLink, TranslocoPipe, ButtonModule, DrawerModule, MessageModule, TextareaModule, EmptyStateComponent, PageHeaderComponent, CitationLabelPipe],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

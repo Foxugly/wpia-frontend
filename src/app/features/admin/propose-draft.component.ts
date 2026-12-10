@@ -11,7 +11,7 @@ import { AdminPage } from './admin-page';
 import { InterpretationCountsService } from './interpretation-counts.service';
 
 /**
- * « Proposer une interprétation »: the superadmin says what is wrong with an answer, Claude drafts an
+ * « Faire rédiger par Claude »: the superadmin says what is wrong with an answer, Claude drafts an
  * interpretation, which opens in the interpretation form to be edited and validated.
  */
 @Component({
@@ -34,7 +34,9 @@ import { InterpretationCountsService } from './interpretation-counts.service';
     }
   `,
   styles: `
-    .draft-form { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+    // Its button sits in the card's action row (.card-actions); the opened form takes a full line.
+    :host { display: contents; }
+    .draft-form { display: grid; flex: 1 1 100%; gap: 0.5rem; margin-top: 0.5rem; }
     .draft-form label { font-weight: 600; font-size: 0.9rem; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

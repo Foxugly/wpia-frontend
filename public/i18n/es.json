@@ -255,7 +255,7 @@
       "period": "Periodo",
       "all_time": "Desde siempre",
       "last_days": "Últimos {{days}} días",
-      "interpret": "Crear una interpretación",
+      "interpret": "Redactar una interpretación",
       "none": "Ninguna pregunta por tratar"
     },
     "glossary": {
@@ -270,6 +270,7 @@
       "title": "Título",
       "text": "Texto",
       "origin": "Origen (opcional)",
+      "origin_of": "Origen: {{origin}}",
       "pick": "Elegir uno o varios artículos",
       "find": "Buscar (número o palabra)",
       "no_article": "Ningún artículo",
@@ -391,7 +392,7 @@
       "gone": "Este artículo ya no existe"
     },
     "drafts": {
-      "propose": "Proponer una interpretación",
+      "propose": "Que Claude la redacte",
       "correction": "Qué está mal, o la regla correcta",
       "correction_help": "En pocas palabras: Claude redacta un borrador de interpretación a partir de tu corrección y de los artículos citados.",
       "ask": "Redactar el borrador",
@@ -431,7 +432,7 @@
       },
       "drafts": {
         "title": "Los borradores redactados por Claude",
-        "1": "En « Por tratar » o « Notificaciones », haz clic en « Proponer una interpretación » y escribe en pocas palabras lo que está mal.",
+        "1": "En « Por tratar » o « Notificaciones », haz clic en « Que Claude la redacte » y escribe en pocas palabras lo que está mal.",
         "2": "Claude redacta un borrador, que se abre aquí en el formulario.",
         "3": "Revísalo, corrige el texto y los artículos y haz clic en « Validar » (o elimínalo)."
       },

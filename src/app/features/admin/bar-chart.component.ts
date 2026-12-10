@@ -36,7 +36,7 @@ const LABEL_W = 180;
             </g>
           }
           @for (t of ticks(); track t.i) {
-            <text class="tick" [attr.x]="t.i * slot() + slot() / 2" [attr.y]="plotH + 16" text-anchor="middle">{{ t.label }}</text>
+            <text class="tick" [attr.x]="t.x" [attr.y]="plotH + 16" text-anchor="middle">{{ t.label }}</text>
           }
         </svg>
       } @else {
@@ -58,16 +58,19 @@ const LABEL_W = 180;
     </figure>
   `,
   styles: `
+    // A block: the ResizeObserver measures the real width (an inline host measures 0).
+    :host { display: block; }
     .chart { margin: 0 0 1rem; }
     figcaption { margin-bottom: 0.35rem; font-weight: 600; }
-    svg { display: block; max-width: 100%; overflow: visible; }
+    // Its own layer: grayscale text antialiasing, not colour-fringed subpixel text on the ticks.
+    svg { display: block; max-width: 100%; overflow: visible; will-change: transform; }
     .axis { stroke: var(--border); stroke-width: 1; }
     .slot { fill: transparent; }
     .bar { fill: var(--accent-strong); }
     :host-context(.dark-mode) .bar { fill: var(--accent); }
     .hit { cursor: default; outline: none; }
     .hit:hover .slot, .hit:focus-visible .slot { fill: var(--accent-soft); opacity: 0.35; }
-    .tick, .row-label { fill: var(--muted); font-size: 11px; }
+    .tick, .row-label { fill: var(--muted); font-size: 12px; }
     .tip { margin: 0.25rem 0 0; min-height: 1.4em; color: var(--ink-soft); font-size: 0.85rem; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -111,7 +114,8 @@ export class BarChartComponent {
     const room = Math.max(2, Math.floor(this.width() / 70));
     const step = Math.max(1, Math.ceil(this.bars().length / room));
     return this.bars()
-      .map((b, i) => ({ i, label: b.label.slice(5) }))
+      // Whole pixels: a label at a fractional x renders blurred.
+      .map((b, i) => ({ i, x: Math.round(i * this.slot() + this.slot() / 2), label: b.label.slice(5) }))
       .filter((t) => t.i % step === 0);
   });
 
@@ -124,8 +128,8 @@ export class BarChartComponent {
   }
 
   protected short(label: string): string {
-    // ~6.5px per character at 11px.
-    const max = Math.max(8, Math.floor((this.labelW() - 8) / 6.5));
+    // ~7px per character at 12px.
+    const max = Math.max(8, Math.floor((this.labelW() - 8) / 7));
     return label.length > max ? `${label.slice(0, max - 1)}…` : label;
   }
 
