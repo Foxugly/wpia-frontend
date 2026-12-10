@@ -570,9 +570,9 @@ describe('administration', () => {
     const t = await setup(VersionsComponent);
     await t.answer('/admin/versions/', []);
     await t.answer('/admin/sources/', [{ id: 3, name: 'WA' }]);
-    expect(t.$('#v-file')).toBeNull();
+    expect(t.$('p-fileupload')).toBeNull();
     await t.click('.add button');
-    const input = t.$<HTMLInputElement>('#v-file')!;
+    const input = t.$<HTMLInputElement>('p-fileupload input[type=file]')!;
     Object.defineProperty(input, 'files', { value: [new File(['x'], 'a.md')] });
     input.dispatchEvent(new Event('change'));
     t.type('#v-edition', '2031');

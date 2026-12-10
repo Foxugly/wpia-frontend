@@ -314,6 +314,7 @@
       "embed": "Indexar",
       "import": "Importar un reglamento",
       "file": "Archivo (preferiblemente Markdown, o PDF)",
+      "choose": "Elegir un archivo",
       "source": "Fuente",
       "edition": "Edición",
       "preview": "Vista previa",

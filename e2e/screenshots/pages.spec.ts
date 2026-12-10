@@ -76,6 +76,15 @@ for (const [i, [tab, loaded]] of ADMIN_TABS.entries()) {
   });
 }
 
+test('admin versions: the import dialog, a file chosen', async ({ page, api }) => {
+  api.signIn(SUPERADMIN);
+  await page.goto('/admin/versions');
+  await page.locator('p-button.add button').click();
+  await page.locator('p-fileupload input[type=file]').setInputFiles({ name: 'invented.md', mimeType: 'text/markdown', buffer: Buffer.from('# 1 INVENTED') });
+  await expect(page.getByText('invented.md')).toBeVisible();
+  await shot(page, '21-admin-versions-import');
+});
+
 test('admin costs: the other charts', async ({ page, api }) => {
   api.signIn(SUPERADMIN);
   await page.goto('/admin/costs');
