@@ -15,7 +15,6 @@ th, td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); text-al
 .job { font-size: 0.85rem; }
 .job.failed { color: var(--danger); }
 progress { width: 10rem; max-width: 100%; }
-.preview { max-height: 18rem; overflow: auto; padding: 0.5rem 0.75rem; background: var(--surface-2); font-size: 0.85rem; }
 // Above each list: its filters, then « + Ajouter ».
 .admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem; }
 .admin-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
