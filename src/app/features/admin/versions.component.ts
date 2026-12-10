@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { DialogModule } from '@openng/optimus-ui/dialog';
+import { FileUploadModule } from '@openng/optimus-ui/fileupload';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
@@ -42,7 +43,7 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
 @Component({
   selector: 'app-admin-versions',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, DialogModule, InputTextModule, MessageModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, DialogModule, FileUploadModule, InputTextModule, MessageModule],
   template: `
     @if (!dialog() && errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <div class="admin-toolbar">
@@ -124,8 +125,8 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
       @switch (dialog()) {
         @case ('import') {
           <form class="dialog-form import" (ngSubmit)="import()">
-            <label for="v-file">{{ 'admin.versions.file' | transloco }}</label>
-            <input id="v-file" type="file" accept=".md,.txt,.pdf" (change)="choose($any($event.target).files)" />
+            <span class="field-label" id="v-file-label">{{ 'admin.versions.file' | transloco }}</span>
+            <p-fileupload class="file" mode="basic" accept=".md,.txt,.pdf" [customUpload]="true" [auto]="false" chooseIcon="pi pi-file" uploadIcon="pi pi-file" [chooseLabel]="'admin.versions.choose' | transloco" [chooseButtonProps]="{ severity: 'secondary', outlined: true }" (onSelect)="choose($event.currentFiles)" />
             <label for="v-source">{{ 'admin.versions.source' | transloco }}</label>
             <select id="v-source" name="source" [(ngModel)]="source">
               @for (s of sources(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
@@ -249,7 +250,7 @@ export class VersionsComponent extends AdminPage {
     this.show('import');
   }
 
-  protected choose(files: FileList | null): void {
+  protected choose(files: readonly File[] | null): void {
     this.file.set(files?.[0] ?? null);
     this.preview.set(null);
   }

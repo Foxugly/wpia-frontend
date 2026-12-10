@@ -21,7 +21,7 @@ progress { width: 10rem; max-width: 100%; }
 .admin-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 // The add / edit forms, in a dialog.
 .dialog-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-.dialog-form label { font-weight: 600; font-size: 0.9rem; }
+.dialog-form label, .dialog-form .field-label { font-weight: 600; font-size: 0.9rem; }
 .dialog-form label.check { display: flex; align-items: center; gap: 0.5rem; font-weight: 400; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; }
 // An answer, as the chat shows it (app-answer-text).

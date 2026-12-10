@@ -314,6 +314,7 @@
       "embed": "Index",
       "import": "Import a rulebook",
       "file": "File (preferably Markdown, or PDF)",
+      "choose": "Choose a file",
       "source": "Source",
       "edition": "Edition",
       "preview": "Preview",

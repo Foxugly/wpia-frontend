@@ -314,6 +314,7 @@
       "embed": "Indicizza",
       "import": "Importa un regolamento",
       "file": "File (preferibilmente Markdown, o PDF)",
+      "choose": "Scegli un file",
       "source": "Fonte",
       "edition": "Edizione",
       "preview": "Anteprima",
