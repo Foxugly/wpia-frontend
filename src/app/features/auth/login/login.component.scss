@@ -32,9 +32,11 @@
   }
 }
 
+/* Remember-me and the forgot link share a line when they fit; on a narrow
+   screen the link goes under, each label kept on one line. */
 .login-meta {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -43,14 +45,12 @@
   margin-right: auto;
   margin-left: 0.4rem;
   font-size: 0.85rem;
-}
-
-.login-meta {
-  justify-content: space-between;
+  white-space: nowrap;
 }
 
 .login-forgot {
   margin-left: auto;
+  white-space: nowrap;
 }
 
 .auth-below {

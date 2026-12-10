@@ -305,6 +305,7 @@
     },
     "versions": {
       "articles": "{{n}} articles",
+      "content": "Contenu",
       "missing": "{{n}} passages à indexer",
       "in_force": "En vigueur",
       "importing": "Import en cours",

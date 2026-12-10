@@ -72,14 +72,14 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
         <thead>
           <tr>
             <th>{{ 'admin.nav.versions' | transloco }}</th><th>{{ 'admin.versions.valid_from' | transloco }}</th>
-            <th></th><th>{{ 'admin.state' | transloco }}</th><th></th>
+            <th>{{ 'admin.versions.content' | transloco }}</th><th>{{ 'admin.state' | transloco }}</th><th></th>
           </tr>
         </thead>
         <tbody>
           @for (v of shown(); track v.id) {
             <tr>
               <td><strong>{{ v.source_name }} {{ v.edition }}</strong> ({{ v.language }})<br /><span class="muted">{{ v.file_name }}</span></td>
-              <td>{{ v.valid_from }}@if (v.valid_to) { → {{ v.valid_to }} }</td>
+              <td>@if (v.valid_from || v.valid_to) { {{ v.valid_from }}@if (v.valid_to) { → {{ v.valid_to }} } } @else { <span class="muted">—</span> }</td>
               <td>
                 {{ 'admin.versions.articles' | transloco: { n: v.articles } }}
                 @if (v.missing_embeddings) { <br /><span class="muted">{{ 'admin.versions.missing' | transloco: { n: v.missing_embeddings } }}</span> }

@@ -305,6 +305,7 @@
     },
     "versions": {
       "articles": "{{n}} artikelen",
+      "content": "Inhoud",
       "missing": "{{n}} te indexeren passages",
       "in_force": "Van kracht",
       "importing": "Bezig met importeren",

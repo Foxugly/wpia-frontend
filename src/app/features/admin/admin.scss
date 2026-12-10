@@ -1,6 +1,5 @@
 .admin-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 44rem; margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 .admin-form h2 { margin: 0; font-size: 1.05rem; }
-.admin-form select { padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; }
 .admin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .admin-table { overflow-x: auto; }
 // A flex cell leaves the table's row height.
@@ -20,7 +19,6 @@ progress { width: 10rem; max-width: 100%; }
 // Above each list: its filters, then « + Ajouter ».
 .admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem; }
 .admin-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.admin-filters select, .dialog-form select { padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; }
 // The add / edit forms, in a dialog.
 .dialog-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 .dialog-form label { font-weight: 600; font-size: 0.9rem; }

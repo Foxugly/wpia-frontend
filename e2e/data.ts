@@ -655,6 +655,7 @@ export const QUESTION_GAPS: QuestionGap[] = [
     comment: null,
     handled: false,
     citations: [],
+    unread_citations: [],
   },
   {
     id: 2,
@@ -667,5 +668,19 @@ export const QUESTION_GAPS: QuestionGap[] = [
     comment: 'The answer forgot the case of a penalty.',
     handled: false,
     citations: [{ position: 1, label: 'WP 21.1', article: 301, version: 1 }],
+    unread_citations: [],
+  },
+  {
+    id: 3,
+    created_at: '2026-12-08T18:02:00Z',
+    question_id: 117,
+    email: 'coach@example.test',
+    question: 'When may a team call a timeout?',
+    answer: 'An invented answer citing article 5.3 [1] and article 9.9.',
+    reasons: ['citation_unread' as QuestionGap['reasons'][number]],
+    comment: null,
+    handled: false,
+    citations: [{ position: 1, label: 'WP 5.3', article: 302, version: 1 }],
+    unread_citations: ['9.9'],
   },
 ];
