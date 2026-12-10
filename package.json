@@ -33,7 +33,7 @@
     "@angular/build": "^22.3.1",
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.3",
-    "@openapitools/openapi-generator-cli": "^2.44.0",
+    "@openapitools/openapi-generator-cli": "^2.44.1",
     "@playwright/test": "1.65.2",
     "@types/node": "^26.6.11",
     "js-yaml": "^5.5.0",
