@@ -20,6 +20,7 @@ export interface RelatedQuestion {
     readonly answer: string;
     readonly reasons: Array<ReasonsEnum>;
     readonly comment: string | null;
+    readonly unread_citations: Array<string>;
     handled: boolean;
     readonly citations: Array<Cited>;
     readonly drafted_from: boolean;

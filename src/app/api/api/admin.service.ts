@@ -2285,7 +2285,7 @@ export class AdminService extends BaseService implements AdminServiceInterface {
     }
 
     /**
-     * The answers not covered or reported, newest first.
+     * The answers not covered, reported or naming unread articles, newest first.
      * @endpoint get /api/v1/admin/questions/
      * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

@@ -191,7 +191,7 @@ export interface AdminQuestionsListRequestParams {
     handled?: boolean;
     page?: number;
     pageSize?: number;
-    reason?: 'feedback' | 'not_covered';
+    reason?: 'citation_unread' | 'feedback' | 'not_covered';
 }
 
 export interface AdminQuestionsPartialUpdateRequestParams {
@@ -522,7 +522,7 @@ export interface AdminServiceInterface {
 
     /**
      * 
-     * The answers not covered or reported, newest first.
+     * The answers not covered, reported or naming unread articles, newest first.
      * @endpoint get /api/v1/admin/questions/
 * @param requestParameters
      */
