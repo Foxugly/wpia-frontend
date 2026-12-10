@@ -372,6 +372,7 @@
       "kinds": {
         "ask": "Réponse (Claude)",
         "embed_query": "Recherche (Voyage)",
+        "rerank": "Reclassement (Voyage)",
         "embed_document": "Indexation (Voyage)",
         "draft": "Brouillon d'interprétation (Claude)",
         "carry": "Mise à jour d'interprétation (Claude)",
