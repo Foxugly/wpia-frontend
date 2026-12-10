@@ -108,6 +108,8 @@ export class ReplayComponent extends AdminPage implements OnInit {
   readonly feedback = input<number | null>(null);
   /** Replay at once (opened from a just validated interpretation). */
   readonly autostart = input(false);
+  /** Already replayed (« Rejouer les questions signalées liées »): shown, not asked again. */
+  readonly given = input<Replay | null>(null);
   protected readonly result = signal<Replay | null>(null);
   protected readonly added = signal(false);
   protected readonly badExpected = signal(false);
@@ -115,7 +117,9 @@ export class ReplayComponent extends AdminPage implements OnInit {
   protected language = '';
 
   ngOnInit(): void {
-    if (this.autostart()) this.run();
+    const given = this.given();
+    if (given) this.show(given);
+    else if (this.autostart()) this.run();
   }
 
   protected key(): string {
@@ -130,13 +134,15 @@ export class ReplayComponent extends AdminPage implements OnInit {
     else if (feedback !== null) replayRequest.feedback = feedback;
     this.save(
       this.api.adminReplay({ replayRequest }),
-      (r) => {
-        this.result.set(r);
-        this.added.set(false);
-        this.expected = formatExpected(r.expected);
-      },
+      (r) => this.show(r),
       false,
     );
+  }
+
+  private show(r: Replay): void {
+    this.result.set(r);
+    this.added.set(false);
+    this.expected = formatExpected(r.expected);
   }
 
   /** The question and the articles it should find, in the database's test set (`run_eval --from-db`). */

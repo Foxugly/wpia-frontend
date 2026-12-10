@@ -97,6 +97,8 @@ model/question-gap.ts
 model/reasons-enum.ts
 model/refresh-request.ts
 model/register.ts
+model/related-question.ts
+model/related-replays.ts
 model/replay-request.ts
 model/replay.ts
 model/revision-article.ts

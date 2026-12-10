@@ -43,6 +43,7 @@ import { PatchedVersionPatch } from '../model/models';
 import { Plan } from '../model/models';
 import { Preview } from '../model/models';
 import { QuestionGap } from '../model/models';
+import { RelatedReplays } from '../model/models';
 import { Replay } from '../model/models';
 import { ReplayRequest } from '../model/models';
 import { Revision } from '../model/models';
@@ -148,6 +149,10 @@ export interface AdminInterpretationsListRequestParams {
 export interface AdminInterpretationsPartialUpdateRequestParams {
     id: number;
     patchedInterpretation?: PatchedInterpretation;
+}
+
+export interface AdminInterpretationsReplaysRequestParams {
+    id: number;
 }
 
 export interface AdminInterpretationsRetrieveRequestParams {
@@ -436,6 +441,14 @@ export interface AdminServiceInterface {
 * @param requestParameters
      */
     adminInterpretationsPartialUpdate(requestParameters: AdminInterpretationsPartialUpdateRequestParams, extraHttpRequestParams?: any): Observable<Interpretation>;
+
+    /**
+     * 
+     * The flagged answers (not covered or reported) this validated interpretation answers, newest first: the open ones citing one of its rules (any edition or language of its source, or a point included in it), it or one of its translations, and the ones it was drafted from, even handled. Each is to replay with &#x60;admin/replay/&#x60;, one after the other; the cost is estimated from the last replays. 409 interpretation_not_validated.
+     * @endpoint get /api/v1/admin/interpretations/{id}/replays/
+* @param requestParameters
+     */
+    adminInterpretationsReplays(requestParameters: AdminInterpretationsReplaysRequestParams, extraHttpRequestParams?: any): Observable<RelatedReplays>;
 
     /**
      * 

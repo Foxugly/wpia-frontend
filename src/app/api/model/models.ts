@@ -71,6 +71,8 @@ export * from './question-gap';
 export * from './reasons-enum';
 export * from './refresh-request';
 export * from './register';
+export * from './related-question';
+export * from './related-replays';
 export * from './replay';
 export * from './replay-request';
 export * from './revision';

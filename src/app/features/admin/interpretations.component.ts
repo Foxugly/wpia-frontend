@@ -12,6 +12,7 @@ import { TreeSelectModule } from '@openng/optimus-ui/treeselect';
 
 import { AdminInterpretationsListRequestParams, AdminService, Article, CarryProposal, Interpretation, RuleVersion, RulesService, Translation, TranslationMember } from '../../api';
 import { AdminPage } from './admin-page';
+import { BulkReplayComponent } from './bulk-replay.component';
 import { InterpretationCountsService } from './interpretation-counts.service';
 import { InterpretationHistoryComponent } from './interpretation-history.component';
 import { InterpretationsGuideComponent } from './interpretations-guide.component';
@@ -87,6 +88,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     TextareaModule,
     TreeSelectModule,
     InterpretationHistoryComponent,
+    BulkReplayComponent,
     InterpretationsGuideComponent,
   ],
   template: `
@@ -98,11 +100,14 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
         <p-button size="small" severity="secondary" [text]="true" icon="pi pi-times" [ariaLabel]="'common.cancel' | transloco" (onClick)="offer.set(null)" />
       </div>
     }
-    @if (replayOf(); as answer) {
-      <div class="replay-offer admin-row">
-        <p-message severity="info" [text]="'admin.replay.offer' | transloco" />
-        <p-button class="replay-open" size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="'admin.replay.start' | transloco" (onClick)="replay(answer)" />
-      </div>
+    @if (bulkOf(); as b) {
+      <article class="card bulk-card">
+        <div class="admin-row">
+          <strong>{{ 'admin.bulk_replay.title' | transloco }} — {{ b.title }}</strong>
+          <p-button class="bulk-close" size="small" severity="secondary" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | transloco" (onClick)="bulkOf.set(null)" />
+        </div>
+        <app-bulk-replay [interpretation]="b.id" />
+      </article>
     }
     @if (translated(); as list) {
       <section class="translated" role="status">
@@ -274,6 +279,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
           }
           @if (i.status === 'validated' && i.state === 'current') {
             <p-button class="translate" size="small" severity="secondary" [text]="true" icon="pi pi-language" [label]="'admin.translations.translate' | transloco" [loading]="busy()" (onClick)="translate(i)" />
+            <p-button class="bulk-open" size="small" severity="secondary" [text]="true" icon="pi pi-replay" [label]="'admin.bulk_replay.open' | transloco" (onClick)="openBulk(i)" />
           }
           @if (i.translation_stale && i.translated_from; as from) {
             <p-button class="repropose" size="small" severity="secondary" [outlined]="true" icon="pi pi-language" [label]="'admin.translations.repropose' | transloco" [loading]="busy()" (onClick)="repropose(from, i)" />
@@ -300,7 +306,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
     .references ul { margin: 0; padding-left: 1.25rem; }
     .reference--none { color: var(--danger, inherit); }
     .reference--changed { font-weight: 600; }
-    .translate-offer, .replay-offer { align-items: center; margin-bottom: 0.75rem; }
+    .translate-offer { align-items: center; margin-bottom: 0.75rem; }
     .translated { margin-bottom: 0.75rem; }
     .translated ul { margin: 0; padding-left: 1.25rem; }
     .missing { color: var(--warn, inherit); }
@@ -332,8 +338,8 @@ export class InterpretationsComponent extends AdminPage {
   /** What Claude proposed, version by version. */
   protected readonly translated = signal<Translation[] | null>(null);
   protected readonly mark = languageMark;
-  /** Just validated, drafted from an answer: that question may be replayed. */
-  protected readonly replayOf = signal<number | null>(null);
+  /** Just validated, or asked from its card: the flagged questions it answers, to replay. */
+  protected readonly bulkOf = signal<Interpretation | null>(null);
   private readonly articles = signal<Article[]>([]);
   protected readonly tree = computed(() => articleTree(this.articles()));
   /** The nodes ticked in the tree (a section has no article: never kept). */
@@ -458,7 +464,7 @@ export class InterpretationsComponent extends AdminPage {
         // A translation (or one of a group) is not offered again: its group is done from the original.
         this.translated.set(null);
         this.offerTranslations(validated);
-        this.replayOf.set(validated.source_message ?? null);
+        this.bulkOf.set(validated);
         this.fetch(1);
         this.counts.refresh();
         // Out of the URL: a reload must not reopen it.
@@ -562,9 +568,10 @@ export class InterpretationsComponent extends AdminPage {
     this.load(this.api.adminInterpretationsRetrieve({ id }), (draft) => this.edit(draft));
   }
 
-  /** « Rejouer la question », on the « À traiter » page. */
-  protected replay(answer: number): void {
-    void this.router.navigate(['..', 'questions'], { relativeTo: this.route, queryParams: { replay: answer } });
+  /** « Rejouer les questions signalées liées », above the list. */
+  protected openBulk(i: Interpretation): void {
+    this.bulkOf.set(i);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /** Just validated, an original whose edition exists in other languages: offer Claude's translations. */
