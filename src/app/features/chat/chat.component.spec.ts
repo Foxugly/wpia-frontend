@@ -241,6 +241,18 @@ describe('ChatComponent', () => {
       expect(el.querySelector('.cite-pop')).toBeNull();
     });
 
+    it('cited twice opens only the mark pointed at', async () => {
+      const t = await setup('/chat?c=4');
+      t.http.expectOne((r) => r.url.endsWith('/conversations/4/')).flush({ id: 4, title: 'x', messages: [{ ...ANSWER, text: 'Oui [1]. Et non [1].' }] });
+      await t.flush();
+      const wraps = t.el.querySelectorAll<HTMLElement>('.cite-wrap');
+      expect(wraps.length).toBe(2);
+      wraps[1].dispatchEvent(pointer('pointerenter', 'mouse'));
+      await t.flush();
+      expect(t.el.querySelectorAll('.cite-pop').length).toBe(1);
+      expect(wraps[1].querySelector('.cite-pop')).not.toBeNull();
+    });
+
     it('of an interpretation opens its article, highlighting it', async () => {
       const { el, flush, marks } = await shown();
       marks[1].click();

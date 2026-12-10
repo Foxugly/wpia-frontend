@@ -270,6 +270,10 @@ describe('administration', () => {
         { id: 51, number: '2.2', title: 'U', section: '', parent: 49, text: '' },
       ],
     });
+    // Folded away until « Ajouter ».
+    expect(t.$('#i-title')).toBeNull();
+    t.$<HTMLElement>('.add-open button')!.click();
+    await t.flush();
     t.type('#i-title', 'Case 7');
     t.type('#i-text', 'Juggling');
     t.submit('form');
@@ -289,6 +293,10 @@ describe('administration', () => {
     t.submit('form');
     const req = t.http.expectOne(`${ADMIN}interpretations/`);
     expect(req.request.body).toEqual({ title: 'Case 7', text: 'Juggling', origin: '', articles: [50, 51] });
+    req.flush({ id: 8, title: 'Case 7', text: 'Juggling', status: 'validated' });
+    await t.flush();
+    // Saved: folded away again.
+    expect(t.$('#i-title')).toBeNull();
   });
 
   it('edits an interpretation, its articles too', async () => {

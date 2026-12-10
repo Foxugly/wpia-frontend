@@ -16,12 +16,12 @@
           <p class="not-covered"><i class="pi pi-info-circle" aria-hidden="true"></i> {{ 'chat.not_covered' | transloco }}</p>
         }
         <div class="msg__text">
-          @for (s of segments(m.text, m.citations); track $index) {
+          @for (s of segments(m.text, m.citations); track $index; let si = $index) {
             @if (s.citation; as citation) {
-              @let open = isOpen(m, citation);
-              @let pop = 'cite-' + mi + '-' + citation.position;
-              <span class="cite-wrap" (pointerenter)="hover($event, m, citation)" (pointerleave)="leave($event, m, citation)" (focusout)="blurred($event, m, citation)" (keydown.escape)="close($event)">
-                <button type="button" class="cite" [attr.aria-label]="citation.label" [attr.aria-expanded]="open" [attr.aria-controls]="open ? pop : null" (focus)="show(m, citation)" (click)="toggle(m, citation)">{{ citation.position }}</button>
+              @let open = isOpen(m, si);
+              @let pop = 'cite-' + mi + '-' + si;
+              <span class="cite-wrap" (pointerenter)="hover($event, m, si)" (pointerleave)="leave($event, m, si)" (focusout)="blurred($event, m, si)" (keydown.escape)="close($event)">
+                <button type="button" class="cite" [attr.aria-label]="citation.label" [attr.aria-expanded]="open" [attr.aria-controls]="open ? pop : null" (focus)="show(m, si)" (click)="toggle(m, si)">{{ citation.position }}</button>
                 @if (open) {
                   <span class="cite-pop" role="dialog" [id]="pop" [attr.aria-label]="citation.label">
                     <strong class="cite-pop__label">{{ citation.label }}</strong>
