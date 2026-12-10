@@ -20,4 +20,11 @@ describe('citationLabel', () => {
   it('keeps a label whose number only shares part of the name', () => {
     expect(citationLabel('WP 2025-2028, WPX 1')).toBe('WP 2025-2028, WPX 1');
   });
+
+  it('keeps the new API form as is, even with a comma in the title', () => {
+    expect(citationLabel('WP 1 (2025-2028)')).toBe('WP 1 (2025-2028)');
+    expect(citationLabel('WP 1 (2025-2028) (Made up, WP view)')).toBe(
+      'WP 1 (2025-2028) (Made up, WP view)',
+    );
+  });
 });
