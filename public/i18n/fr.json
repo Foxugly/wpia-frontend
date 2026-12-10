@@ -490,6 +490,18 @@
       "language": "Langue de la question",
       "add": "Ajouter au jeu de test",
       "added": "Ajoutée au jeu de test (run_eval --from-db)."
+    },
+    "bulk_replay": {
+      "open": "Rejouer les questions signalées liées",
+      "start": "Rejouer les questions signalées liées ({{n}})",
+      "confirm": "{{n}} questions à rejouer, chacune un appel payant à Claude : environ {{cost}} au total. Lancer ?",
+      "confirm_unknown": "{{n}} questions à rejouer, chacune un appel payant à Claude (coût inconnu). Lancer ?",
+      "progress": "{{done}} / {{n}} rejouées",
+      "stop": "Arrêter",
+      "stopping": "Arrêt après la question en cours…",
+      "none": "Aucune question signalée ouverte n'est liée à cette interprétation.",
+      "drafted_from": "Question d'origine",
+      "title": "Questions signalées liées"
     }
   }
 }
