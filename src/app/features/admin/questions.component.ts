@@ -17,7 +17,7 @@ import { ReplayComponent } from './replay.component';
 import { AnswerTextComponent } from './answer-text.component';
 
 export type GapReason = NonNullable<AdminQuestionsListRequestParams['reason']>;
-export const GAP_REASONS: GapReason[] = ['not_covered', 'feedback'];
+export const GAP_REASONS: GapReason[] = ['not_covered', 'feedback', 'citation_unread'];
 export const GAP_PERIODS = [7, 30, 90, 365];
 
 /**
@@ -79,6 +79,9 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
         <p><strong>{{ q.question }}</strong></p>
         <app-answer-text class="muted answer" [text]="q.answer" />
         @if (q.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ q.comment }}</p> }
+        @if (q.unread_citations.length) {
+          <p class="unread-citations"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ 'admin.questions.unread_citations' | transloco: { numbers: q.unread_citations.join(', ') } }}</p>
+        }
         <app-cited-articles [citations]="q.citations" (interpret)="interpret(q, $event)" />
         <div class="admin-row">
           <label class="admin-row">

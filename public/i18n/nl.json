@@ -248,6 +248,8 @@
       "reason": "Reden",
       "not_covered": "Niet behandeld",
       "feedback": "Gemeld",
+      "citation_unread": "Niet-gelezen artikel",
+      "unread_citations": "Geciteerde artikels die niet gelezen werden: {{numbers}}",
       "open": "Te behandelen",
       "handled": "Behandeld",
       "period": "Periode",

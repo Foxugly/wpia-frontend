@@ -248,6 +248,8 @@
       "reason": "Motivo",
       "not_covered": "No cubierta",
       "feedback": "Señalada",
+      "citation_unread": "Artículo no leído",
+      "unread_citations": "Artículos citados sin haber sido leídos: {{numbers}}",
       "open": "Por tratar",
       "handled": "Tratada",
       "period": "Periodo",
