@@ -8,7 +8,7 @@ import { FileUploadModule } from '@openng/optimus-ui/fileupload';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
-import { AdminVersion, AdminService, LanguageEnum, PatchedVersionPatch, Preview, Source } from '../../api';
+import { AdminVersion, AdminService, LanguageEnum, PatchedVersionPatch, Source } from '../../api';
 import { runtimeConfig } from '../../core/runtime-config';
 import { errorCodeKey } from '../../shared/errors/api-errors';
 import { AdminPage } from './admin-page';
@@ -39,7 +39,7 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
   );
 }
 
-/** `/admin/versions`: import a rulebook (look first), index it, put it in force, edit, delete. */
+/** `/admin/versions`: import a rulebook, index it, put it in force, edit, delete. */
 @Component({
   selector: 'app-admin-versions',
   standalone: true,
@@ -121,6 +121,7 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
 
     <p-dialog [visible]="dialog() !== null" (visibleChange)="$event || dialog.set(null)" [modal]="true" [header]="header() | transloco" [style]="{ width: 'min(40rem, 95vw)' }">
       @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+      @if (errorDetail(); as detail) { <p class="error-detail muted">{{ detail }}</p> }
       @switch (dialog()) {
         @case ('import') {
           <form class="dialog-form import" (ngSubmit)="import()">
@@ -143,17 +144,9 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
             <input pInputText id="v-from" name="valid_from" type="date" [(ngModel)]="validFrom" />
             <label for="v-to">{{ 'admin.versions.valid_to' | transloco }}</label>
             <input pInputText id="v-to" name="valid_to" type="date" [(ngModel)]="validTo" />
-            @if (preview(); as p) {
-              <div class="preview">
-                <p>{{ 'admin.versions.articles' | transloco: { n: p.articles.length } }}</p>
-                @for (w of p.warnings; track $index) { <p><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ w }}</p> }
-                @for (a of p.articles.slice(0, 100); track $index) { <p><strong>{{ a.number }}</strong> {{ a.title }} {{ a.text }}</p> }
-              </div>
-            }
             <div class="dialog-actions">
               <p-button severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="dialog.set(null)" />
-              <p-button class="look" severity="secondary" [outlined]="true" icon="pi pi-eye" [label]="'admin.versions.preview' | transloco" [disabled]="!file()" [loading]="busy()" (onClick)="look()" />
-              <p-button type="submit" icon="pi pi-upload" [label]="'admin.versions.import' | transloco" [disabled]="!preview()" [loading]="busy()" />
+              <p-button class="import-go" type="submit" icon="pi pi-upload" [label]="'admin.versions.import' | transloco" [disabled]="!file() || source === null || !edition.trim()" [loading]="busy()" />
             </div>
           </form>
         }
@@ -208,7 +201,6 @@ export class VersionsComponent extends AdminPage {
   protected readonly sources = signal<Source[]>([]);
   protected readonly filter = signal<VersionFilter>({ q: '', source: null, language: '', state: '' });
   protected readonly shown = computed(() => filterVersions(this.versions(), this.filter()));
-  protected readonly preview = signal<Preview | null>(null);
   protected readonly file = signal<File | null>(null);
   /** The file chosen, shown again by the import dialog when back from a new source. */
   protected readonly chosen = computed(() => {
@@ -259,26 +251,13 @@ export class VersionsComponent extends AdminPage {
 
   protected choose(files: readonly File[] | null): void {
     this.file.set(files?.[0] ?? null);
-    this.preview.set(null);
-  }
-
-  protected look(): void {
-    const file = this.file();
-    if (!file) return;
-    this.save(
-      this.http.post<Preview>(`${this.url}preview/`, this.form({ file })),
-      (p) => {
-        if (this.file() === file) this.preview.set(p);
-      },
-      false,
-    );
   }
 
   /** FormData by hand: the generated client types the file as a string. */
   protected import(): void {
     const file = this.file();
     const edition = this.edition.trim();
-    if (!file || !this.preview() || this.source === null || !edition) return;
+    if (!file || this.source === null || !edition) return;
     const dates = { ...(this.validFrom ? { valid_from: this.validFrom } : {}), ...(this.validTo ? { valid_to: this.validTo } : {}) };
     const body = this.form({ file, source: String(this.source), language: this.language, edition, ...dates });
     this.save(this.http.post<AdminVersion>(this.url, body), () => {
@@ -347,6 +326,7 @@ export class VersionsComponent extends AdminPage {
 
   protected show(dialog: 'import' | 'edit' | 'source'): void {
     this.errorKey.set(null);
+    this.errorDetail.set(null);
     this.dialog.set(dialog);
   }
 

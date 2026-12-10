@@ -566,7 +566,7 @@ describe('administration', () => {
     });
   });
 
-  it('imports a file from the dialog, only after its preview', async () => {
+  it('imports a file from the dialog, no preview', async () => {
     const t = await setup(VersionsComponent);
     await t.answer('/admin/versions/', []);
     await t.answer('/admin/sources/', [{ id: 3, name: 'WA' }]);
@@ -578,11 +578,7 @@ describe('administration', () => {
     t.type('#v-edition', '2031');
     t.type('#v-from', '2031-01-01');
     await t.flush();
-    t.submit('form.import');
-    t.http.expectNone((r) => r.method === 'POST');
-    await t.click('.look button');
-    await t.answer('/versions/preview/', { articles: [{ number: '1', title: 'FIELD', text: '' }], warnings: ['odd'], preamble: [], dropped: [] });
-    expect(t.$('.preview')!.textContent).toContain('odd');
+    expect(t.$<HTMLButtonElement>('.import-go button')!.disabled).toBe(false);
     t.submit('form.import');
     const req = t.http.expectOne((r) => r.url.endsWith('/admin/versions/'));
     const body = req.request.body as FormData;
@@ -590,6 +586,26 @@ describe('administration', () => {
     req.flush(V);
     await t.answer('/admin/versions/', [V]);
     expect(t.$('form.import')).toBeNull();
+  });
+
+  it('says why a file is refused', async () => {
+    const t = await setup(VersionsComponent);
+    await t.answer('/admin/versions/', []);
+    await t.answer('/admin/sources/', [{ id: 3, name: 'WA' }]);
+    await t.click('.add button');
+    expect(t.$<HTMLButtonElement>('.import-go button')!.disabled).toBe(true);
+    const input = t.$<HTMLInputElement>('p-fileupload input[type=file]')!;
+    Object.defineProperty(input, 'files', { value: [new File(['x'], 'a.md')] });
+    input.dispatchEvent(new Event('change'));
+    t.type('#v-edition', '2031');
+    await t.flush();
+    expect(t.$('.look')).toBeNull();
+    t.submit('form.import');
+    t.http.expectOne((r) => r.url.endsWith('/admin/versions/')).flush({ code: 'invalid_file', detail: 'No numbered article was found.' }, { status: 400, statusText: 'Bad Request' });
+    await t.flush();
+    expect(t.$('.error-detail')!.textContent).toContain('No numbered article was found.');
+    await t.click('.add-source button');
+    expect(t.$('.error-detail')).toBeNull();
   });
 
   it('adds a source from the import dialog, then goes back to it', async () => {
