@@ -372,6 +372,7 @@
       "kinds": {
         "ask": "Risposta (Claude)",
         "embed_query": "Ricerca (Voyage)",
+        "rerank": "Riordinamento (Voyage)",
         "embed_document": "Indicizzazione (Voyage)",
         "draft": "Bozza di interpretazione (Claude)",
         "carry": "Aggiornamento di un'interpretazione (Claude)",
