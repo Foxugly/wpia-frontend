@@ -38,7 +38,7 @@ export const words = (text: string): string[] => text.split(',').map((w) => w.tr
             <tr>
               <td><strong>{{ g.term_fr }}</strong> <span class="muted">{{ g.synonyms_fr?.join(', ') }}</span></td>
               <td>{{ g.terms_en.join(', ') }}</td>
-              <td class="admin-row">
+              <td class="admin-row actions">
                 <p-button class="switch" size="small" severity="secondary" [text]="true" [label]="(g.active ? 'admin.deactivate' : 'admin.activate') | transloco" (onClick)="toggle(g)" />
                 <p-button size="small" severity="secondary" [text]="true" icon="pi pi-pencil" [ariaLabel]="'common.edit' | transloco" (onClick)="edit(g)" />
                 <p-button size="small" severity="danger" [text]="true" icon="pi pi-trash" [ariaLabel]="'common.delete' | transloco" (onClick)="remove(g)" />

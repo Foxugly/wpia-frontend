@@ -28,9 +28,11 @@ import { AnswerTextComponent } from './answer-text.component';
         <app-answer-text class="answer" [text]="f.answer" />
         @if (f.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ f.comment }}</p> }
         <app-cited-articles [citations]="f.citations" (interpret)="interpret(f, $event)" />
-        <p-button class="handle" size="small" severity="secondary" [outlined]="true" [label]="(f.handled ? 'admin.feedback.reopen' : 'admin.feedback.handle') | transloco" (onClick)="handle(f)" />
-        <app-propose-draft [feedback]="f.id" />
-        <app-replay [feedback]="f.id" />
+        <div class="card-actions">
+          <p-button class="handle" size="small" severity="secondary" [outlined]="true" [label]="(f.handled ? 'admin.feedback.reopen' : 'admin.feedback.handle') | transloco" (onClick)="handle(f)" />
+          <app-propose-draft [feedback]="f.id" />
+          <app-replay [feedback]="f.id" />
+        </div>
       </article>
     } @empty {
       <app-empty-state icon="pi-flag" tone="gray" [title]="'admin.feedback.none' | transloco" />

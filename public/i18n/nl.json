@@ -255,7 +255,7 @@
       "period": "Periode",
       "all_time": "Altijd",
       "last_days": "Laatste {{days}} dagen",
-      "interpret": "Interpretatie aanmaken",
+      "interpret": "Interpretatie schrijven",
       "none": "Geen vragen te behandelen"
     },
     "glossary": {
@@ -270,6 +270,7 @@
       "title": "Titel",
       "text": "Tekst",
       "origin": "Oorsprong (optioneel)",
+      "origin_of": "Herkomst: {{origin}}",
       "pick": "Kies een of meer artikels",
       "find": "Zoeken (nummer of woord)",
       "no_article": "Geen artikel",
@@ -391,7 +392,7 @@
       "gone": "Dit artikel bestaat niet meer"
     },
     "drafts": {
-      "propose": "Een interpretatie voorstellen",
+      "propose": "Laten opstellen door Claude",
       "correction": "Wat er fout is, of de juiste regel",
       "correction_help": "In een paar woorden: Claude schrijft een ontwerp van interpretatie op basis van uw correctie en de geciteerde artikels.",
       "ask": "Ontwerp schrijven",
@@ -431,7 +432,7 @@
       },
       "drafts": {
         "title": "Ontwerpen geschreven door Claude",
-        "1": "Klik in « Te behandelen » of « Meldingen » op « Een interpretatie voorstellen » en schrijf in een paar woorden wat er fout is.",
+        "1": "Klik in « Te behandelen » of « Meldingen » op « Laten opstellen door Claude » en schrijf in een paar woorden wat er fout is.",
         "2": "Claude schrijft een ontwerp, dat hier in het formulier opent.",
         "3": "Lees het na, verbeter de tekst en de artikels en klik dan op « Goedkeuren » (of verwijder het)."
       },

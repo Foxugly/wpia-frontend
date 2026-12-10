@@ -83,19 +83,17 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
           <p class="unread-citations"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ 'admin.questions.unread_citations' | transloco: { numbers: q.unread_citations.join(', ') } }}</p>
         }
         <app-cited-articles [citations]="q.citations" (interpret)="interpret(q, $event)" />
-        <div class="admin-row">
+        <div class="card-actions">
           <label class="admin-row">
             <p-toggleswitch class="handled" [ngModel]="q.handled" (ngModelChange)="mark(q, $event)" [inputId]="'gap-' + q.id" />
             <span>{{ 'admin.questions.handled' | transloco }}</span>
           </label>
           @if (q.question) {
-            <p-button class="interpret" size="small" severity="secondary" [outlined]="true" icon="pi pi-book" [label]="'admin.questions.interpret' | transloco" (onClick)="interpret(q)" />
+            <p-button class="interpret" size="small" severity="secondary" [outlined]="true" icon="pi pi-pencil" [label]="'admin.questions.interpret' | transloco" (onClick)="interpret(q)" />
+            <app-propose-draft [question]="q.id" />
+            <app-replay [question]="q.id" />
           }
         </div>
-        @if (q.question) {
-          <app-propose-draft [question]="q.id" />
-          <app-replay [question]="q.id" />
-        }
       </article>
     } @empty {
       <app-empty-state icon="pi-check-circle" tone="gray" [title]="'admin.questions.none' | transloco" />

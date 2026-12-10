@@ -72,7 +72,7 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
         <thead>
           <tr>
             <th>{{ 'admin.nav.versions' | transloco }}</th><th>{{ 'admin.versions.valid_from' | transloco }}</th>
-            <th>{{ 'admin.versions.content' | transloco }}</th><th>{{ 'admin.state' | transloco }}</th><th></th>
+            <th>{{ 'admin.versions.content' | transloco }}</th><th>{{ 'admin.state' | transloco }}</th><th class="actions"></th>
           </tr>
         </thead>
         <tbody>
@@ -101,7 +101,7 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
                 }
               </td>
               <td>{{ 'admin.versions.' + state(v) | transloco }}</td>
-              <td class="admin-row">
+              <td class="admin-row actions">
                 @if (v.embedding?.state === 'failed') {
                   <p-button class="embed relaunch" size="small" severity="secondary" [text]="true" icon="pi pi-replay" [label]="'admin.versions.relaunch' | transloco" (onClick)="embed(v)" />
                 } @else if (v.missing_embeddings && v.embedding?.state !== 'running') {

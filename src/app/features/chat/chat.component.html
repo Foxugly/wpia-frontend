@@ -21,10 +21,10 @@
               @let open = isOpen(m, si);
               @let pop = 'cite-' + mi + '-' + si;
               <span class="cite-wrap" (pointerenter)="hover($event, m, si)" (pointerleave)="leave($event, m, si)" (focusout)="blurred($event, m, si)" (keydown.escape)="close($event)">
-                <button type="button" class="cite" [attr.aria-label]="citation.label" [attr.aria-expanded]="open" [attr.aria-controls]="open ? pop : null" (focus)="show(m, si)" (click)="toggle(m, si)">{{ citation.position }}</button>
+                <button type="button" class="cite" [attr.aria-label]="citation.label | citationLabel" [attr.aria-expanded]="open" [attr.aria-controls]="open ? pop : null" (focus)="show(m, si)" (click)="toggle(m, si)">{{ citation.position }}</button>
                 @if (open) {
-                  <span class="cite-pop" role="dialog" [id]="pop" [attr.aria-label]="citation.label">
-                    <strong class="cite-pop__label">{{ citation.label }}</strong>
+                  <span class="cite-pop" role="dialog" [id]="pop" [attr.aria-label]="citation.label | citationLabel">
+                    <strong class="cite-pop__label">{{ citation.label | citationLabel }}</strong>
                     @if (citation.quote) {
                       <span class="cite-pop__quote">{{ citation.quote }}</span>
                     }

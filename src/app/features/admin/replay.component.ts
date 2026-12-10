@@ -6,6 +6,7 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
 import { AdminService, EvalCase, Replay, ReplayRequest } from '../../api';
+import { CitationLabelPipe } from '../../shared/citation-label';
 import { AdminPage } from './admin-page';
 import { AnswerTextComponent } from './answer-text.component';
 
@@ -43,7 +44,7 @@ export function parseExpected(text: string): Record<string, string[]> | null {
 @Component({
   selector: 'app-replay',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, AnswerTextComponent],
+  imports: [FormsModule, TranslocoPipe, CitationLabelPipe, ButtonModule, InputTextModule, MessageModule, AnswerTextComponent],
   template: `
     @if (!result()) {
       <p-button class="replay" size="small" severity="secondary" [outlined]="true" icon="pi pi-replay" [label]="(busy() ? 'admin.replay.running' : 'admin.replay.start') | transloco" [loading]="busy()" (onClick)="run()" />
@@ -56,12 +57,12 @@ export function parseExpected(text: string): Record<string, string[]> | null {
           <div class="side old">
             <span class="muted">{{ 'admin.replay.before' | transloco }}</span>
             <app-answer-text class="text" [text]="r.previous_text" />
-            <ul class="labels">@for (c of r.previous_citations; track c.position) { <li>{{ c.label }}</li> }</ul>
+            <ul class="labels">@for (c of r.previous_citations; track c.position) { <li>{{ c.label | citationLabel }}</li> }</ul>
           </div>
           <div class="side new">
             <span class="muted">{{ 'admin.replay.after' | transloco }}</span>
             <app-answer-text class="text" [text]="r.text" />
-            <ul class="labels">@for (c of r.citations; track c.position) { <li>{{ c.label }}</li> }</ul>
+            <ul class="labels">@for (c of r.citations; track c.position) { <li>{{ c.label | citationLabel }}</li> }</ul>
             @if (!r.covered) { <p class="muted">{{ 'admin.replay.not_covered' | transloco }}</p> }
           </div>
         </div>
@@ -87,7 +88,10 @@ export function parseExpected(text: string): Record<string, string[]> | null {
     }
   `,
   styles: `
-    .replayed { display: grid; gap: 0.5rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); }
+    // Its button sits in the card's action row (.card-actions); the result takes a full line.
+    :host { display: contents; }
+    p-message { flex: 1 1 100%; }
+    .replayed { display: grid; flex: 1 1 100%; gap: 0.5rem; margin-top: 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); }
     .replayed p { margin: 0; }
     .sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem; }
     .side { display: grid; gap: 0.25rem; align-content: start; }

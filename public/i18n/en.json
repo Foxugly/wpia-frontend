@@ -255,7 +255,7 @@
       "period": "Period",
       "all_time": "All time",
       "last_days": "Last {{days}} days",
-      "interpret": "Create an interpretation",
+      "interpret": "Write an interpretation",
       "none": "No question to handle"
     },
     "glossary": {
@@ -270,6 +270,7 @@
       "title": "Title",
       "text": "Text",
       "origin": "Origin (optional)",
+      "origin_of": "Source: {{origin}}",
       "pick": "Pick one or more articles",
       "find": "Search (number or word)",
       "no_article": "No article",
@@ -391,7 +392,7 @@
       "gone": "This article no longer exists"
     },
     "drafts": {
-      "propose": "Propose an interpretation",
+      "propose": "Have Claude draft it",
       "correction": "What is wrong, or the right rule",
       "correction_help": "In a few words: Claude drafts an interpretation from your correction and the articles cited.",
       "ask": "Write the draft",
@@ -431,7 +432,7 @@
       },
       "drafts": {
         "title": "Drafts written by Claude",
-        "1": "In \"To handle\" or \"Reports\", click \"Propose an interpretation\" and write in a few words what is wrong.",
+        "1": "In \"To handle\" or \"Reports\", click \"Have Claude draft it\" and write in a few words what is wrong.",
         "2": "Claude writes a draft, which opens here in the form.",
         "3": "Read it, correct the text and the articles, then click \"Validate\" (or delete it)."
       },

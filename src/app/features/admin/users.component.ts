@@ -46,7 +46,7 @@ export function statusOf(a: AccountOut): AccountStatus {
           <tr>
             <th>{{ 'login.email' | transloco }}</th><th>{{ 'admin.state' | transloco }}</th>
             <th>{{ 'admin.users.plan' | transloco }}</th><th>{{ 'admin.users.until' | transloco }}</th>
-            <th>{{ 'admin.users.today' | transloco }}</th><th></th>
+            <th>{{ 'admin.users.today' | transloco }}</th><th class="actions"></th>
           </tr>
         </thead>
         <tbody>
@@ -55,13 +55,13 @@ export function statusOf(a: AccountOut): AccountStatus {
               <td>{{ a.email }}<br /><span class="muted">{{ a.first_name }} {{ a.last_name }}</span></td>
               <td class="status">{{ 'admin.users.' + statusOf(a) | transloco }}</td>
               @if (a.is_superuser) {
-                <td colspan="2" class="muted">{{ 'admin.plans.unlimited' | transloco }}</td>
+                <td colspan="2" class="dim">{{ 'admin.plans.unlimited' | transloco }}</td>
               } @else {
                 <td>{{ a.plan_in_force }}</td>
                 <td>{{ a.plan_until }}</td>
               }
               <td>{{ a.questions_today }}</td>
-              <td class="admin-row">
+              <td class="admin-row actions">
                 <p-button class="edit" size="small" severity="secondary" [text]="true" icon="pi pi-pencil" [ariaLabel]="'common.edit' | transloco" (onClick)="openEdit(a)" />
                 @if (!a.is_superuser) {
                   @if (a.is_active) {

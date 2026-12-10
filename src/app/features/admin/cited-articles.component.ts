@@ -2,12 +2,13 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { Cited } from '../../api';
+import { CitationLabelPipe } from '../../shared/citation-label';
 
 /** The articles an answer cited: one button each, to write an interpretation of it. */
 @Component({
   selector: 'app-cited-articles',
   standalone: true,
-  imports: [TranslocoPipe],
+  imports: [TranslocoPipe, CitationLabelPipe],
   template: `
     @if (citations().length) {
       <div class="cited-list">
@@ -20,7 +21,7 @@ import { Cited } from '../../api';
               [title]="(c.article === null ? 'admin.cited.gone' : 'admin.cited.interpret') | transloco"
               (click)="interpret.emit(c)"
             >
-              <i class="pi pi-book" aria-hidden="true"></i> {{ c.label }}
+              <i class="pi pi-book" aria-hidden="true"></i> {{ c.label | citationLabel }}
             </button>
           </span>
         }

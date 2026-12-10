@@ -255,7 +255,7 @@
       "period": "Période",
       "all_time": "Depuis toujours",
       "last_days": "{{days}} derniers jours",
-      "interpret": "Créer une interprétation",
+      "interpret": "Rédiger une interprétation",
       "none": "Aucune question à traiter"
     },
     "glossary": {
@@ -270,6 +270,7 @@
       "title": "Titre",
       "text": "Texte",
       "origin": "Origine (facultatif)",
+      "origin_of": "Origine : {{origin}}",
       "pick": "Choisir un ou plusieurs articles",
       "find": "Chercher (numéro ou mot)",
       "no_article": "Aucun article",
@@ -391,7 +392,7 @@
       "gone": "Cet article n'existe plus"
     },
     "drafts": {
-      "propose": "Proposer une interprétation",
+      "propose": "Faire rédiger par Claude",
       "correction": "Ce qui est faux, ou la bonne règle",
       "correction_help": "En quelques mots : Claude rédige un brouillon d'interprétation à partir de votre correction et des articles cités.",
       "ask": "Rédiger le brouillon",
@@ -431,7 +432,7 @@
       },
       "drafts": {
         "title": "Les brouillons rédigés par Claude",
-        "1": "Dans « À traiter » ou « Signalements », cliquez « Proposer une interprétation » et écrivez en quelques mots ce qui est faux.",
+        "1": "Dans « À traiter » ou « Signalements », cliquez « Faire rédiger par Claude » et écrivez en quelques mots ce qui est faux.",
         "2": "Claude rédige un brouillon, qui s'ouvre ici dans le formulaire.",
         "3": "Relisez, corrigez le texte et les articles, puis cliquez « Valider » (ou supprimez-le)."
       },

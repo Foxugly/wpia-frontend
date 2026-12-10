@@ -7,6 +7,11 @@ td.admin-row { display: table-cell; }
 input, select { min-width: 0; max-width: 100%; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+// The row's buttons stay in view when a narrow screen scrolls the table sideways.
+.admin-table .actions { position: sticky; right: 0; z-index: 1; background: var(--surface-2); }
+.admin-table td.actions { box-shadow: -1px 0 0 var(--border); }
+// A muted value, at the row's size (`.muted` is smaller).
+td.dim { color: var(--muted); }
 .card { margin-bottom: 0.75rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 .card--done { opacity: 0.65; }
 .card p { margin: 0.35rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -27,3 +32,5 @@ progress { width: 10rem; max-width: 100%; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; }
 // An answer, as the chat shows it (app-answer-text).
 .card app-answer-text.answer { margin: 0.35rem 0; }
+// A card's actions: one row that wraps; an opened form or result takes the full width.
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
