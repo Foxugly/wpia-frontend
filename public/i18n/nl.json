@@ -492,6 +492,18 @@
       "language": "Taal van de vraag",
       "add": "Toevoegen aan de testset",
       "added": "Toegevoegd aan de testset (run_eval --from-db)."
+    },
+    "bulk_replay": {
+      "open": "Gerelateerde gemelde vragen opnieuw afspelen",
+      "start": "Gerelateerde gemelde vragen opnieuw afspelen ({{n}})",
+      "confirm": "{{n}} vragen opnieuw af te spelen, elk een betaalde oproep aan Claude: ongeveer {{cost}} in totaal. Starten?",
+      "confirm_unknown": "{{n}} vragen opnieuw af te spelen, elk een betaalde oproep aan Claude (kosten onbekend). Starten?",
+      "progress": "{{done}} / {{n}} opnieuw afgespeeld",
+      "stop": "Stoppen",
+      "stopping": "Stopt na de lopende vraag…",
+      "none": "Geen open gemelde vraag is aan deze interpretatie gekoppeld.",
+      "drafted_from": "Oorspronkelijke vraag",
+      "title": "Gerelateerde gemelde vragen"
     }
   }
 }

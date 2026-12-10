@@ -274,10 +274,26 @@ describe('an interpretation drafted by Claude', () => {
     expect([req.request.method, req.request.body]).toEqual(['POST', { title: 'Splash, excluded', text: 'Out.', origin: 'Claude', articles: [50] }]);
     req.flush({ ...DRAFT, status: 'validated', translated_from: null });
     await t.flush();
-    // Drafted from an answer: its question may be replayed.
-    const navigate = vi.spyOn(t.router, 'navigate').mockResolvedValue(true);
-    t.el.querySelector<HTMLElement>('.replay-open button')!.click();
-    expect(navigate).toHaveBeenCalledWith(['..', 'questions'], expect.objectContaining({ queryParams: { replay: 8 } }));
+    // Validated: the flagged questions it answers (its own among them) may be replayed.
+    expect(t.el.querySelector('.bulk-card')!.textContent).toContain('Splash');
+    t.http.expectOne(`${ADMIN}interpretations/9/replays/`);
+  });
+
+  it('offers, on a validated card, to replay the flagged questions it answers', async () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const t = await setup(InterpretationsComponent);
+    t.http.expectOne(`${ADMIN}interpretations/?page=1`).flush(page([{ ...DRAFT, id: 10, status: 'validated' }, DRAFT]));
+    await t.flush();
+    expect(t.el.querySelectorAll('.bulk-open').length).toBe(1);
+    t.el.querySelector<HTMLElement>('.bulk-open button')!.click();
+    await t.flush();
+    expect(scroll).toHaveBeenCalled();
+    t.http.expectOne(`${ADMIN}interpretations/10/replays/`).flush({ count: 0, unit_cost: null, estimated_cost: null, questions: [] });
+    await t.flush();
+    expect(t.el.querySelector('.bulk-card .bulk-none')).not.toBeNull();
+    t.el.querySelector<HTMLElement>('.bulk-close button')!.click();
+    await t.flush();
+    expect(t.el.querySelector('.bulk-card')).toBeNull();
   });
 
   it('is listed with the drafts filter', async () => {

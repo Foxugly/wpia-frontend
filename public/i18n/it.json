@@ -492,6 +492,18 @@
       "language": "Lingua della domanda",
       "add": "Aggiungere al set di test",
       "added": "Aggiunta al set di test (run_eval --from-db)."
+    },
+    "bulk_replay": {
+      "open": "Riproponi le domande segnalate collegate",
+      "start": "Riproponi le domande segnalate collegate ({{n}})",
+      "confirm": "{{n}} domande da riproporre, ognuna una chiamata a pagamento a Claude: circa {{cost}} in totale. Avviare?",
+      "confirm_unknown": "{{n}} domande da riproporre, ognuna una chiamata a pagamento a Claude (costo sconosciuto). Avviare?",
+      "progress": "{{done}} / {{n}} riproposte",
+      "stop": "Interrompi",
+      "stopping": "Interruzione dopo la domanda in corso…",
+      "none": "Nessuna domanda segnalata aperta è collegata a questa interpretazione.",
+      "drafted_from": "Domanda d'origine",
+      "title": "Domande segnalate collegate"
     }
   }
 }

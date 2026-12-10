@@ -492,6 +492,18 @@
       "language": "Idioma de la pregunta",
       "add": "Añadir al conjunto de prueba",
       "added": "Añadida al conjunto de prueba (run_eval --from-db)."
+    },
+    "bulk_replay": {
+      "open": "Repetir las preguntas señaladas relacionadas",
+      "start": "Repetir las preguntas señaladas relacionadas ({{n}})",
+      "confirm": "{{n}} preguntas por repetir, cada una una llamada de pago a Claude: unos {{cost}} en total. ¿Lanzar?",
+      "confirm_unknown": "{{n}} preguntas por repetir, cada una una llamada de pago a Claude (coste desconocido). ¿Lanzar?",
+      "progress": "{{done}} / {{n}} repetidas",
+      "stop": "Detener",
+      "stopping": "Se detendrá tras la pregunta en curso…",
+      "none": "Ninguna pregunta señalada abierta está relacionada con esta interpretación.",
+      "drafted_from": "Pregunta de origen",
+      "title": "Preguntas señaladas relacionadas"
     }
   }
 }
