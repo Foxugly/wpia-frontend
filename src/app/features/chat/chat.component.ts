@@ -53,8 +53,8 @@ export class ChatComponent {
   protected readonly busy = signal(false);
   protected readonly loading = signal(false);
   protected readonly errorKey = signal<string | null>(null);
-  /** The opened citation, with the message it belongs to. */
-  protected readonly opened = signal<{ message: Shown; citation: Citation; pinned: boolean } | null>(null);
+  /** The opened mark (its place in the text), with the message it belongs to. */
+  protected readonly opened = signal<{ message: Shown; mark: number; pinned: boolean } | null>(null);
   protected readonly reporting = signal<number | null>(null);
   protected readonly current = signal<number | null>(null);
   protected readonly question = signal('');
@@ -168,36 +168,37 @@ export class ChatComponent {
     this.scroll();
   }
 
-  protected isOpen(message: Shown, citation: Citation): boolean {
+  protected isOpen(message: Shown, mark: number): boolean {
     const o = this.opened();
-    return o?.message === message && o.citation === citation;
+    return o?.message === message && o.mark === mark;
   }
 
+  // A mark is its place in the text: an article cited twice has two marks.
   /** Keyboard focus, or a mouse over the mark: shown until it leaves. */
-  protected show(message: Shown, citation: Citation): void {
-    if (!this.isOpen(message, citation)) this.opened.set({ message, citation, pinned: false });
+  protected show(message: Shown, mark: number): void {
+    if (!this.isOpen(message, mark)) this.opened.set({ message, mark, pinned: false });
   }
 
   /** A click or a tap: stays open until clicked again, Escape, or another mark. */
-  protected toggle(message: Shown, citation: Citation): void {
-    this.opened.update((o) => (o?.message === message && o.citation === citation && o.pinned ? null : { message, citation, pinned: true }));
+  protected toggle(message: Shown, mark: number): void {
+    this.opened.update((o) => (o?.message === message && o.mark === mark && o.pinned ? null : { message, mark, pinned: true }));
   }
 
   /** Touch has no hover: a tap is a click. */
-  protected hover(event: PointerEvent, message: Shown, citation: Citation): void {
-    if (event.pointerType === 'mouse') this.show(message, citation);
+  protected hover(event: PointerEvent, message: Shown, mark: number): void {
+    if (event.pointerType === 'mouse') this.show(message, mark);
   }
 
-  protected leave(event: PointerEvent, message: Shown, citation: Citation): void {
+  protected leave(event: PointerEvent, message: Shown, mark: number): void {
     const o = this.opened();
-    if (event.pointerType === 'mouse' && this.isOpen(message, citation) && !o?.pinned) this.opened.set(null);
+    if (event.pointerType === 'mouse' && this.isOpen(message, mark) && !o?.pinned) this.opened.set(null);
   }
 
   /** Tabbing past the popover closes it. */
-  protected blurred(event: FocusEvent, message: Shown, citation: Citation): void {
+  protected blurred(event: FocusEvent, message: Shown, mark: number): void {
     const wrap = event.currentTarget as HTMLElement;
     if (wrap.contains(event.relatedTarget as Node | null)) return;
-    if (this.isOpen(message, citation)) this.opened.set(null);
+    if (this.isOpen(message, mark)) this.opened.set(null);
   }
 
   protected close(event: Event): void {

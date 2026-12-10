@@ -127,6 +127,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
         </ul>
       </section>
     }
+    @if (formShown()) {
     <form class="admin-form" (ngSubmit)="submit()">
       <h2>{{ (carrying() ? 'admin.interpretations.carry' : editing() ? 'common.edit' : 'common.add') | transloco }}</h2>
       @if (fromQuestion() || fromReport()) { <p-message class="from-question" severity="info" [text]="'admin.interpretations.from_question' | transloco" /> }
@@ -235,9 +236,10 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
       <div class="admin-row">
         <p-button type="submit" [icon]="drafting() ? 'pi pi-save' : 'pi pi-check'" [severity]="drafting() ? 'secondary' : undefined" [label]="(drafting() ? 'admin.drafts.keep' : 'common.save') | transloco" [loading]="busy()" />
         @if (drafting()) { <p-button class="validate" icon="pi pi-check" [label]="'admin.drafts.validate' | transloco" [loading]="busy()" (onClick)="submit(true)" /> }
-        @if (editing() || carrying()) { <p-button severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="edit(null)" /> }
+        @if (!fromQuestion() && !fromReport()) { <p-button class="cancel" severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="edit(null)" /> }
       </div>
     </form>
+    }
     <div class="admin-toolbar">
       <div class="admin-filters">
         <select class="state-filter" name="state" [(ngModel)]="state" (ngModelChange)="fetch(1)" [attr.aria-label]="'admin.state' | transloco">
@@ -248,6 +250,7 @@ export function articleTree(articles: Article[]): TreeNode<Article>[] {
           <option value="stale">{{ 'admin.translations.stale_filter' | transloco }} ({{ counts.translationsStale() }})</option>
         </select>
       </div>
+      @if (!formShown()) { <p-button class="add-open" icon="pi pi-plus" [label]="'common.add' | transloco" (onClick)="adding.set(true)" /> }
       <p-button class="guide-open" size="small" severity="secondary" [text]="true" icon="pi pi-question-circle" [label]="'admin.guide.open' | transloco" (onClick)="guide.set(true)" />
     </div>
     <app-interpretations-guide [(visible)]="guide" />
@@ -331,6 +334,12 @@ export class InterpretationsComponent extends AdminPage {
   protected readonly severity = STATE_SEVERITY;
   /** The form is on a draft: « Valider » next to « Enregistrer le brouillon ». */
   protected readonly drafting = computed(() => this.editing()?.status === 'draft');
+  /** « Ajouter » was clicked: the form is shown for a new interpretation. */
+  protected readonly adding = signal(false);
+  /** The form takes the top of the page only while in use. */
+  protected readonly formShown = computed(
+    () => this.adding() || !!this.editing() || !!this.carrying() || this.fromQuestion() !== null || this.fromReport() !== null,
+  );
   /** The list's filter: an edition replaced, or a status. */
   protected state: '' | 'to_carry' | 'draft' | 'validated' | 'stale' = '';
   /** Just validated: its translations may be proposed. */
@@ -386,6 +395,7 @@ export class InterpretationsComponent extends AdminPage {
     if (question > 0) this.fromQuestion.set(question);
     if (report > 0) this.fromReport.set(report);
     if (asked) {
+      this.adding.set(true);
       this.title = asked.length > TITLE_MAX ? `${asked.slice(0, TITLE_MAX - 1)}…` : asked;
       this.text = asked;
     }
@@ -415,6 +425,7 @@ export class InterpretationsComponent extends AdminPage {
 
   protected edit(i: Interpretation | null): void {
     this.carrying.set(null);
+    this.adding.set(false);
     this.editing.set(i);
     this.title = i?.title ?? '';
     this.text = i?.text ?? '';

@@ -99,6 +99,12 @@ export function bySection(articles: readonly Article[]): Section[] {
     .rule { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--border); }
     .rule p, .hit p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     .hit { margin-bottom: .5rem; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    /* A phone: the number goes above its text, which keeps the whole width. */
+    @media (max-width: 640px) {
+      .section { padding: 0 .75rem; }
+      .rule { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+      .rule > a { font-size: .85rem; font-weight: 600; }
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
