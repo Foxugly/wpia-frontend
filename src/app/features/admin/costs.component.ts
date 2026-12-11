@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -9,6 +10,7 @@ import { TabsModule } from '@openng/optimus-ui/tabs';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
 
 import { AdminService, QuestionCost, UsageAccount, UsageStats } from '../../api';
+import { LocalDatePipe, formatLocalDate } from '../../core/i18n/local-date';
 import { AdminPage } from './admin-page';
 import { Bar, BarChartComponent } from './bar-chart.component';
 
@@ -31,7 +33,7 @@ const iso = (d: Date): string =>
 @Component({
   selector: 'app-admin-costs',
   standalone: true,
-  imports: [NgTemplateOutlet, FormsModule, TranslocoPipe, ButtonModule, MessageModule, SelectButtonModule, TabsModule, TooltipModule, BarChartComponent],
+  imports: [NgTemplateOutlet, FormsModule, LocalDatePipe, TranslocoPipe, ButtonModule, MessageModule, SelectButtonModule, TabsModule, TooltipModule, BarChartComponent],
   templateUrl: './costs.component.html',
   styleUrls: ['./admin.scss', './costs.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +43,8 @@ export class CostsComponent extends AdminPage {
   private readonly words = inject(TranslocoService);
   protected readonly usd = usd;
   protected readonly n = (value: number): string => value.toLocaleString();
+  /** The day labels are re-written when the UI language changes. */
+  private readonly lang = toSignal(this.words.langChanges$, { initialValue: this.words.getActiveLang() });
   protected readonly periods = PERIODS.map((n) => ({ value: n, label: String(n) }));
 
   protected days = 30;
@@ -64,7 +68,8 @@ export class CostsComponent extends AdminPage {
     for (const d = new Date(`${s.since}T12:00:00`); iso(d) <= end; d.setDate(d.getDate() + 1)) {
       const row = byDay.get(iso(d));
       out.push({
-        label: iso(d),
+        label: formatLocalDate(iso(d), this.lang(), 'date'),
+        tick: formatLocalDate(iso(d), this.lang(), 'day'),
         value: Number(row?.cost ?? 0),
         detail: `${usd(row?.cost ?? '0')} · ${this.words.translate('admin.costs.n_questions', { n: row?.questions ?? 0 })}`,
       });

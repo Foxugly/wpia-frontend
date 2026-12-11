@@ -43,7 +43,7 @@
             <thead><tr><th>{{ 'admin.costs.day' | transloco }}</th><th>{{ 'admin.costs.questions' | transloco }}</th><ng-container [ngTemplateOutlet]="tokensHead" /><th>{{ 'admin.costs.cost' | transloco }}</th></tr></thead>
             <tbody>
               @for (r of s.by_day; track r.day) {
-                <tr><td class="nowrap">{{ r.day }}</td><td class="num">{{ r.questions }}</td><td class="num">{{ n(r.input_tokens) }}</td><td class="num">{{ n(r.output_tokens) }}</td><td class="num">{{ n(r.cache_read_tokens + r.cache_write_tokens) }}</td><td class="num">{{ usd(r.cost) }}</td></tr>
+                <tr><td class="nowrap">{{ r.day | localDate: 'date' }}</td><td class="num">{{ r.questions }}</td><td class="num">{{ n(r.input_tokens) }}</td><td class="num">{{ n(r.output_tokens) }}</td><td class="num">{{ n(r.cache_read_tokens + r.cache_write_tokens) }}</td><td class="num">{{ usd(r.cost) }}</td></tr>
               }
             </tbody>
           </table>
@@ -94,7 +94,7 @@
             <tbody>
               @for (q of questions(); track q.id) {
                 <tr>
-                  <td class="nowrap">{{ q.created_at.slice(0, 16).replace('T', ' ') }}</td>
+                  <td class="nowrap">{{ q.created_at | localDate }}</td>
                   <td><button type="button" class="link account-of" (click)="accountOf(q)">{{ q.email }}</button></td>
                   <td>{{ q.text }}</td><td class="num">{{ n(q.input_tokens) }}</td><td class="num">{{ n(q.output_tokens) }}</td><td class="num">{{ n(q.cache_read_tokens + q.cache_write_tokens) }}</td><td class="num">{{ usd(q.cost) }}</td>
                 </tr>

@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
 
 export interface Bar {
-  /** Axis / row label. */
+  /** Row label, and the tooltip's title. */
   label: string;
+  /** The column's short axis label (« 9 déc. »); defaults to `label`. */
+  tick?: string;
   value: number;
   /** What the tooltip says (e.g. « $0.0108 · 2 questions »). */
   detail: string;
@@ -115,7 +117,7 @@ export class BarChartComponent {
     const step = Math.max(1, Math.ceil(this.bars().length / room));
     return this.bars()
       // Whole pixels: a label at a fractional x renders blurred.
-      .map((b, i) => ({ i, x: Math.round(i * this.slot() + this.slot() / 2), label: b.label.slice(5) }))
+      .map((b, i) => ({ i, x: Math.round(i * this.slot() + this.slot() / 2), label: b.tick ?? b.label }))
       .filter((t) => t.i % step === 0);
   });
 

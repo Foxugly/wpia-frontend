@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -9,6 +8,7 @@ import { TagModule } from '@openng/optimus-ui/tag';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 
 import { AdminQuestionsListRequestParams, AdminService, Cited, QuestionGap } from '../../api';
+import { LocalDatePipe } from '../../core/i18n/local-date';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { AdminPage } from './admin-page';
 import { CitedArticlesComponent } from './cited-articles.component';
@@ -39,7 +39,7 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
 @Component({
   selector: 'app-admin-questions',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent, AnswerTextComponent],
+  imports: [LocalDatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent, AnswerTextComponent],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     @if (replaying(); as id) {
@@ -71,7 +71,7 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
     @for (q of rows(); track q.id) {
       <article class="card gap" [class.card--done]="q.handled">
         <div class="admin-row">
-          <span class="muted">{{ q.email }} · {{ q.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+          <span class="muted">{{ q.email }} · {{ q.created_at | localDate }}</span>
           @for (r of q.reasons; track r) {
             <p-tag [severity]="r === 'feedback' ? 'danger' : 'warn'" [value]="'admin.questions.' + r | transloco" />
           }

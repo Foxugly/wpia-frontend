@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
+import { formatLocalDate } from '../../core/i18n/local-date';
 import { InterpretationsComponent } from './interpretations.component';
 import { FeedbackComponent } from './feedback.component';
 import { QuestionsComponent } from './questions.component';
@@ -66,6 +67,7 @@ describe('questions to handle', () => {
     expect(card.textContent).toContain('Wrong');
     expect(card.textContent).toContain('Non couverte');
     expect(card.textContent).toContain('Signalée');
+    expect(card.textContent).toContain(formatLocalDate(GAP.created_at, 'fr'));
   });
 
   it('shows the articles an answer cited without reading them', async () => {

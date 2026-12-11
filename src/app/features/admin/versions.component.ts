@@ -9,6 +9,7 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
 import { AdminVersion, AdminService, LanguageEnum, PatchedVersionPatch, Source } from '../../api';
+import { LocalDatePipe } from '../../core/i18n/local-date';
 import { runtimeConfig } from '../../core/runtime-config';
 import { errorCodeKey } from '../../shared/errors/api-errors';
 import { AdminPage } from './admin-page';
@@ -43,7 +44,7 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
 @Component({
   selector: 'app-admin-versions',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, DialogModule, FileUploadModule, InputTextModule, MessageModule],
+  imports: [FormsModule, LocalDatePipe, TranslocoPipe, ButtonModule, DialogModule, FileUploadModule, InputTextModule, MessageModule],
   template: `
     @if (!dialog() && errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <div class="admin-toolbar">
@@ -79,7 +80,7 @@ export function filterVersions(list: AdminVersion[], f: VersionFilter): AdminVer
           @for (v of shown(); track v.id) {
             <tr>
               <td><strong>{{ v.source_name }} {{ v.edition }}</strong> ({{ v.language }})<br /><span class="muted">{{ v.file_name }}</span></td>
-              <td>@if (v.valid_from || v.valid_to) { {{ v.valid_from }}@if (v.valid_to) { → {{ v.valid_to }} } } @else { <span class="muted">—</span> }</td>
+              <td>@if (v.valid_from || v.valid_to) { {{ v.valid_from | localDate: 'date' }}@if (v.valid_to) { → {{ v.valid_to | localDate: 'date' }} } } @else { <span class="muted">—</span> }</td>
               <td>
                 {{ 'admin.versions.articles' | transloco: { n: v.articles } }}
                 @if (v.missing_embeddings) { <br /><span class="muted">{{ 'admin.versions.missing' | transloco: { n: v.missing_embeddings } }}</span> }
