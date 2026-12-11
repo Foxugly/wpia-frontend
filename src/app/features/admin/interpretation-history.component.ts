@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject, model, signal, untracked } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -7,13 +6,14 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { TagModule } from '@openng/optimus-ui/tag';
 
 import { AdminService, Interpretation, Revision } from '../../api';
+import { LocalDatePipe } from '../../core/i18n/local-date';
 import { apiErrorKey } from '../../shared/errors/api-errors';
 
 /** « Historique »: the revisions of an interpretation, the latest first, each one opened on demand. */
 @Component({
   selector: 'app-interpretation-history',
   standalone: true,
-  imports: [DatePipe, TranslocoPipe, ButtonModule, DialogModule, MessageModule, TagModule],
+  imports: [LocalDatePipe, TranslocoPipe, ButtonModule, DialogModule, MessageModule, TagModule],
   template: `
     <p-dialog
       [visible]="!!note()"
@@ -31,7 +31,7 @@ import { apiErrorKey } from '../../shared/errors/api-errors';
             <button type="button" class="head" [attr.aria-expanded]="open() === r.id" (click)="open.set(open() === r.id ? null : r.id)">
               <i class="pi" [class.pi-chevron-down]="open() === r.id" [class.pi-chevron-right]="open() !== r.id" aria-hidden="true"></i>
               <strong>{{ 'admin.history.action.' + r.action | transloco }}</strong>
-              <span class="muted">{{ r.at | date: 'dd/MM/yyyy HH:mm' }} · {{ r.user ?? ('admin.history.nobody' | transloco) }}</span>
+              <span class="muted">{{ r.at | localDate }} · {{ r.user ?? ('admin.history.nobody' | transloco) }}</span>
               @if (r.status === 'draft') { <p-tag severity="info" [value]="'admin.drafts.drafts' | transloco" /> }
             </button>
             @if (open() === r.id) {

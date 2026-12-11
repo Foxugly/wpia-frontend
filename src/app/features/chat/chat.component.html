@@ -80,7 +80,7 @@
       @if (u.remaining !== null) {
         <p class="quota" [class.empty]="u.remaining === 0">
           @if (u.remaining === 0) {
-            {{ 'chat.quota_none' | transloco: { time: (u.resets_at | date: 'shortTime') } }}
+            {{ 'chat.quota_none' | transloco: { time: (u.resets_at | localDate: 'time') } }}
           } @else {
             {{ 'chat.quota_left' | transloco: { n: u.remaining, limit: u.limit } }}
           }

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { ConfirmationService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { DrawerModule } from '@openng/optimus-ui/drawer';
@@ -15,6 +15,7 @@ import { Citation, Conversation, ConversationsService, FeedbackService, Message,
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { CitationLabelPipe } from '../../shared/citation-label';
+import { LocalDatePipe } from '../../core/i18n/local-date';
 import { apiErrorKey } from '../../shared/errors/api-errors';
 import { AskStream } from './ask-stream';
 import { atBottom, keyboardInset } from './follow';
@@ -26,7 +27,7 @@ type Shown = Pick<Message, 'role' | 'text' | 'covered' | 'citations' | 'reported
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [DatePipe, NgTemplateOutlet, FormsModule, RouterLink, TranslocoPipe, ButtonModule, DrawerModule, MessageModule, TextareaModule, EmptyStateComponent, PageHeaderComponent, CitationLabelPipe],
+  imports: [LocalDatePipe, NgTemplateOutlet, FormsModule, RouterLink, TranslocoPipe, ButtonModule, DrawerModule, MessageModule, TextareaModule, EmptyStateComponent, PageHeaderComponent, CitationLabelPipe],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

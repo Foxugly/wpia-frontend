@@ -7,6 +7,7 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
 import { AccountOut, AdminService, AdminUsersListRequestParams, PatchedAccountPatch, Plan, UiLanguageEnum } from '../../api';
+import { LocalDatePipe } from '../../core/i18n/local-date';
 import { AdminPage } from './admin-page';
 
 export type AccountStatus = NonNullable<AdminUsersListRequestParams['status']>;
@@ -21,7 +22,7 @@ export function statusOf(a: AccountOut): AccountStatus {
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, DialogModule, InputTextModule, MessageModule],
+  imports: [FormsModule, LocalDatePipe, TranslocoPipe, ButtonModule, DialogModule, InputTextModule, MessageModule],
   template: `
     @if (!dialog() && errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <div class="admin-toolbar">
@@ -58,7 +59,7 @@ export function statusOf(a: AccountOut): AccountStatus {
                 <td colspan="2" class="dim">{{ 'admin.plans.unlimited' | transloco }}</td>
               } @else {
                 <td>{{ a.plan_in_force }}</td>
-                <td>{{ a.plan_until }}</td>
+                <td>{{ a.plan_until | localDate: 'date' }}</td>
               }
               <td>{{ a.questions_today }}</td>
               <td class="admin-row actions">

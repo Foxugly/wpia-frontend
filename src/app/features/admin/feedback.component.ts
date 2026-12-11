@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
 
 import { AdminFeedback, AdminService, Cited } from '../../api';
+import { LocalDatePipe } from '../../core/i18n/local-date';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { AdminPage } from './admin-page';
 import { CitedArticlesComponent } from './cited-articles.component';
@@ -18,12 +18,12 @@ import { AnswerTextComponent } from './answer-text.component';
 @Component({
   selector: 'app-admin-feedback',
   standalone: true,
-  imports: [DatePipe, TranslocoPipe, ButtonModule, MessageModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent, AnswerTextComponent],
+  imports: [LocalDatePipe, TranslocoPipe, ButtonModule, MessageModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent, AnswerTextComponent],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     @for (f of rows(); track f.id) {
       <article class="card" [class.card--done]="f.handled">
-        <span class="muted">{{ f.email }} · {{ f.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+        <span class="muted">{{ f.email }} · {{ f.created_at | localDate }}</span>
         <p><strong>{{ f.question }}</strong></p>
         <app-answer-text class="answer" [text]="f.answer" />
         @if (f.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ f.comment }}</p> }

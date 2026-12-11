@@ -6,6 +6,7 @@ import { ConfirmationService } from '@openng/optimus-ui/api';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { AuthService } from '../../core/auth/auth.service';
+import { formatLocalDate } from '../../core/i18n/local-date';
 import { adminGuard } from './admin.guard';
 import { CostsComponent, usd } from './costs.component';
 import { plain } from './plain';
@@ -123,6 +124,15 @@ describe('administration', () => {
   it('shows an invitation as invited', () => {
     const a = { id: 4, email: 'a@x.be', invited: true, is_active: true } as never;
     expect([statusOf(a), statusOf({ ...(a as object), is_active: false } as never)]).toEqual(['invited', 'blocked']);
+  });
+
+  it("writes a plan's end date the way the UI language does", async () => {
+    const t = await setup(UsersComponent);
+    const ann = { id: 4, email: 'ann@x.be', first_name: 'Ann', last_name: '', invited: false, is_active: true, is_superuser: false, plan: 3, plan_until: '2031-01-31', plan_in_force: 'Pro', questions_today: 3 };
+    await t.answer('/admin/plans/', [{ id: 3, name: 'Pro', daily_questions: 50, is_default: false, users: 0 }]);
+    await t.answer('/admin/users/', page([ann]));
+    expect(t.el.querySelector('tbody')!.textContent).toContain(formatLocalDate('2031-01-31', 'fr', 'date'));
+    expect(t.el.querySelector('tbody')!.textContent).not.toContain('2031-01-31');
   });
 
   it('edits an account in the dialog, sending only what changed', async () => {
@@ -566,6 +576,14 @@ describe('administration', () => {
     });
   });
 
+  it('writes the validity dates the way the UI language does', async () => {
+    const t = await setup(VersionsComponent);
+    await t.answer('/admin/versions/', [{ ...V, valid_from: '2030-01-01', valid_to: '2033-12-31' }]);
+    const text = t.el.querySelector('tbody')!.textContent!;
+    expect(text).toContain(`${formatLocalDate('2030-01-01', 'fr', 'date')} → ${formatLocalDate('2033-12-31', 'fr', 'date')}`);
+    expect(text).not.toContain('2030-01-01');
+  });
+
   it('imports a file from the dialog, no preview', async () => {
     const t = await setup(VersionsComponent);
     await t.answer('/admin/versions/', []);
@@ -808,6 +826,20 @@ describe('costs', () => {
     expect(cells[0].classList).toContain('nowrap');
     expect(cells[2].textContent!.trim()).toBe((1200).toLocaleString());
     expect(cells[2].classList).toContain('num');
+  });
+
+  it('writes days and dates the way the UI language does', async () => {
+    const t = await open();
+    const dayCell = t.el.querySelector('p-tabpanel tbody tr td')!;
+    expect(dayCell.textContent!.trim()).toBe(formatLocalDate(day(0), 'fr', 'date'));
+    expect(dayCell.textContent).not.toContain(day(0));
+    const ticks = [...t.el.querySelectorAll('app-bar-chart .tick')].map((e) => e.textContent!.trim());
+    expect(ticks[0]).toBe(formatLocalDate(day(-1), 'fr', 'day'));
+    tab(t, 'question');
+    await t.flush();
+    const cells = [...t.el.querySelectorAll('p-tabpanel tbody tr td')].map((e) => e.textContent!.trim());
+    expect(cells).toContain(formatLocalDate(question.created_at, 'fr'));
+    expect(cells).not.toContain('2026-12-09 12:00');
   });
 
   it('writes dollars, or a dash without a price', () => {
