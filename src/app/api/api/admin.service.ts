@@ -2394,7 +2394,7 @@ export class AdminService extends BaseService implements AdminServiceInterface {
     }
 
     /**
-     * Mark a row handled (its report too), or not.
+     * Mark a row handled (its report too), or not; replace its report\&#39;s comment (400 not_reported when nobody reported it).
      * @endpoint patch /api/v1/admin/questions/{id}/
      * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

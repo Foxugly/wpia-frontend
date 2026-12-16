@@ -60,6 +60,23 @@ test('the old « Signalements » page opens « Questions » on the reported answ
   await expect(cards).toContainText('How long is an exclusion?');
 });
 
+test("a report: what to do with it, and its comment edited", async ({ page, api }) => {
+  api.signIn(SUPERADMIN);
+  await page.goto('/admin/questions?reason=feedback');
+  const card = page.locator('article.gap').filter({ hasText: 'How long is an exclusion?' });
+  await card.getByRole('button', { name: t('admin.questions.report_help') }).focus();
+  await expect(page.getByRole('tooltip')).toContainText(t('admin.questions.handled'));
+
+  await card.getByRole('button', { name: t('admin.questions.edit_comment') }).click();
+  const dialog = page.getByRole('dialog', { name: t('admin.questions.edit_comment') });
+  const comment = dialog.getByLabel(t('admin.questions.comment'));
+  await expect(comment).toHaveValue('The answer forgot the case of a penalty.');
+  await comment.fill('Penalty case missing, see 21.10.');
+  await dialog.getByRole('button', { name: t('common.save') }).click();
+  await expect(dialog).toBeHidden();
+  await expect(card.locator('.report-comment')).toHaveText('Penalty case missing, see 21.10.');
+});
+
 test('interpretations: the guide, then the history of one', async ({ page, api }) => {
   api.signIn(SUPERADMIN);
   await page.goto('/admin/interpretations');

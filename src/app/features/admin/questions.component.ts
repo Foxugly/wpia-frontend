@@ -3,11 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
+import { DialogModule } from '@openng/optimus-ui/dialog';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { TagModule } from '@openng/optimus-ui/tag';
+import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
+import { TooltipModule } from '@openng/optimus-ui/tooltip';
 
-import { AdminQuestionsListRequestParams, AdminService, Cited, QuestionGap } from '../../api';
+import { AdminQuestionsListRequestParams, AdminService, Cited, QuestionGap, ReasonsEnum } from '../../api';
 import { LocalDatePipe } from '../../core/i18n/local-date';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { AdminPage } from './admin-page';
@@ -40,9 +43,9 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
 @Component({
   selector: 'app-admin-questions',
   standalone: true,
-  imports: [LocalDatePipe, FormsModule, TranslocoPipe, ButtonModule, MessageModule, TagModule, ToggleSwitchModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent, AnswerTextComponent],
+  imports: [LocalDatePipe, FormsModule, TranslocoPipe, ButtonModule, DialogModule, MessageModule, TagModule, TextareaModule, ToggleSwitchModule, TooltipModule, EmptyStateComponent, CitedArticlesComponent, ProposeDraftComponent, ReplayComponent, AnswerTextComponent],
   template: `
-    @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+    @if (!commenting() && errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     @if (replaying(); as id) {
       <article class="card replay-card">
         <div class="admin-row">
@@ -76,10 +79,24 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
           @for (r of q.reasons; track r) {
             <p-tag [severity]="r === 'feedback' ? 'danger' : 'warn'" [value]="'admin.questions.' + r | transloco" />
           }
+          @if (reported(q)) {
+            <!-- What to do with a report: on hover, or on focus (a tap on a phone). -->
+            <button type="button" class="report-help" [pTooltip]="'admin.questions.report_help' | transloco" tooltipEvent="both" tooltipPosition="bottom" [attr.aria-label]="'admin.questions.report_help' | transloco">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+            </button>
+          }
         </div>
         <p><strong>{{ q.question }}</strong></p>
         <app-answer-text class="muted answer" [text]="q.answer" />
-        @if (q.comment) { <p><i class="pi pi-flag" aria-hidden="true"></i> {{ q.comment }}</p> }
+        @if (reported(q)) {
+          <div class="admin-row">
+            <p class="report-comment">
+              <i class="pi pi-flag" aria-hidden="true"></i>
+              @if (q.comment) { {{ q.comment }} } @else { <span class="muted">{{ 'admin.questions.no_comment' | transloco }}</span> }
+            </p>
+            <p-button class="edit-comment" size="small" severity="secondary" [text]="true" icon="pi pi-pencil" [ariaLabel]="'admin.questions.edit_comment' | transloco" (onClick)="openComment(q)" />
+          </div>
+        }
         @if (q.unread_citations.length) {
           <p class="unread-citations"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ 'admin.questions.unread_citations' | transloco: { numbers: q.unread_citations.join(', ') } }}</p>
         }
@@ -100,6 +117,21 @@ export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...b
       <app-empty-state icon="pi-check-circle" tone="gray" [title]="'admin.questions.none' | transloco" />
     }
     @if (rows().length < count()) { <p-button severity="secondary" [label]="'admin.more' | transloco" (onClick)="fetch(page + 1)" /> }
+
+    <p-dialog [visible]="commenting() !== null" (visibleChange)="$event || commenting.set(null)" [modal]="true" [header]="'admin.questions.edit_comment' | transloco" [style]="{ width: 'min(32rem, 95vw)' }">
+      <!-- Gone as soon as closed, not after the dialog's closing animation. -->
+      @if (commenting(); as q) {
+        <form class="dialog-form comment-form" (ngSubmit)="saveComment(q)">
+          @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+          <label for="gap-comment">{{ 'admin.questions.comment' | transloco }}</label>
+          <textarea pTextarea id="gap-comment" name="comment" rows="4" [maxlength]="commentMax" [(ngModel)]="comment"></textarea>
+          <div class="dialog-actions">
+            <p-button class="cancel" severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="commenting.set(null)" />
+            <p-button type="submit" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" />
+          </div>
+        </form>
+      }
+    </p-dialog>
   `,
   styleUrl: './admin.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -118,6 +150,11 @@ export class QuestionsComponent extends AdminPage {
   protected handled: 'true' | 'false' | '' = 'false';
   protected days = '';
   protected page = 1;
+  /** The reported answer whose comment is being edited, in the dialog. */
+  protected readonly commenting = signal<QuestionGap | null>(null);
+  protected comment = '';
+  /** As the API (Feedback.comment). */
+  protected readonly commentMax = 2000;
   /** The answer replayed on arrival (`?replay=`: an interpretation drafted from it was just validated). */
   protected readonly replaying = signal<number | null>(null);
 
@@ -147,6 +184,24 @@ export class QuestionsComponent extends AdminPage {
     this.save(this.api.adminQuestionsPartialUpdate({ id: q.id, patchedQuestionGap: { handled } }), (updated) => {
       this.rows.update((list) => list.map((r) => (r.id === updated.id ? updated : r)));
       this.counts.refresh();
+    });
+  }
+
+  protected reported(q: QuestionGap): boolean {
+    return q.reasons.includes(ReasonsEnum.Feedback);
+  }
+
+  protected openComment(q: QuestionGap): void {
+    this.comment = q.comment ?? '';
+    this.errorKey.set(null);
+    this.commenting.set(q);
+  }
+
+  /** Replaces the reporter's comment; the state stays as it was. */
+  protected saveComment(q: QuestionGap): void {
+    this.save(this.api.adminQuestionsPartialUpdate({ id: q.id, patchedQuestionGap: { comment: this.comment.trim() } }), (updated) => {
+      this.rows.update((list) => list.map((r) => (r.id === updated.id ? updated : r)));
+      this.commenting.set(null);
     });
   }
 

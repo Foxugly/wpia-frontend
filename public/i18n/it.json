@@ -91,6 +91,7 @@
     "title": "Verifica in due passaggi"
   },
   "errors": {
+    "not_reported": "Questa risposta non è stata segnalata.",
     "network": "Servizio non disponibile, riprova più tardi.",
     "generic": "Si è verificato un errore.",
     "throttled": "Troppe richieste, riprova tra poco.",
@@ -239,6 +240,10 @@
       "edit": "Modifica l'account"
     },
     "questions": {
+      "comment": "Commento della segnalazione",
+      "no_comment": "Nessun commento",
+      "edit_comment": "Modifica il commento",
+      "report_help": "Risposta segnalata: leggete il commento, interpretate l'articolo citato (« Scrivi un'interpretazione ») o fate redigere una bozza a Claude, riproponete la domanda per verificare la nuova risposta, poi segnatela « Trattata ».",
       "open_count": "{{count}} da gestire",
       "reason": "Motivo",
       "not_covered": "Non coperta",
