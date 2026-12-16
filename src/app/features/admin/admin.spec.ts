@@ -243,14 +243,48 @@ describe('administration', () => {
     expect(t.el.querySelector('.card--done')).not.toBeNull();
   });
 
-  it('adds a glossary term', async () => {
+  it('filters, adds and edits the glossary terms in a dialog', async () => {
     const t = await setup(GlossaryComponent);
-    await t.answer('/admin/glossary/', []);
+    const tm = { id: 1, term_fr: 'temps mort', synonyms_fr: ['pause'], terms_en: ['timeout'], active: true };
+    const ex = { id: 2, term_fr: 'exclusion', synonyms_fr: [], terms_en: ['exclusion foul'], active: true };
+    await t.answer('/admin/glossary/', [tm, ex]);
+    expect(t.el.querySelectorAll('tbody tr').length).toBe(2);
+    // The filter reads the French term, its synonyms and the English.
+    t.type('input.filter', 'PAUSE');
+    await t.flush();
+    expect(t.el.querySelectorAll('tbody tr').length).toBe(1);
+    t.type('input.filter', 'foul');
+    await t.flush();
+    expect(t.el.querySelector('tbody')!.textContent).toContain('exclusion');
+    t.type('input.filter', 'nothing');
+    await t.flush();
+    expect(t.el.querySelector('tbody')!.textContent).toContain('Aucun résultat');
+    t.type('input.filter', '');
+    await t.flush();
+
+    // Add: no form until « Ajouter » opens the dialog.
+    expect(t.$('form.glossary-form')).toBeNull();
+    await t.click('.add button');
     t.type('#g-fr', 'temps mort');
     t.type('#g-en', 'timeout, , time-out');
-    t.submit('form');
+    t.submit('form.glossary-form');
     const req = t.http.expectOne(`${ADMIN}glossary/`);
-    expect(req.request.body).toEqual({ term_fr: 'temps mort', synonyms_fr: [], terms_en: ['timeout', 'time-out'] });
+    expect([req.request.method, req.request.body]).toEqual(['POST', { term_fr: 'temps mort', synonyms_fr: [], terms_en: ['timeout', 'time-out'] }]);
+    req.flush({ ...tm, id: 3 });
+    await t.answer('/admin/glossary/', [tm, ex]);
+    expect(t.$('form.glossary-form')).toBeNull();
+
+    // Edit: the dialog opens filled.
+    await t.click('tbody tr:nth-child(2) .edit button');
+    expect(t.$<HTMLInputElement>('#g-fr')!.value).toBe('exclusion');
+    t.type('#g-syn', 'brutalité');
+    t.submit('form.glossary-form');
+    const edited = t.http.expectOne((r) => r.url.endsWith('/admin/glossary/2/'));
+    expect([edited.request.method, edited.request.body]).toEqual(['PATCH', { term_fr: 'exclusion', synonyms_fr: ['brutalité'], terms_en: ['exclusion foul'] }]);
+    edited.flush({ code: 'x' }, { status: 400, statusText: 'x' });
+    await t.flush();
+    // A refused edit keeps the dialog open, its error inside.
+    expect(t.$('p-dialog [role=alert]')).not.toBeNull();
   });
 
   it('builds the article tree from the parents, an appendix apart', () => {

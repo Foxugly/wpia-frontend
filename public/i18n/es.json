@@ -260,6 +260,9 @@
     },
     "glossary": {
       "term": "Término francés",
+      "new": "Nuevo término",
+      "edit": "Editar el término",
+      "english_short": "Inglés",
       "synonyms": "Sinónimos franceses, separados por comas",
       "english": "Términos ingleses, separados por comas"
     },

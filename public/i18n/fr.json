@@ -260,6 +260,9 @@
     },
     "glossary": {
       "term": "Terme français",
+      "new": "Nouveau terme",
+      "edit": "Modifier le terme",
+      "english_short": "Anglais",
       "synonyms": "Synonymes français, séparés par des virgules",
       "english": "Termes anglais, séparés par des virgules"
     },

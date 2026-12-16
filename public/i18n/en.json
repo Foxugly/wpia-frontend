@@ -260,6 +260,9 @@
     },
     "glossary": {
       "term": "French term",
+      "new": "New term",
+      "edit": "Edit the term",
+      "english_short": "English",
       "synonyms": "French synonyms, separated by commas",
       "english": "English terms, separated by commas"
     },

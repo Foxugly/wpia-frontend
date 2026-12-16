@@ -260,6 +260,9 @@
     },
     "glossary": {
       "term": "Franse term",
+      "new": "Nieuwe term",
+      "edit": "Term bewerken",
+      "english_short": "Engels",
       "synonyms": "Franse synoniemen, gescheiden door komma's",
       "english": "Engelse termen, gescheiden door komma's"
     },
