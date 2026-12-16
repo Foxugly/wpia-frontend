@@ -34,3 +34,8 @@ progress { width: 10rem; max-width: 100%; }
 .card app-answer-text.answer { margin: 0.35rem 0; }
 // A card's actions: one row that wraps; an opened form or result takes the full width.
 .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+// A report: its comment, then the pencil to edit it.
+.card .report-comment { min-width: 0; }
+// « ⓘ » beside the « Signalée » tag: what to do with a report (its tooltip).
+.report-help { display: inline-flex; align-items: center; padding: 0.15rem; border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: help; }
+.report-help:hover, .report-help:focus-visible { color: var(--text, inherit); }

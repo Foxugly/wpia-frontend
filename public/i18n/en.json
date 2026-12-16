@@ -91,6 +91,7 @@
     "title": "Two-step verification"
   },
   "errors": {
+    "not_reported": "This answer was not reported.",
     "network": "Service unavailable, try again later.",
     "generic": "Something went wrong.",
     "throttled": "Too many requests, try again in a moment.",
@@ -239,6 +240,10 @@
       "edit": "Edit the account"
     },
     "questions": {
+      "comment": "Report comment",
+      "no_comment": "No comment",
+      "edit_comment": "Edit the comment",
+      "report_help": "Reported answer: read the comment, interpret the cited article (« Write an interpretation ») or have Claude draft one, replay the question to check the new answer, then mark it « Handled ».",
       "open_count": "{{count}} to handle",
       "reason": "Reason",
       "not_covered": "Not covered",

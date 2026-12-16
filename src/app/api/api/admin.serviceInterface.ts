@@ -530,7 +530,7 @@ export interface AdminServiceInterface {
 
     /**
      * 
-     * Mark a row handled (its report too), or not.
+     * Mark a row handled (its report too), or not; replace its report\&#39;s comment (400 not_reported when nobody reported it).
      * @endpoint patch /api/v1/admin/questions/{id}/
 * @param requestParameters
      */

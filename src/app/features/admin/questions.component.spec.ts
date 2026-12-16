@@ -141,6 +141,66 @@ describe('questions to handle', () => {
     expect(TestBed.inject(QuestionCountsService).open()).toBe(3);
   });
 
+  it("edits a report's comment in a dialog, or cancels", async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([GAP]));
+    await t.flush();
+    const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector);
+    // Cancelled: nothing sent.
+    t.el.querySelector<HTMLElement>('.edit-comment button')!.click();
+    await t.flush();
+    expect($<HTMLTextAreaElement>('#gap-comment')!.value).toBe('Wrong');
+    $<HTMLElement>('form.comment-form .cancel button')!.click();
+    await t.flush();
+    expect($('form.comment-form')).toBeNull();
+    t.http.expectNone(`${ADMIN}questions/8/`);
+    // Saved: the comment replaced, the state untouched.
+    t.el.querySelector<HTMLElement>('.edit-comment button')!.click();
+    await t.flush();
+    const area = $<HTMLTextAreaElement>('#gap-comment')!;
+    area.value = ' Penalty case missing. ';
+    area.dispatchEvent(new Event('input'));
+    $('form.comment-form')!.dispatchEvent(new Event('submit'));
+    const req = t.http.expectOne(`${ADMIN}questions/8/`);
+    expect([req.request.method, req.request.body]).toEqual(['PATCH', { comment: 'Penalty case missing.' }]);
+    req.flush({ ...GAP, comment: 'Penalty case missing.' });
+    await t.flush();
+    expect($('form.comment-form')).toBeNull();
+    expect(t.el.querySelector('.report-comment')!.textContent).toContain('Penalty case missing.');
+  });
+
+  it('keeps the dialog open on a refused comment', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([GAP]));
+    await t.flush();
+    t.el.querySelector<HTMLElement>('.edit-comment button')!.click();
+    await t.flush();
+    document.querySelector('form.comment-form')!.dispatchEvent(new Event('submit'));
+    t.http.expectOne(`${ADMIN}questions/8/`).flush({ code: 'not_reported', detail: 'x' }, { status: 400, statusText: 'x' });
+    await t.flush();
+    expect(document.querySelector('form.comment-form [role=alert]')!.textContent).toContain('signalée');
+  });
+
+  it('explains what to do with a report, and edits only a reported answer', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([GAP, { ...GAP, id: 9, reasons: ['not_covered'], comment: null }]));
+    await t.flush();
+    const [reported, gap] = [...t.el.querySelectorAll('.gap')];
+    const help = reported.querySelector('.report-help')!;
+    expect(help.getAttribute('aria-label')).toContain('Traité');
+    expect(reported.querySelector('.edit-comment')).not.toBeNull();
+    expect(gap.querySelector('.report-help')).toBeNull();
+    expect(gap.querySelector('.edit-comment')).toBeNull();
+  });
+
+  it('lets a report without a comment get one', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([{ ...GAP, comment: '' }]));
+    await t.flush();
+    expect(t.el.querySelector('.report-comment')!.textContent).toContain('Aucun commentaire');
+    expect(t.el.querySelector('.edit-comment')).not.toBeNull();
+  });
+
   it('opens the interpretation form from a question', async () => {
     const t = await setup(QuestionsComponent);
     t.list().flush(page([GAP]));
