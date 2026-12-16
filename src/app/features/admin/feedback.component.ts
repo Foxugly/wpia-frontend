@@ -8,6 +8,7 @@ import { AdminFeedback, AdminService, Cited } from '../../api';
 import { LocalDatePipe } from '../../core/i18n/local-date';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { AdminPage } from './admin-page';
+import { QuestionCountsService } from './question-counts.service';
 import { CitedArticlesComponent } from './cited-articles.component';
 import { ProposeDraftComponent } from './propose-draft.component';
 import { onArticle } from './questions.component';
@@ -46,6 +47,7 @@ export class FeedbackComponent extends AdminPage {
   private readonly api = inject(AdminService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly counts = inject(QuestionCountsService);
   protected readonly rows = signal<AdminFeedback[]>([]);
   protected readonly count = signal(0);
   private page = 0;
@@ -70,8 +72,9 @@ export class FeedbackComponent extends AdminPage {
   }
 
   protected handle(f: AdminFeedback): void {
-    this.save(this.api.adminFeedbackPartialUpdate({ id: f.id, patchedAdminFeedback: { handled: !f.handled } }), (updated) =>
-      this.rows.update((list) => list.map((r) => (r.id === updated.id ? updated : r))),
-    );
+    this.save(this.api.adminFeedbackPartialUpdate({ id: f.id, patchedAdminFeedback: { handled: !f.handled } }), (updated) => {
+      this.rows.update((list) => list.map((r) => (r.id === updated.id ? updated : r)));
+      this.counts.refresh();
+    });
   }
 }

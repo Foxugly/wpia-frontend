@@ -75,4 +75,17 @@ describe('admin shell', () => {
     expect(t.tab('interpretations').querySelector('.tab-count')!.textContent!.trim()).toBe('4');
     expect(t.tab('versions').querySelector('.tab-count')).toBeNull();
   });
+
+  it('counts the open questions on their tab', async () => {
+    const t = await open('/fr/admin/versions');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne((r) => r.url.endsWith('/admin/interpretations/summary/')).flush({ to_carry: 0, drafts: 0, translations_stale: 0 });
+    // One row is enough: only the count is read.
+    const req = http.expectOne((r) => r.url.endsWith('/admin/questions/'));
+    expect([req.request.params.get('handled'), req.request.params.get('page_size')]).toEqual(['false', '1']);
+    req.flush({ count: 5, next: null, previous: null, results: [] });
+    await t.settle();
+    expect(t.tab('questions').querySelector('.tab-count')!.textContent!.trim()).toBe('5');
+    expect(t.tab('interpretations').querySelector('.tab-count')).toBeNull();
+  });
 });

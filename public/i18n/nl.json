@@ -245,6 +245,7 @@
       "reopen": "Heropenen"
     },
     "questions": {
+      "open_count": "{{count}} te behandelen",
       "reason": "Reden",
       "not_covered": "Niet behandeld",
       "feedback": "Gemeld",

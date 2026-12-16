@@ -245,6 +245,7 @@
       "reopen": "Reopen"
     },
     "questions": {
+      "open_count": "{{count}} to handle",
       "reason": "Reason",
       "not_covered": "Not covered",
       "feedback": "Reported",

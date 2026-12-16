@@ -7,6 +7,7 @@ import { filter, map } from 'rxjs';
 
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { InterpretationCountsService } from './interpretation-counts.service';
+import { QuestionCountsService } from './question-counts.service';
 
 export const ADMIN_PAGES = ['versions', 'interpretations', 'glossary', 'feedback', 'questions', 'users', 'plans', 'costs'] as const;
 
@@ -32,6 +33,9 @@ export function adminPageOf(url: string): string | undefined {
             @if (p === 'interpretations' && counts.waiting(); as n) {
               <span class="tab-count" [attr.aria-label]="'admin.interpretations.waiting_count' | transloco: { carry: counts.toCarry(), drafts: counts.drafts(), stale: counts.translationsStale() }">{{ n }}</span>
             }
+            @if (p === 'questions' && questions.open(); as n) {
+              <span class="tab-count" [attr.aria-label]="'admin.questions.open_count' | transloco: { count: n }">{{ n }}</span>
+            }
           </p-tab>
         }
       </p-tablist>
@@ -51,6 +55,7 @@ export class AdminShellComponent {
   private readonly route = inject(ActivatedRoute);
   protected readonly pages = ADMIN_PAGES;
   protected readonly counts = inject(InterpretationCountsService);
+  protected readonly questions = inject(QuestionCountsService);
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
@@ -62,6 +67,7 @@ export class AdminShellComponent {
 
   constructor() {
     this.counts.refresh();
+    this.questions.refresh();
   }
 
   protected open(value: string | number | undefined): void {

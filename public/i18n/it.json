@@ -245,6 +245,7 @@
       "reopen": "Riapri"
     },
     "questions": {
+      "open_count": "{{count}} da gestire",
       "reason": "Motivo",
       "not_covered": "Non coperta",
       "feedback": "Segnalata",
