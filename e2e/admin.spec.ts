@@ -13,6 +13,8 @@ test('superadmin: TOTP sign-in, then every administration tab', async ({ page })
   await expect(page.getByText('wp-2025-en.pdf')).toBeVisible();
 
   const tab = (page: string) => `p-tab[data-page="${page}"]`;
+  // The open questions, counted on their tab.
+  await expect(page.locator(tab('questions')).locator('.tab-count')).toHaveText('3');
   await page.locator(tab('users')).click();
   await expect(page).toHaveURL(/\/admin\/users$/);
   await expect(page.getByText('referee@example.test')).toBeVisible();

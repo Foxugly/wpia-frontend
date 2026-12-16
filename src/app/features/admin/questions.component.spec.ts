@@ -7,6 +7,7 @@ import { API, featureTestProviders } from '../../../testing/feature-test.testing
 import { formatLocalDate } from '../../core/i18n/local-date';
 import { InterpretationsComponent } from './interpretations.component';
 import { FeedbackComponent } from './feedback.component';
+import { QuestionCountsService } from './question-counts.service';
 import { QuestionsComponent } from './questions.component';
 import { formatExpected, parseExpected } from './replay.component';
 
@@ -114,6 +115,17 @@ describe('questions to handle', () => {
     req.flush({ ...GAP, handled: true });
     await t.flush();
     expect(t.el.querySelector('.card--done')).not.toBeNull();
+    // The tab's badge is counted again.
+    t.http.expectOne((r) => r.url === `${ADMIN}questions/` && r.params.get('page_size') === '1').flush({ ...page([]), count: 2 });
+    expect(TestBed.inject(QuestionCountsService).open()).toBe(2);
+    // Reopened: counted again too.
+    t.el.querySelector<HTMLInputElement>('.handled input')!.click();
+    await t.flush();
+    const reopened = t.http.expectOne(`${ADMIN}questions/8/`);
+    expect(reopened.request.body).toEqual({ handled: false });
+    reopened.flush(GAP);
+    t.http.expectOne((r) => r.url === `${ADMIN}questions/` && r.params.get('page_size') === '1').flush({ ...page([]), count: 3 });
+    expect(TestBed.inject(QuestionCountsService).open()).toBe(3);
   });
 
   it('opens the interpretation form from a question', async () => {
@@ -147,6 +159,7 @@ describe('questions to handle', () => {
     const handled = t.http.expectOne(`${ADMIN}questions/8/`);
     expect(handled.request.body).toEqual({ handled: true });
     handled.flush({ ...GAP, handled: true });
+    t.http.expectOne((r) => r.url === `${ADMIN}questions/` && r.params.get('page_size') === '1').flush({ ...page([]), count: 0 });
     t.http.expectOne(`${ADMIN}interpretations/?page=1`).flush(page([]));
     await t.flush();
     expect(t.router.url).toBe('/interpretations');
@@ -202,6 +215,8 @@ describe('interpreting an article an answer cited', () => {
     await t.flush();
     const handled = t.http.expectOne(`${ADMIN}feedback/2/`);
     expect(handled.request.body).toEqual({ handled: true });
+    handled.flush({});
+    t.http.expectOne((r) => r.url === `${ADMIN}questions/` && r.params.get('page_size') === '1');
   });
 });
 

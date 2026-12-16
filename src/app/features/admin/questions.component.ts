@@ -13,6 +13,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 import { AdminPage } from './admin-page';
 import { CitedArticlesComponent } from './cited-articles.component';
 import { ProposeDraftComponent } from './propose-draft.component';
+import { QuestionCountsService } from './question-counts.service';
 import { ReplayComponent } from './replay.component';
 import { AnswerTextComponent } from './answer-text.component';
 
@@ -107,6 +108,7 @@ export class QuestionsComponent extends AdminPage {
   private readonly api = inject(AdminService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly counts = inject(QuestionCountsService);
   protected readonly reasons = GAP_REASONS;
   protected readonly periods = GAP_PERIODS;
   protected readonly rows = signal<QuestionGap[]>([]);
@@ -139,9 +141,10 @@ export class QuestionsComponent extends AdminPage {
   }
 
   protected mark(q: QuestionGap, handled: boolean): void {
-    this.save(this.api.adminQuestionsPartialUpdate({ id: q.id, patchedQuestionGap: { handled } }), (updated) =>
-      this.rows.update((list) => list.map((r) => (r.id === updated.id ? updated : r))),
-    );
+    this.save(this.api.adminQuestionsPartialUpdate({ id: q.id, patchedQuestionGap: { handled } }), (updated) => {
+      this.rows.update((list) => list.map((r) => (r.id === updated.id ? updated : r)));
+      this.counts.refresh();
+    });
   }
 
   /** The interpretation form, prefilled with the question; saving it marks this row handled. */
