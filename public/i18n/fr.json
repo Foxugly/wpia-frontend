@@ -211,7 +211,6 @@
       "versions": "Règlements",
       "interpretations": "Interprétations",
       "glossary": "Glossaire",
-      "feedback": "Signalements",
       "questions": "À traiter",
       "users": "Utilisateurs",
       "plans": "Formules",
@@ -238,11 +237,6 @@
       "today": "Questions aujourd'hui",
       "default_plan": "Par défaut",
       "edit": "Modifier le compte"
-    },
-    "feedback": {
-      "none": "Aucune réponse signalée",
-      "handle": "Marquer comme traité",
-      "reopen": "Rouvrir"
     },
     "questions": {
       "open_count": "{{count}} à traiter",

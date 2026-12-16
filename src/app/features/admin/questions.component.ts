@@ -36,7 +36,7 @@ export interface FromQuestion {
 /** The same, on the article `c`. */
 export const onArticle = (base: FromQuestion, c: Cited): FromQuestion => ({ ...base, version: String(c.version), article: String(c.article) });
 
-/** `/admin/questions`: the answers not covered or reported, to fill the gaps of the rules. */
+/** `/admin/questions`: the answers not covered or reported, to fill the gaps of the rules (`?reason=` presets the filter). */
 @Component({
   selector: 'app-admin-questions',
   standalone: true,
@@ -125,6 +125,9 @@ export class QuestionsComponent extends AdminPage {
     super();
     const replay = Number(this.route.snapshot.queryParamMap.get('replay'));
     if (replay > 0) this.replaying.set(replay);
+    // `?reason=feedback`: the reported answers (the old « Signalements » page lands here).
+    const reason = this.route.snapshot.queryParamMap.get('reason');
+    if ((GAP_REASONS as string[]).includes(reason ?? '')) this.reason = reason as GapReason;
     this.fetch(1);
   }
 

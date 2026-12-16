@@ -211,7 +211,6 @@
       "versions": "Reglamentos",
       "interpretations": "Interpretaciones",
       "glossary": "Glosario",
-      "feedback": "Notificaciones",
       "questions": "Por tratar",
       "users": "Usuarios",
       "plans": "Planes",
@@ -238,11 +237,6 @@
       "today": "Preguntas hoy",
       "default_plan": "Por defecto",
       "edit": "Editar la cuenta"
-    },
-    "feedback": {
-      "none": "Ninguna respuesta notificada",
-      "handle": "Marcar como tratada",
-      "reopen": "Reabrir"
     },
     "questions": {
       "open_count": "{{count}} por tratar",

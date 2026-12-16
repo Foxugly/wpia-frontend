@@ -9,7 +9,10 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
 import { InterpretationCountsService } from './interpretation-counts.service';
 import { QuestionCountsService } from './question-counts.service';
 
-export const ADMIN_PAGES = ['versions', 'interpretations', 'glossary', 'feedback', 'questions', 'users', 'plans', 'costs'] as const;
+export { FEEDBACK_REDIRECT } from './admin-redirects';
+
+/** The tabs. The reported answers have none of their own: « Questions » filters them (`FEEDBACK_REDIRECT`). */
+export const ADMIN_PAGES = ['versions', 'interpretations', 'glossary', 'questions', 'users', 'plans', 'costs'] as const;
 
 /** The admin page of a URL (`/fr/admin/users?x` → `users`), if any. */
 export function adminPageOf(url: string): string | undefined {

@@ -366,7 +366,7 @@ export class InterpretationsComponent extends AdminPage {
   private readonly route = inject(ActivatedRoute);
   /** The « Questions à traiter » row this form started from: saving marks it handled. */
   protected readonly fromQuestion = signal<number | null>(null);
-  /** The « Signalements » report this form started from: saving marks it handled. */
+  /** A report this form started from (`?feedback=`, links from the old « Signalements » page): saving marks it handled. */
   protected readonly fromReport = signal<number | null>(null);
   /** The articles to start on (a citation's, or the edited interpretation's), ticked once their version is loaded. */
   private start: number[] = [];

@@ -211,7 +211,6 @@
       "versions": "Rulebooks",
       "interpretations": "Interpretations",
       "glossary": "Glossary",
-      "feedback": "Reports",
       "questions": "To handle",
       "users": "Users",
       "plans": "Plans",
@@ -238,11 +237,6 @@
       "today": "Questions today",
       "default_plan": "Default",
       "edit": "Edit the account"
-    },
-    "feedback": {
-      "none": "No reported answers",
-      "handle": "Mark as handled",
-      "reopen": "Reopen"
     },
     "questions": {
       "open_count": "{{count}} to handle",

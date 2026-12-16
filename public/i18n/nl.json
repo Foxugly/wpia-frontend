@@ -211,7 +211,6 @@
       "versions": "Reglementen",
       "interpretations": "Interpretaties",
       "glossary": "Woordenlijst",
-      "feedback": "Meldingen",
       "questions": "Te behandelen",
       "users": "Gebruikers",
       "plans": "Formules",
@@ -238,11 +237,6 @@
       "today": "Vragen vandaag",
       "default_plan": "Standaard",
       "edit": "Account bewerken"
-    },
-    "feedback": {
-      "none": "Geen gemelde antwoorden",
-      "handle": "Als behandeld markeren",
-      "reopen": "Heropenen"
     },
     "questions": {
       "open_count": "{{count}} te behandelen",

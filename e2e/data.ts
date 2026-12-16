@@ -4,7 +4,6 @@
  */
 import type {
   AccountOut,
-  AdminFeedback,
   AdminVersion,
   ArticleDetail,
   Citation,
@@ -426,29 +425,6 @@ export const GLOSSARY: Glossary[] = [
     synonyms_fr: ['zone de réentrée'],
     terms_en: ['re-entry area'],
     active: false,
-  },
-];
-
-export const FEEDBACK: AdminFeedback[] = [
-  {
-    id: 1,
-    email: 'player@example.test',
-    question: 'How long is an exclusion?',
-    answer: 'An invented answer about the exclusion time [1].',
-    comment: 'The answer forgot the case of a penalty.',
-    handled: false,
-    citations: [{ position: 1, label: 'WP 21.1', article: 301, version: 1 }],
-    created_at: '2026-12-08T20:11:00Z',
-  },
-  {
-    id: 2,
-    email: 'coach@example.test',
-    question: 'Who takes the free throw?',
-    answer: 'Any player of the team [1].',
-    comment: '',
-    handled: true,
-    citations: [{ position: 1, label: 'WP 20.1', article: 201, version: 1 }],
-    created_at: '2026-12-06T14:52:00Z',
   },
 ];
 

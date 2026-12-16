@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { featureTestProviders } from '../../../testing/feature-test.testing';
-import { ADMIN_PAGES, AdminShellComponent, adminPageOf } from './admin-shell.component';
+import { ADMIN_PAGES, AdminShellComponent, FEEDBACK_REDIRECT, adminPageOf } from './admin-shell.component';
 
 @Component({ selector: 'app-page-stub', standalone: true, template: '<p class="stub">page</p>' })
 class PageStub {}
@@ -14,7 +14,11 @@ const routes = [
   {
     path: 'fr/admin',
     component: AdminShellComponent,
-    children: [{ path: '', pathMatch: 'full' as const, redirectTo: 'versions' }, ...ADMIN_PAGES.map((path) => ({ path, component: PageStub }))],
+    children: [
+      { path: '', pathMatch: 'full' as const, redirectTo: 'versions' },
+      FEEDBACK_REDIRECT,
+      ...ADMIN_PAGES.map((path) => ({ path, component: PageStub })),
+    ],
   },
 ];
 
@@ -57,6 +61,13 @@ describe('admin shell', () => {
     await t.settle();
     expect(t.router.url).toBe('/fr/admin/plans');
     expect(t.tab('plans').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('has no « Signalements » tab: its old URL opens the reported questions', async () => {
+    expect(ADMIN_PAGES as readonly string[]).not.toContain('feedback');
+    const t = await open('/fr/admin/feedback');
+    expect(t.router.url).toBe('/fr/admin/questions?reason=feedback');
+    expect(t.tab('questions').getAttribute('aria-selected')).toBe('true');
   });
 
   it('follows a navigation made elsewhere', async () => {
