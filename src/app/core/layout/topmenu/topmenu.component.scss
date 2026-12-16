@@ -163,3 +163,20 @@
     display: flex;
   }
 }
+
+/* Phone: 44 px touch targets (theme, menu); a tighter gap keeps the bar on one line at 360 px. */
+@media (max-width: 640px) {
+  .topbar__inner {
+    column-gap: 0.5rem;
+  }
+  .topbar__actions {
+    gap: 0;
+  }
+  .topbar__icon-btn,
+  .topbar__toggle {
+    min-width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+}

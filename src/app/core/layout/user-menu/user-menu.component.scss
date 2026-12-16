@@ -154,3 +154,12 @@
     outline-offset: 2px;
   }
 }
+
+/* Phone: a 44 px touch target. */
+@media (max-width: 640px) {
+  .user-trigger {
+    min-width: 44px;
+    height: 44px;
+    justify-content: center;
+  }
+}

@@ -89,3 +89,11 @@
 }
 
 .ls-check { color: var(--accent-strong); font-size: 0.8rem; }
+
+/* Phone: a 44 px touch target. */
+@media (max-width: 640px) {
+  .ls-trigger {
+    min-width: 44px;
+    height: 44px;
+  }
+}

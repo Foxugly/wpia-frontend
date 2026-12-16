@@ -109,3 +109,12 @@ select:disabled { opacity: 0.6; cursor: default; }
 
 /* Text buttons in admin tables (« Désactiver », « Modifier ») read as actions. */
 .admin-table .p-button.p-button-text.p-button-secondary { color: var(--ink-soft); }
+
+/* Phone: icon-only buttons (send, search, a table row's edit / delete) are 44 px
+   touch targets. Text buttons are already at least that wide and about as tall. */
+@media (max-width: 640px) {
+  .p-button.p-button-icon-only {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
