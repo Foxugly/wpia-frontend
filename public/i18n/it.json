@@ -211,7 +211,6 @@
       "versions": "Regolamenti",
       "interpretations": "Interpretazioni",
       "glossary": "Glossario",
-      "feedback": "Segnalazioni",
       "questions": "Da trattare",
       "users": "Utenti",
       "plans": "Piani",
@@ -238,11 +237,6 @@
       "today": "Domande oggi",
       "default_plan": "Predefinito",
       "edit": "Modifica l'account"
-    },
-    "feedback": {
-      "none": "Nessuna risposta segnalata",
-      "handle": "Segna come gestita",
-      "reopen": "Riapri"
     },
     "questions": {
       "open_count": "{{count}} da gestire",

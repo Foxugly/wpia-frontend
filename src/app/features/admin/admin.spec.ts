@@ -10,7 +10,6 @@ import { formatLocalDate } from '../../core/i18n/local-date';
 import { adminGuard } from './admin.guard';
 import { CostsComponent, usd } from './costs.component';
 import { plain } from './plain';
-import { FeedbackComponent } from './feedback.component';
 import { GlossaryComponent } from './glossary.component';
 import { InterpretationsComponent, articleTree } from './interpretations.component';
 import { renumber, renumberings } from './renumber';
@@ -231,16 +230,6 @@ describe('administration', () => {
 
   it('reads an empty limit as unlimited', () => {
     expect([dailyLimit(''), dailyLimit(' '), dailyLimit('7'), dailyLimit('-2')]).toEqual([null, null, 7, 0]);
-  });
-
-  it('handles a reported answer', async () => {
-    const t = await setup(FeedbackComponent);
-    const row = { id: 2, email: 'u@x.be', question: 'q', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: [] };
-    await t.answer('/admin/feedback/', page([row]));
-    await t.click('.handle button');
-    const req = await t.answer('/admin/feedback/2/', { ...row, handled: true });
-    expect(req.body).toEqual({ handled: true });
-    expect(t.el.querySelector('.card--done')).not.toBeNull();
   });
 
   it('filters, adds and edits the glossary terms in a dialog', async () => {

@@ -269,7 +269,6 @@ export class MockApi {
       { GET: ({ path }) => json(data.interpretationHistory(Number(/(\d+)\/history\/$/.exec(path)?.[1]))) },
     ],
     [/^admin\/glossary\/$/, { GET: () => json(data.GLOSSARY) }],
-    [/^admin\/feedback\/$/, { GET: () => page(data.FEEDBACK) }],
     [
       /^admin\/questions\/$/,
       {

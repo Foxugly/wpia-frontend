@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { formatLocalDate } from '../../core/i18n/local-date';
 import { InterpretationsComponent } from './interpretations.component';
-import { FeedbackComponent } from './feedback.component';
 import { QuestionCountsService } from './question-counts.service';
 import { QuestionsComponent } from './questions.component';
 import { formatExpected, parseExpected } from './replay.component';
@@ -81,6 +80,20 @@ describe('questions to handle', () => {
     expect(card.textContent).not.toContain('Signalée');
     await t.pick('.reason-filter', 'citation_unread');
     t.list().flush(page([]));
+  });
+
+  it('presets the reason from the URL (?reason=), « Signalements » landing here', async () => {
+    const t = await setup(QuestionsComponent, '/questions?reason=feedback');
+    const req = t.list();
+    expect([req.request.params.get('reason'), req.request.params.get('handled')]).toEqual(['feedback', 'false']);
+    req.flush(page([GAP]));
+    await t.flush();
+    expect(t.el.querySelector<HTMLSelectElement>('.reason-filter')!.value).toBe('feedback');
+  });
+
+  it('ignores an unknown reason in the URL', async () => {
+    const t = await setup(QuestionsComponent, '/questions?reason=nope');
+    expect(t.list().request.params.has('reason')).toBe(false);
   });
 
   it('filters on the reason, the state and the period', async () => {
@@ -182,16 +195,6 @@ describe('interpreting an article an answer cited', () => {
     expect(navigate).toHaveBeenCalledWith(['..', 'interpretations'], expect.objectContaining({ queryParams: { question: '8', text: 'Who splashes?', version: '1', article: '50' } }));
   });
 
-  it('offers each cited article from a report', async () => {
-    const t = await setup(FeedbackComponent);
-    const row = { id: 2, email: 'u@x.be', question: 'q?', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: GAP.citations };
-    t.http.expectOne((r) => r.url === `${ADMIN}feedback/`).flush(page([row]));
-    await t.flush();
-    const navigate = vi.spyOn(t.router, 'navigate').mockResolvedValue(true);
-    t.el.querySelector<HTMLButtonElement>('.cited button')!.click();
-    expect(navigate).toHaveBeenCalledWith(['..', 'interpretations'], expect.objectContaining({ queryParams: { feedback: '2', text: 'q?', version: '1', article: '50' } }));
-  });
-
   it('starts the interpretation on the cited article, and handles the report once saved', async () => {
     tree();
     const t = await setup(InterpretationsComponent, '/interpretations?feedback=2&text=q%3F&version=2&article=50');
@@ -243,25 +246,6 @@ describe('an interpretation drafted by Claude', () => {
     req.flush(DRAFT);
     await t.flush();
     expect(navigate).toHaveBeenCalledWith(['..', 'interpretations'], expect.objectContaining({ queryParams: { draft: 9 } }));
-  });
-
-  it('is asked from a report', async () => {
-    const t = await setup(FeedbackComponent);
-    const row = { id: 2, email: 'u@x.be', question: 'q?', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: [] };
-    t.http.expectOne((r) => r.url === `${ADMIN}feedback/`).flush(page([row]));
-    await t.flush();
-    t.el.querySelector<HTMLElement>('.propose button')!.click();
-    await t.flush();
-    const area = t.el.querySelector<HTMLTextAreaElement>('textarea.correction')!;
-    area.value = 'Wrong';
-    area.dispatchEvent(new Event('input'));
-    await t.flush();
-    t.el.querySelector('.draft-form')!.dispatchEvent(new Event('submit'));
-    const req = t.http.expectOne(`${ADMIN}interpretations/draft/`);
-    expect(req.request.body).toEqual({ correction: 'Wrong', feedback: 2 });
-    req.flush({ code: 'ai_unavailable' }, { status: 502, statusText: 'x' });
-    await t.flush();
-    expect(t.el.querySelector('.draft-form [role=alert]')).not.toBeNull();
   });
 
   it('opens in the form, badged, and is validated with its edits', async () => {
@@ -357,15 +341,6 @@ describe('replaying a question', () => {
     add.flush({ id: 1 });
     await t.flush();
     expect(t.el.querySelector('.added')).not.toBeNull();
-  });
-
-  it('replays from a report too', async () => {
-    const t = await setup(FeedbackComponent);
-    const row = { id: 2, email: 'u@x.be', question: 'q?', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: [] };
-    t.http.expectOne((r) => r.url === `${ADMIN}feedback/`).flush(page([row]));
-    await t.flush();
-    t.el.querySelector<HTMLElement>('.replay button')!.click();
-    expect(t.http.expectOne(`${ADMIN}replay/`).request.body).toEqual({ feedback: 2 });
   });
 
   it('replays at once when opened from a validated interpretation', async () => {

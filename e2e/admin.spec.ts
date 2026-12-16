@@ -40,13 +40,24 @@ test('superadmin: TOTP sign-in, then every administration tab', async ({ page })
   await page.getByRole('tab', { name: t('admin.costs.by_question') }).click();
   await expect(page.getByText('How long does an exclusion last in extra time?')).toBeVisible();
 
-  for (const name of ['interpretations', 'glossary', 'feedback', 'questions'] as const) {
+  for (const name of ['interpretations', 'glossary', 'questions'] as const) {
     await page.locator(tab(name)).click();
     await expect(page).toHaveURL(new RegExp(`/admin/${name}$`));
   }
   await expect(
     page.getByText('Can the goalkeeper score directly from a goal throw?'),
   ).toBeVisible();
+});
+
+test('the old « Signalements » page opens « Questions » on the reported answers', async ({ page, api }) => {
+  api.signIn(SUPERADMIN);
+  await page.goto('/admin/feedback');
+  await expect(page).toHaveURL(/\/admin\/questions\?reason=feedback$/);
+  await expect(page.locator('p-tab[data-page="feedback"]')).toHaveCount(0);
+  await expect(page.locator('.reason-filter')).toHaveValue('feedback');
+  const cards = page.locator('article.gap');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('How long is an exclusion?');
 });
 
 test('interpretations: the guide, then the history of one', async ({ page, api }) => {

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, mfaPendingGuard } from './core/auth/auth.guard';
+import { FEEDBACK_REDIRECT } from './features/admin/admin-redirects';
 import { adminGuard } from './features/admin/admin.guard';
 import { mfaLeaveGuard } from './features/auth/mfa/mfa-leave.guard';
 import { MainLayoutComponent } from './core/layout/main-layout/main-layout.component';
@@ -52,11 +53,8 @@ export const routes: Routes = [
             loadComponent: () => import('./features/admin/glossary.component').then((m) => m.GlossaryComponent),
             data: { titleKey: 'admin.nav.glossary' },
           },
-          {
-            path: 'feedback',
-            loadComponent: () => import('./features/admin/feedback.component').then((m) => m.FeedbackComponent),
-            data: { titleKey: 'admin.nav.feedback' },
-          },
+          // « Signalements » is now « Questions » filtered on the reports.
+          FEEDBACK_REDIRECT,
           {
             path: 'questions',
             loadComponent: () => import('./features/admin/questions.component').then((m) => m.QuestionsComponent),
