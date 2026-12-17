@@ -91,6 +91,7 @@
     "title": "Vérification en deux étapes"
   },
   "errors": {
+    "not_reported": "Cette réponse n'a pas été signalée.",
     "network": "Service indisponible, réessayez plus tard.",
     "generic": "Une erreur est survenue.",
     "throttled": "Trop de requêtes, réessayez dans un instant.",
@@ -211,7 +212,6 @@
       "versions": "Règlements",
       "interpretations": "Interprétations",
       "glossary": "Glossaire",
-      "feedback": "Signalements",
       "questions": "À traiter",
       "users": "Utilisateurs",
       "plans": "Formules",
@@ -239,12 +239,12 @@
       "default_plan": "Par défaut",
       "edit": "Modifier le compte"
     },
-    "feedback": {
-      "none": "Aucune réponse signalée",
-      "handle": "Marquer comme traité",
-      "reopen": "Rouvrir"
-    },
     "questions": {
+      "comment": "Commentaire du signalement",
+      "no_comment": "Aucun commentaire",
+      "edit_comment": "Modifier le commentaire",
+      "report_help": "Réponse signalée : lisez le commentaire, interprétez l'article cité (« Rédiger une interprétation ») ou faites rédiger un brouillon par Claude, rejouez la question pour vérifier la nouvelle réponse, puis marquez-la « Traité ».",
+      "open_count": "{{count}} à traiter",
       "reason": "Motif",
       "not_covered": "Non couverte",
       "feedback": "Signalée",
@@ -260,6 +260,9 @@
     },
     "glossary": {
       "term": "Terme français",
+      "new": "Nouveau terme",
+      "edit": "Modifier le terme",
+      "english_short": "Anglais",
       "synonyms": "Synonymes français, séparés par des virgules",
       "english": "Termes anglais, séparés par des virgules"
     },

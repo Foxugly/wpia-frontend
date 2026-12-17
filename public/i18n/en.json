@@ -91,6 +91,7 @@
     "title": "Two-step verification"
   },
   "errors": {
+    "not_reported": "This answer was not reported.",
     "network": "Service unavailable, try again later.",
     "generic": "Something went wrong.",
     "throttled": "Too many requests, try again in a moment.",
@@ -211,7 +212,6 @@
       "versions": "Rulebooks",
       "interpretations": "Interpretations",
       "glossary": "Glossary",
-      "feedback": "Reports",
       "questions": "To handle",
       "users": "Users",
       "plans": "Plans",
@@ -239,12 +239,12 @@
       "default_plan": "Default",
       "edit": "Edit the account"
     },
-    "feedback": {
-      "none": "No reported answers",
-      "handle": "Mark as handled",
-      "reopen": "Reopen"
-    },
     "questions": {
+      "comment": "Report comment",
+      "no_comment": "No comment",
+      "edit_comment": "Edit the comment",
+      "report_help": "Reported answer: read the comment, interpret the cited article (« Write an interpretation ») or have Claude draft one, replay the question to check the new answer, then mark it « Handled ».",
+      "open_count": "{{count}} to handle",
       "reason": "Reason",
       "not_covered": "Not covered",
       "feedback": "Reported",
@@ -260,6 +260,9 @@
     },
     "glossary": {
       "term": "French term",
+      "new": "New term",
+      "edit": "Edit the term",
+      "english_short": "English",
       "synonyms": "French synonyms, separated by commas",
       "english": "English terms, separated by commas"
     },

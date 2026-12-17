@@ -91,6 +91,7 @@
     "title": "Verificación en dos pasos"
   },
   "errors": {
+    "not_reported": "Esta respuesta no fue señalada.",
     "network": "Servicio no disponible, inténtelo más tarde.",
     "generic": "Se ha producido un error.",
     "throttled": "Demasiadas solicitudes, inténtelo en un momento.",
@@ -211,7 +212,6 @@
       "versions": "Reglamentos",
       "interpretations": "Interpretaciones",
       "glossary": "Glosario",
-      "feedback": "Notificaciones",
       "questions": "Por tratar",
       "users": "Usuarios",
       "plans": "Planes",
@@ -239,12 +239,12 @@
       "default_plan": "Por defecto",
       "edit": "Editar la cuenta"
     },
-    "feedback": {
-      "none": "Ninguna respuesta notificada",
-      "handle": "Marcar como tratada",
-      "reopen": "Reabrir"
-    },
     "questions": {
+      "comment": "Comentario del aviso",
+      "no_comment": "Sin comentario",
+      "edit_comment": "Editar el comentario",
+      "report_help": "Respuesta señalada: lea el comentario, interprete el artículo citado (« Redactar una interpretación ») o haga que Claude redacte un borrador, repita la pregunta para comprobar la nueva respuesta y después márquela « Tratada ».",
+      "open_count": "{{count}} por tratar",
       "reason": "Motivo",
       "not_covered": "No cubierta",
       "feedback": "Señalada",
@@ -260,6 +260,9 @@
     },
     "glossary": {
       "term": "Término francés",
+      "new": "Nuevo término",
+      "edit": "Editar el término",
+      "english_short": "Inglés",
       "synonyms": "Sinónimos franceses, separados por comas",
       "english": "Términos ingleses, separados por comas"
     },

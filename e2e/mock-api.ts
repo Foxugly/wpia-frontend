@@ -269,8 +269,23 @@ export class MockApi {
       { GET: ({ path }) => json(data.interpretationHistory(Number(/(\d+)\/history\/$/.exec(path)?.[1]))) },
     ],
     [/^admin\/glossary\/$/, { GET: () => json(data.GLOSSARY) }],
-    [/^admin\/feedback\/$/, { GET: () => page(data.FEEDBACK) }],
-    [/^admin\/questions\/$/, { GET: () => page(data.QUESTION_GAPS) }],
+    [
+      /^admin\/questions\/$/,
+      {
+        // Filtered like the API: the state (the tab's badge counts the open ones) and the reason.
+        GET: ({ query }) => {
+          const handled = query.get('handled');
+          const reason = query.get('reason');
+          return page(
+            data.QUESTION_GAPS.filter(
+              (q) =>
+                (!handled || String(q.handled) === handled) &&
+                (!reason || (q.reasons as string[]).includes(reason)),
+            ),
+          );
+        },
+      },
+    ],
     [
       /^admin\/questions\/\d+\/$/,
       {

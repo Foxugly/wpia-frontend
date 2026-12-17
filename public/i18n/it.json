@@ -91,6 +91,7 @@
     "title": "Verifica in due passaggi"
   },
   "errors": {
+    "not_reported": "Questa risposta non è stata segnalata.",
     "network": "Servizio non disponibile, riprova più tardi.",
     "generic": "Si è verificato un errore.",
     "throttled": "Troppe richieste, riprova tra poco.",
@@ -211,7 +212,6 @@
       "versions": "Regolamenti",
       "interpretations": "Interpretazioni",
       "glossary": "Glossario",
-      "feedback": "Segnalazioni",
       "questions": "Da trattare",
       "users": "Utenti",
       "plans": "Piani",
@@ -239,12 +239,12 @@
       "default_plan": "Predefinito",
       "edit": "Modifica l'account"
     },
-    "feedback": {
-      "none": "Nessuna risposta segnalata",
-      "handle": "Segna come gestita",
-      "reopen": "Riapri"
-    },
     "questions": {
+      "comment": "Commento della segnalazione",
+      "no_comment": "Nessun commento",
+      "edit_comment": "Modifica il commento",
+      "report_help": "Risposta segnalata: leggete il commento, interpretate l'articolo citato (« Scrivi un'interpretazione ») o fate redigere una bozza a Claude, riproponete la domanda per verificare la nuova risposta, poi segnatela « Trattata ».",
+      "open_count": "{{count}} da gestire",
       "reason": "Motivo",
       "not_covered": "Non coperta",
       "feedback": "Segnalata",
@@ -260,6 +260,9 @@
     },
     "glossary": {
       "term": "Termine francese",
+      "new": "Nuovo termine",
+      "edit": "Modifica il termine",
+      "english_short": "Inglese",
       "synonyms": "Sinonimi francesi, separati da virgole",
       "english": "Termini inglesi, separati da virgole"
     },

@@ -13,6 +13,8 @@ test('superadmin: TOTP sign-in, then every administration tab', async ({ page })
   await expect(page.getByText('wp-2025-en.pdf')).toBeVisible();
 
   const tab = (page: string) => `p-tab[data-page="${page}"]`;
+  // The open questions, counted on their tab.
+  await expect(page.locator(tab('questions')).locator('.tab-count')).toHaveText('3');
   await page.locator(tab('users')).click();
   await expect(page).toHaveURL(/\/admin\/users$/);
   await expect(page.getByText('referee@example.test')).toBeVisible();
@@ -38,13 +40,41 @@ test('superadmin: TOTP sign-in, then every administration tab', async ({ page })
   await page.getByRole('tab', { name: t('admin.costs.by_question') }).click();
   await expect(page.getByText('How long does an exclusion last in extra time?')).toBeVisible();
 
-  for (const name of ['interpretations', 'glossary', 'feedback', 'questions'] as const) {
+  for (const name of ['interpretations', 'glossary', 'questions'] as const) {
     await page.locator(tab(name)).click();
     await expect(page).toHaveURL(new RegExp(`/admin/${name}$`));
   }
   await expect(
     page.getByText('Can the goalkeeper score directly from a goal throw?'),
   ).toBeVisible();
+});
+
+test('the old « Signalements » page opens « Questions » on the reported answers', async ({ page, api }) => {
+  api.signIn(SUPERADMIN);
+  await page.goto('/admin/feedback');
+  await expect(page).toHaveURL(/\/admin\/questions\?reason=feedback$/);
+  await expect(page.locator('p-tab[data-page="feedback"]')).toHaveCount(0);
+  await expect(page.locator('.reason-filter')).toHaveValue('feedback');
+  const cards = page.locator('article.gap');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('How long is an exclusion?');
+});
+
+test("a report: what to do with it, and its comment edited", async ({ page, api }) => {
+  api.signIn(SUPERADMIN);
+  await page.goto('/admin/questions?reason=feedback');
+  const card = page.locator('article.gap').filter({ hasText: 'How long is an exclusion?' });
+  await card.getByRole('button', { name: t('admin.questions.report_help') }).focus();
+  await expect(page.getByRole('tooltip')).toContainText(t('admin.questions.handled'));
+
+  await card.getByRole('button', { name: t('admin.questions.edit_comment') }).click();
+  const dialog = page.getByRole('dialog', { name: t('admin.questions.edit_comment') });
+  const comment = dialog.getByLabel(t('admin.questions.comment'));
+  await expect(comment).toHaveValue('The answer forgot the case of a penalty.');
+  await comment.fill('Penalty case missing, see 21.10.');
+  await dialog.getByRole('button', { name: t('common.save') }).click();
+  await expect(dialog).toBeHidden();
+  await expect(card.locator('.report-comment')).toHaveText('Penalty case missing, see 21.10.');
 });
 
 test('interpretations: the guide, then the history of one', async ({ page, api }) => {

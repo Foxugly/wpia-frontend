@@ -91,6 +91,7 @@
     "title": "Verificatie in twee stappen"
   },
   "errors": {
+    "not_reported": "Dit antwoord werd niet gemeld.",
     "network": "Dienst niet beschikbaar, probeer het later opnieuw.",
     "generic": "Er is een fout opgetreden.",
     "throttled": "Te veel verzoeken, probeer het zo opnieuw.",
@@ -211,7 +212,6 @@
       "versions": "Reglementen",
       "interpretations": "Interpretaties",
       "glossary": "Woordenlijst",
-      "feedback": "Meldingen",
       "questions": "Te behandelen",
       "users": "Gebruikers",
       "plans": "Formules",
@@ -239,12 +239,12 @@
       "default_plan": "Standaard",
       "edit": "Account bewerken"
     },
-    "feedback": {
-      "none": "Geen gemelde antwoorden",
-      "handle": "Als behandeld markeren",
-      "reopen": "Heropenen"
-    },
     "questions": {
+      "comment": "Commentaar bij de melding",
+      "no_comment": "Geen commentaar",
+      "edit_comment": "Commentaar bewerken",
+      "report_help": "Gemeld antwoord: lees het commentaar, interpreteer het geciteerde artikel (« Interpretatie schrijven ») of laat Claude een ontwerp opstellen, stel de vraag opnieuw om het nieuwe antwoord te controleren en markeer het daarna als « Behandeld ».",
+      "open_count": "{{count}} te behandelen",
       "reason": "Reden",
       "not_covered": "Niet behandeld",
       "feedback": "Gemeld",
@@ -260,6 +260,9 @@
     },
     "glossary": {
       "term": "Franse term",
+      "new": "Nieuwe term",
+      "edit": "Term bewerken",
+      "english_short": "Engels",
       "synonyms": "Franse synoniemen, gescheiden door komma's",
       "english": "Engelse termen, gescheiden door komma's"
     },

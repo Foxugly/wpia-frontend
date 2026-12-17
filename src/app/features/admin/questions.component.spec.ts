@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { formatLocalDate } from '../../core/i18n/local-date';
 import { InterpretationsComponent } from './interpretations.component';
-import { FeedbackComponent } from './feedback.component';
+import { QuestionCountsService } from './question-counts.service';
 import { QuestionsComponent } from './questions.component';
 import { formatExpected, parseExpected } from './replay.component';
 
@@ -82,6 +82,20 @@ describe('questions to handle', () => {
     t.list().flush(page([]));
   });
 
+  it('presets the reason from the URL (?reason=), « Signalements » landing here', async () => {
+    const t = await setup(QuestionsComponent, '/questions?reason=feedback');
+    const req = t.list();
+    expect([req.request.params.get('reason'), req.request.params.get('handled')]).toEqual(['feedback', 'false']);
+    req.flush(page([GAP]));
+    await t.flush();
+    expect(t.el.querySelector<HTMLSelectElement>('.reason-filter')!.value).toBe('feedback');
+  });
+
+  it('ignores an unknown reason in the URL', async () => {
+    const t = await setup(QuestionsComponent, '/questions?reason=nope');
+    expect(t.list().request.params.has('reason')).toBe(false);
+  });
+
   it('filters on the reason, the state and the period', async () => {
     const t = await setup(QuestionsComponent);
     t.list().flush(page([GAP]));
@@ -114,6 +128,77 @@ describe('questions to handle', () => {
     req.flush({ ...GAP, handled: true });
     await t.flush();
     expect(t.el.querySelector('.card--done')).not.toBeNull();
+    // The tab's badge is counted again.
+    t.http.expectOne((r) => r.url === `${ADMIN}questions/` && r.params.get('page_size') === '1').flush({ ...page([]), count: 2 });
+    expect(TestBed.inject(QuestionCountsService).open()).toBe(2);
+    // Reopened: counted again too.
+    t.el.querySelector<HTMLInputElement>('.handled input')!.click();
+    await t.flush();
+    const reopened = t.http.expectOne(`${ADMIN}questions/8/`);
+    expect(reopened.request.body).toEqual({ handled: false });
+    reopened.flush(GAP);
+    t.http.expectOne((r) => r.url === `${ADMIN}questions/` && r.params.get('page_size') === '1').flush({ ...page([]), count: 3 });
+    expect(TestBed.inject(QuestionCountsService).open()).toBe(3);
+  });
+
+  it("edits a report's comment in a dialog, or cancels", async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([GAP]));
+    await t.flush();
+    const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector);
+    // Cancelled: nothing sent.
+    t.el.querySelector<HTMLElement>('.edit-comment button')!.click();
+    await t.flush();
+    expect($<HTMLTextAreaElement>('#gap-comment')!.value).toBe('Wrong');
+    $<HTMLElement>('form.comment-form .cancel button')!.click();
+    await t.flush();
+    expect($('form.comment-form')).toBeNull();
+    t.http.expectNone(`${ADMIN}questions/8/`);
+    // Saved: the comment replaced, the state untouched.
+    t.el.querySelector<HTMLElement>('.edit-comment button')!.click();
+    await t.flush();
+    const area = $<HTMLTextAreaElement>('#gap-comment')!;
+    area.value = ' Penalty case missing. ';
+    area.dispatchEvent(new Event('input'));
+    $('form.comment-form')!.dispatchEvent(new Event('submit'));
+    const req = t.http.expectOne(`${ADMIN}questions/8/`);
+    expect([req.request.method, req.request.body]).toEqual(['PATCH', { comment: 'Penalty case missing.' }]);
+    req.flush({ ...GAP, comment: 'Penalty case missing.' });
+    await t.flush();
+    expect($('form.comment-form')).toBeNull();
+    expect(t.el.querySelector('.report-comment')!.textContent).toContain('Penalty case missing.');
+  });
+
+  it('keeps the dialog open on a refused comment', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([GAP]));
+    await t.flush();
+    t.el.querySelector<HTMLElement>('.edit-comment button')!.click();
+    await t.flush();
+    document.querySelector('form.comment-form')!.dispatchEvent(new Event('submit'));
+    t.http.expectOne(`${ADMIN}questions/8/`).flush({ code: 'not_reported', detail: 'x' }, { status: 400, statusText: 'x' });
+    await t.flush();
+    expect(document.querySelector('form.comment-form [role=alert]')!.textContent).toContain('signalée');
+  });
+
+  it('explains what to do with a report, and edits only a reported answer', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([GAP, { ...GAP, id: 9, reasons: ['not_covered'], comment: null }]));
+    await t.flush();
+    const [reported, gap] = [...t.el.querySelectorAll('.gap')];
+    const help = reported.querySelector('.report-help')!;
+    expect(help.getAttribute('aria-label')).toContain('Traité');
+    expect(reported.querySelector('.edit-comment')).not.toBeNull();
+    expect(gap.querySelector('.report-help')).toBeNull();
+    expect(gap.querySelector('.edit-comment')).toBeNull();
+  });
+
+  it('lets a report without a comment get one', async () => {
+    const t = await setup(QuestionsComponent);
+    t.list().flush(page([{ ...GAP, comment: '' }]));
+    await t.flush();
+    expect(t.el.querySelector('.report-comment')!.textContent).toContain('Aucun commentaire');
+    expect(t.el.querySelector('.edit-comment')).not.toBeNull();
   });
 
   it('opens the interpretation form from a question', async () => {
@@ -147,6 +232,7 @@ describe('questions to handle', () => {
     const handled = t.http.expectOne(`${ADMIN}questions/8/`);
     expect(handled.request.body).toEqual({ handled: true });
     handled.flush({ ...GAP, handled: true });
+    t.http.expectOne((r) => r.url === `${ADMIN}questions/` && r.params.get('page_size') === '1').flush({ ...page([]), count: 0 });
     t.http.expectOne(`${ADMIN}interpretations/?page=1`).flush(page([]));
     await t.flush();
     expect(t.router.url).toBe('/interpretations');
@@ -167,16 +253,6 @@ describe('interpreting an article an answer cited', () => {
     const navigate = vi.spyOn(t.router, 'navigate').mockResolvedValue(true);
     cited[0].click();
     expect(navigate).toHaveBeenCalledWith(['..', 'interpretations'], expect.objectContaining({ queryParams: { question: '8', text: 'Who splashes?', version: '1', article: '50' } }));
-  });
-
-  it('offers each cited article from a report', async () => {
-    const t = await setup(FeedbackComponent);
-    const row = { id: 2, email: 'u@x.be', question: 'q?', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: GAP.citations };
-    t.http.expectOne((r) => r.url === `${ADMIN}feedback/`).flush(page([row]));
-    await t.flush();
-    const navigate = vi.spyOn(t.router, 'navigate').mockResolvedValue(true);
-    t.el.querySelector<HTMLButtonElement>('.cited button')!.click();
-    expect(navigate).toHaveBeenCalledWith(['..', 'interpretations'], expect.objectContaining({ queryParams: { feedback: '2', text: 'q?', version: '1', article: '50' } }));
   });
 
   it('starts the interpretation on the cited article, and handles the report once saved', async () => {
@@ -202,6 +278,8 @@ describe('interpreting an article an answer cited', () => {
     await t.flush();
     const handled = t.http.expectOne(`${ADMIN}feedback/2/`);
     expect(handled.request.body).toEqual({ handled: true });
+    handled.flush({});
+    t.http.expectOne((r) => r.url === `${ADMIN}questions/` && r.params.get('page_size') === '1');
   });
 });
 
@@ -228,25 +306,6 @@ describe('an interpretation drafted by Claude', () => {
     req.flush(DRAFT);
     await t.flush();
     expect(navigate).toHaveBeenCalledWith(['..', 'interpretations'], expect.objectContaining({ queryParams: { draft: 9 } }));
-  });
-
-  it('is asked from a report', async () => {
-    const t = await setup(FeedbackComponent);
-    const row = { id: 2, email: 'u@x.be', question: 'q?', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: [] };
-    t.http.expectOne((r) => r.url === `${ADMIN}feedback/`).flush(page([row]));
-    await t.flush();
-    t.el.querySelector<HTMLElement>('.propose button')!.click();
-    await t.flush();
-    const area = t.el.querySelector<HTMLTextAreaElement>('textarea.correction')!;
-    area.value = 'Wrong';
-    area.dispatchEvent(new Event('input'));
-    await t.flush();
-    t.el.querySelector('.draft-form')!.dispatchEvent(new Event('submit'));
-    const req = t.http.expectOne(`${ADMIN}interpretations/draft/`);
-    expect(req.request.body).toEqual({ correction: 'Wrong', feedback: 2 });
-    req.flush({ code: 'ai_unavailable' }, { status: 502, statusText: 'x' });
-    await t.flush();
-    expect(t.el.querySelector('.draft-form [role=alert]')).not.toBeNull();
   });
 
   it('opens in the form, badged, and is validated with its edits', async () => {
@@ -342,15 +401,6 @@ describe('replaying a question', () => {
     add.flush({ id: 1 });
     await t.flush();
     expect(t.el.querySelector('.added')).not.toBeNull();
-  });
-
-  it('replays from a report too', async () => {
-    const t = await setup(FeedbackComponent);
-    const row = { id: 2, email: 'u@x.be', question: 'q?', answer: 'a', comment: '', handled: false, created_at: '2030-01-01T00:00:00Z', citations: [] };
-    t.http.expectOne((r) => r.url === `${ADMIN}feedback/`).flush(page([row]));
-    await t.flush();
-    t.el.querySelector<HTMLElement>('.replay button')!.click();
-    expect(t.http.expectOne(`${ADMIN}replay/`).request.body).toEqual({ feedback: 2 });
   });
 
   it('replays at once when opened from a validated interpretation', async () => {

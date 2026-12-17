@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { featureTestProviders } from '../../../testing/feature-test.testing';
-import { ADMIN_PAGES, AdminShellComponent, adminPageOf } from './admin-shell.component';
+import { ADMIN_PAGES, AdminShellComponent, FEEDBACK_REDIRECT, adminPageOf } from './admin-shell.component';
 
 @Component({ selector: 'app-page-stub', standalone: true, template: '<p class="stub">page</p>' })
 class PageStub {}
@@ -14,7 +14,11 @@ const routes = [
   {
     path: 'fr/admin',
     component: AdminShellComponent,
-    children: [{ path: '', pathMatch: 'full' as const, redirectTo: 'versions' }, ...ADMIN_PAGES.map((path) => ({ path, component: PageStub }))],
+    children: [
+      { path: '', pathMatch: 'full' as const, redirectTo: 'versions' },
+      FEEDBACK_REDIRECT,
+      ...ADMIN_PAGES.map((path) => ({ path, component: PageStub })),
+    ],
   },
 ];
 
@@ -59,6 +63,13 @@ describe('admin shell', () => {
     expect(t.tab('plans').getAttribute('aria-selected')).toBe('true');
   });
 
+  it('has no « Signalements » tab: its old URL opens the reported questions', async () => {
+    expect(ADMIN_PAGES as readonly string[]).not.toContain('feedback');
+    const t = await open('/fr/admin/feedback');
+    expect(t.router.url).toBe('/fr/admin/questions?reason=feedback');
+    expect(t.tab('questions').getAttribute('aria-selected')).toBe('true');
+  });
+
   it('follows a navigation made elsewhere', async () => {
     const t = await open('/fr/admin/versions');
     await t.harness.navigateByUrl('/fr/admin/costs');
@@ -74,5 +85,18 @@ describe('admin shell', () => {
     await t.settle();
     expect(t.tab('interpretations').querySelector('.tab-count')!.textContent!.trim()).toBe('4');
     expect(t.tab('versions').querySelector('.tab-count')).toBeNull();
+  });
+
+  it('counts the open questions on their tab', async () => {
+    const t = await open('/fr/admin/versions');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne((r) => r.url.endsWith('/admin/interpretations/summary/')).flush({ to_carry: 0, drafts: 0, translations_stale: 0 });
+    // One row is enough: only the count is read.
+    const req = http.expectOne((r) => r.url.endsWith('/admin/questions/'));
+    expect([req.request.params.get('handled'), req.request.params.get('page_size')]).toEqual(['false', '1']);
+    req.flush({ count: 5, next: null, previous: null, results: [] });
+    await t.settle();
+    expect(t.tab('questions').querySelector('.tab-count')!.textContent!.trim()).toBe('5');
+    expect(t.tab('interpretations').querySelector('.tab-count')).toBeNull();
   });
 });

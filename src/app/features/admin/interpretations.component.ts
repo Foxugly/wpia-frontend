@@ -14,6 +14,7 @@ import { AdminInterpretationsListRequestParams, AdminService, Article, CarryProp
 import { AdminPage } from './admin-page';
 import { BulkReplayComponent } from './bulk-replay.component';
 import { InterpretationCountsService } from './interpretation-counts.service';
+import { QuestionCountsService } from './question-counts.service';
 import { InterpretationHistoryComponent } from './interpretation-history.component';
 import { InterpretationsGuideComponent } from './interpretations-guide.component';
 import { renumber, renumberings } from './renumber';
@@ -331,6 +332,7 @@ export class InterpretationsComponent extends AdminPage {
   /** The interpretation being carried over to the edition in force, and what it is compared with. */
   protected readonly carrying = signal<{ note: Interpretation; proposal: CarryProposal } | null>(null);
   protected readonly counts = inject(InterpretationCountsService);
+  private readonly questionCounts = inject(QuestionCountsService);
   protected readonly severity = STATE_SEVERITY;
   /** The form is on a draft: « Valider » next to « Enregistrer le brouillon ». */
   protected readonly drafting = computed(() => this.editing()?.status === 'draft');
@@ -364,7 +366,7 @@ export class InterpretationsComponent extends AdminPage {
   private readonly route = inject(ActivatedRoute);
   /** The « Questions à traiter » row this form started from: saving marks it handled. */
   protected readonly fromQuestion = signal<number | null>(null);
-  /** The « Signalements » report this form started from: saving marks it handled. */
+  /** A report this form started from (`?feedback=`, links from the old « Signalements » page): saving marks it handled. */
   protected readonly fromReport = signal<number | null>(null);
   /** The articles to start on (a citation's, or the edited interpretation's), ticked once their version is loaded. */
   private start: number[] = [];
@@ -478,6 +480,8 @@ export class InterpretationsComponent extends AdminPage {
         this.bulkOf.set(validated);
         this.fetch(1);
         this.counts.refresh();
+        // The answer it was drafted from is handled.
+        this.questionCounts.refresh();
         // Out of the URL: a reload must not reopen it.
         void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
       });
@@ -504,14 +508,14 @@ export class InterpretationsComponent extends AdminPage {
   /** The question is answered by the new interpretation: off the « to do » list, and out of the URL. */
   private handled(question: number): void {
     this.fromQuestion.set(null);
-    this.load(this.api.adminQuestionsPartialUpdate({ id: question, patchedQuestionGap: { handled: true } }), () => undefined);
+    this.load(this.api.adminQuestionsPartialUpdate({ id: question, patchedQuestionGap: { handled: true } }), () => this.questionCounts.refresh());
     void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 
   /** The report is answered by the new interpretation. */
   private reportHandled(report: number): void {
     this.fromReport.set(null);
-    this.load(this.api.adminFeedbackPartialUpdate({ id: report, patchedAdminFeedback: { handled: true } }), () => undefined);
+    this.load(this.api.adminFeedbackPartialUpdate({ id: report, patchedAdminFeedback: { handled: true } }), () => this.questionCounts.refresh());
     void this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
   }
 
