@@ -1,6 +1,6 @@
 <app-page-header [title]="'chrome.nav.chat' | transloco" icon="pi-comments">
   @if (history().length) {
-    <p-button slot="right" class="history-toggle" icon="pi pi-history" severity="secondary" [text]="true" [ariaLabel]="'chat.history' | transloco" [badge]="'' + history().length" [attr.aria-expanded]="drawer()" (onClick)="drawer.set(true)" />
+    <p-button slot="left" class="history-toggle" icon="pi pi-history" severity="secondary" [outlined]="true" [label]="'chat.history' | transloco" [badge]="'' + history().length" [attr.aria-expanded]="drawer()" (onClick)="drawer.set(!drawer())" />
   }
   <p-button slot="right" icon="pi pi-plus" severity="secondary" [outlined]="true" [label]="'chat.new' | transloco" (onClick)="newQuestion()" />
 </app-page-header>
@@ -99,8 +99,8 @@
   }
 </div>
 
-<!-- Small screens: the conversations slide in from the side. -->
-<p-drawer [visible]="drawer()" (visibleChange)="drawer.set($event)" position="right" styleClass="history-drawer" [header]="'chat.history' | transloco">
+<!-- Small screens: the conversations slide in from the left, opened from the header. -->
+<p-drawer [visible]="drawer()" (visibleChange)="drawer.set($event)" position="left" styleClass="history-drawer" [header]="'chat.history' | transloco">
   <nav [attr.aria-label]="'chat.history' | transloco">
     <ng-container *ngTemplateOutlet="conversations" />
   </nav>

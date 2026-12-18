@@ -38,6 +38,13 @@ test('chat with an answer and an open citation', async ({ page, api }) => {
   await answer.getByRole('button', { name: 'WP 8.2' }).click();
   await expect(answer.locator('.cite-pop')).toBeVisible();
   await shot(page, '03-chat-answer');
+  // Below 900 px the conversations are in a drawer, opened from the top left.
+  const toggle = page.locator('.history-toggle');
+  if (await toggle.isVisible()) {
+    await toggle.getByRole('button').click();
+    await expect(page.locator('.p-drawer-left')).toContainText(QUESTION);
+    await shot(page, '03b-chat-history');
+  }
 });
 
 test('rules list and an article', async ({ page, api }) => {

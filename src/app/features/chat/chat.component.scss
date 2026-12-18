@@ -33,8 +33,10 @@
 .history-toggle { display: none; }
 
 @media (max-width: 900px) {
-  .chat { flex-direction: column; align-items: stretch; }
-  .history { flex: none; max-height: none; }
+  // No room for the side panel: the conversations go into the drawer, opened
+  // from the top-left of the header.
+  .chat > .history { display: none; }
+  .history-toggle { display: inline-flex; }
 }
 
 /* A phone: the popover is a sheet above the question box, never off-screen. */
@@ -47,9 +49,6 @@
 .quota.empty { color: var(--danger, #b91c1c); font-weight: 600; }
 
 @media (max-width: 640px) {
-  // The conversations go into the drawer, opened from the header.
-  .chat > .history { display: none; }
-  .history-toggle { display: inline-flex; }
   .chat__main { gap: 0.75rem; }
   .msg { padding: 0.65rem 0.8rem; }
   .msg--user { max-width: 92%; }

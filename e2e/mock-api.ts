@@ -4,7 +4,7 @@ import type { Plan, User } from '../src/app/api';
 import * as data from './data';
 
 /** Same origin as the SPA (served by e2e/serve.mjs): no CORS to fake. */
-export const BASE_URL = 'http://127.0.0.1:4300';
+export const BASE_URL = `http://127.0.0.1:${process.env['E2E_PORT'] ?? 4300}`;
 
 type Json = unknown;
 type Reply = { status: number; body?: Json; text?: string; contentType?: string };
