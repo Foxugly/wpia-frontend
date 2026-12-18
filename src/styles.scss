@@ -47,6 +47,15 @@ body {
   color: var(--ink);
 }
 
+/* Phones (and any touch screen, e.g. a phone in "desktop site" mode): every
+   size is in rem, so a larger root font enlarges the text and the controls
+   together. 112.5 % = 18 px with the default browser setting. */
+@media (max-width: 640px), (pointer: coarse) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
 .fox-brand {
   color: var(--accent);
   font-weight: 700;
