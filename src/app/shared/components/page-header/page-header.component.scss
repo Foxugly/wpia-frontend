@@ -62,3 +62,47 @@
     justify-content: flex-end;
   }
 }
+
+// `class="actions-row"`: on a phone both slots share the top row (left one
+// on the left, right one on the right) and the title goes below them, instead
+// of three stacked rows.
+@media (max-width: 640px) {
+  :host(.actions-row) .page-header {
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      'left right'
+      'title title';
+    column-gap: 0.5rem;
+  }
+  :host(.actions-row) .page-header__slot--left {
+    grid-area: left;
+    justify-self: start;
+  }
+  :host(.actions-row) .page-header__slot--right {
+    grid-area: right;
+    justify-self: end;
+    flex-wrap: nowrap;
+  }
+  :host(.actions-row) .page-header__title-row {
+    grid-area: title;
+  }
+  // One line per button: a wrapped label doubles the row's height.
+  :host(.actions-row) ::ng-deep .p-button {
+    white-space: nowrap;
+  }
+}
+
+// Too narrow for two labels: the right-hand action keeps its icon only (its
+// aria-label still names it).
+@media (max-width: 420px) {
+  :host(.actions-row) .page-header__slot--right ::ng-deep .p-button-label {
+    display: none;
+  }
+  // …and as tall as its neighbour, which still has a label.
+  :host(.actions-row) .page-header__slot--right {
+    align-self: stretch;
+  }
+  :host(.actions-row) .page-header__slot--right ::ng-deep :is(p-button, .p-button) {
+    height: 100%;
+  }
+}
