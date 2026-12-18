@@ -1,8 +1,8 @@
-<app-page-header [title]="'chrome.nav.chat' | transloco" icon="pi-comments">
+<app-page-header class="actions-row" [title]="'chrome.nav.chat' | transloco" icon="pi-comments">
   @if (history().length) {
     <p-button slot="left" class="history-toggle" icon="pi pi-history" severity="secondary" [outlined]="true" [label]="'chat.history' | transloco" [badge]="'' + history().length" [attr.aria-expanded]="drawer()" (onClick)="drawer.set(!drawer())" />
   }
-  <p-button slot="right" icon="pi pi-plus" severity="secondary" [outlined]="true" [label]="'chat.new' | transloco" (onClick)="newQuestion()" />
+  <p-button slot="right" icon="pi pi-plus" severity="secondary" [outlined]="true" [label]="'chat.new' | transloco" [ariaLabel]="'chat.new' | transloco" (onClick)="newQuestion()" />
 </app-page-header>
 
 <div class="chat">

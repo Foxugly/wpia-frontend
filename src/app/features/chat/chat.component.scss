@@ -67,7 +67,6 @@
   }
   // 16 px: iOS does not zoom into the field.
   .ask textarea { font-size: 1rem; resize: none; max-height: 30dvh; }
-  .history-drawer .history__list li { min-height: 2.75rem; }
 }
 
 // The drawer is not inside .chat: its list is always shown roomy.

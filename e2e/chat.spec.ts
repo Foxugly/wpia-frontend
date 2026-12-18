@@ -74,6 +74,22 @@ test('reopen a past conversation from the history', async ({ page }) => {
   );
 });
 
+test('phone: history and new question share the top row, the drawer opens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/chat');
+  const history = page.locator('.history-toggle button');
+  const fresh = page.getByRole('button', { name: t('chat.new') });
+  const title = page.getByRole('heading', { level: 1 });
+  const [h, n, ti] = await Promise.all([history.boundingBox(), fresh.boundingBox(), title.boundingBox()]);
+  // Same row, history on the left, both above the title.
+  expect(Math.abs(h!.y - n!.y)).toBeLessThan(4);
+  expect(h!.x).toBeLessThan(n!.x);
+  expect(Math.abs(h!.height - n!.height)).toBeLessThan(1);
+  expect(h!.y + h!.height).toBeLessThanOrEqual(ti!.y);
+  await history.click();
+  await expect(page.locator('.p-drawer-left')).toContainText('Time-out in the last minute');
+});
+
 test('rules: chapters, an article, and the search', async ({ page }) => {
   await page.goto('/rules');
   await page.getByRole('button', { name: '20. Ordinary fouls' }).click();
