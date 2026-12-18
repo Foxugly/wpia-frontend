@@ -129,31 +129,31 @@ describe('ChatComponent', () => {
   };
   afterEach(() => localStorage.removeItem('chat.history'));
 
-  it('wide screen: the conversations are a panel on the left, hidden and shown from the top left', async () => {
+  it('wide screen: the conversations are a panel on the left, hidden until the top-left button shows it', async () => {
     screen(false);
     const { el, flush } = await setup();
     const host = el.querySelector<HTMLElement>('.page-header__slot--left .history-toggle')!;
-    // Open by default, before the conversation.
-    expect(el.querySelector('.chat')!.firstElementChild!.matches('nav.history')).toBe(true);
-    expect(host.getAttribute('aria-expanded')).toBe('true');
-    host.querySelector('button')!.click();
-    await flush();
+    // Hidden by default.
     expect(el.querySelector('.chat > nav.history')).toBeNull();
     expect(host.getAttribute('aria-expanded')).toBe('false');
-    expect(document.body.querySelector('.p-drawer')).toBeNull();
-    // The choice is kept for the next visit.
-    expect(localStorage.getItem('chat.history')).toBe('hidden');
     host.querySelector('button')!.click();
     await flush();
-    expect(el.querySelector('.chat > nav.history')).not.toBeNull();
+    // Shown before the conversation; the choice is kept for the next visit.
+    expect(el.querySelector('.chat')!.firstElementChild!.matches('nav.history')).toBe(true);
+    expect(host.getAttribute('aria-expanded')).toBe('true');
+    expect(document.body.querySelector('.p-drawer')).toBeNull();
     expect(localStorage.getItem('chat.history')).toBe('shown');
+    host.querySelector('button')!.click();
+    await flush();
+    expect(el.querySelector('.chat > nav.history')).toBeNull();
+    expect(localStorage.getItem('chat.history')).toBe('hidden');
   });
 
-  it('wide screen: a panel hidden last time stays hidden', async () => {
+  it('wide screen: a panel shown last time is shown again', async () => {
     screen(false);
-    localStorage.setItem('chat.history', 'hidden');
+    localStorage.setItem('chat.history', 'shown');
     const { el } = await setup();
-    expect(el.querySelector('.chat > nav.history')).toBeNull();
+    expect(el.querySelector('.chat > nav.history')).not.toBeNull();
   });
 
   it('names the button for what it does: a new conversation', async () => {

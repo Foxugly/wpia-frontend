@@ -26,9 +26,9 @@ const PANEL_KEY = 'chat.history';
 const isNarrow = (): boolean => window.matchMedia?.('(max-width: 900px)').matches ?? false;
 function readPanel(): boolean {
   try {
-    return localStorage.getItem(PANEL_KEY) !== 'hidden';
+    return localStorage.getItem(PANEL_KEY) === 'shown';
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -81,7 +81,7 @@ export class ChatComponent {
   protected readonly keyboard = signal(0);
   /** Small screens: the conversations are in a drawer. */
   protected readonly drawer = signal(false);
-  /** Wide screens: the conversations are a panel on the left, kept as the reader left it. */
+  /** Wide screens: the conversations are a panel on the left, hidden until shown, kept as the reader left it. */
   protected readonly panel = signal(readPanel());
   protected readonly narrow = signal(isNarrow());
   /** What the top-left button shows or hides is open. */

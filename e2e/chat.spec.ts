@@ -32,6 +32,7 @@ test('ask a question: streamed answer with bold and citations, then the cited ar
 
   // The answer was counted; the conversation joins the history.
   await expect(page.getByText(t('chat.quota_left', { n: 2, limit: 5 }))).toBeVisible();
+  await page.getByRole('button', { name: t('chat.history') }).click();
   await expect(page.getByRole('navigation', { name: t('chat.history') })).toContainText(QUESTION);
 
   // Open citation 1: its quote, then the article it comes from.
@@ -67,6 +68,8 @@ test('no question left today: the counter says so and the API refusal is explain
 
 test('reopen a past conversation from the history', async ({ page }) => {
   await page.goto('/chat');
+  // Hidden by default: the top-left button shows it.
+  await page.getByRole('button', { name: t('chat.history') }).click();
   await page.getByRole('link', { name: 'Time-out in the last minute' }).click();
   await expect(page).toHaveURL(/\/chat\?c=41$/);
   await expect(page.locator('article.msg--assistant strong').first()).toHaveText(
