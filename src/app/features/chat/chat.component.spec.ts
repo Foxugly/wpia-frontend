@@ -126,12 +126,16 @@ describe('ChatComponent', () => {
 
   it('puts the conversations in a drawer on small screens', async () => {
     const { el, flush } = await setup();
-    const toggle = el.querySelector<HTMLButtonElement>('.history-toggle button')!;
+    // Top left of the page header, and the drawer slides in from that side.
+    const host = el.querySelector<HTMLElement>('.page-header__slot--left .history-toggle')!;
+    const toggle = host.querySelector<HTMLButtonElement>('button')!;
     expect(toggle).not.toBeNull();
+    expect(host.getAttribute('aria-expanded')).toBe('false');
     toggle.click();
     await flush();
     await flush();
-    expect(document.body.querySelector('.p-drawer a[href="/chat?c=4"]')).not.toBeNull();
+    expect(document.body.querySelector('.p-drawer-left a[href="/chat?c=4"]')).not.toBeNull();
+    expect(host.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('shows the questions left today, and when they come back', async () => {
