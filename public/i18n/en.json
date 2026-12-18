@@ -169,7 +169,7 @@
   "chat": {
     "empty_title": "Ask your question about the rules",
     "empty_subtitle": "The answer quotes the articles it relies on.",
-    "new": "New question",
+    "new": "New conversation",
     "placeholder": "Your question",
     "send": "Send",
     "thinking": "Searching the rules…",

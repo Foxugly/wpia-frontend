@@ -124,7 +124,45 @@ describe('ChatComponent', () => {
     expect(el.querySelector('.jump')).toBeNull();
   });
 
+  const screen = (narrow: boolean) => {
+    window.matchMedia = ((query: string) => ({ matches: narrow, media: query, addEventListener: () => undefined, removeEventListener: () => undefined })) as unknown as typeof window.matchMedia;
+  };
+  afterEach(() => localStorage.removeItem('chat.history'));
+
+  it('wide screen: the conversations are a panel on the left, hidden and shown from the top left', async () => {
+    screen(false);
+    const { el, flush } = await setup();
+    const host = el.querySelector<HTMLElement>('.page-header__slot--left .history-toggle')!;
+    // Open by default, before the conversation.
+    expect(el.querySelector('.chat')!.firstElementChild!.matches('nav.history')).toBe(true);
+    expect(host.getAttribute('aria-expanded')).toBe('true');
+    host.querySelector('button')!.click();
+    await flush();
+    expect(el.querySelector('.chat > nav.history')).toBeNull();
+    expect(host.getAttribute('aria-expanded')).toBe('false');
+    expect(document.body.querySelector('.p-drawer')).toBeNull();
+    // The choice is kept for the next visit.
+    expect(localStorage.getItem('chat.history')).toBe('hidden');
+    host.querySelector('button')!.click();
+    await flush();
+    expect(el.querySelector('.chat > nav.history')).not.toBeNull();
+    expect(localStorage.getItem('chat.history')).toBe('shown');
+  });
+
+  it('wide screen: a panel hidden last time stays hidden', async () => {
+    screen(false);
+    localStorage.setItem('chat.history', 'hidden');
+    const { el } = await setup();
+    expect(el.querySelector('.chat > nav.history')).toBeNull();
+  });
+
+  it('names the button for what it does: a new conversation', async () => {
+    const { el } = await setup();
+    expect(el.querySelector('.page-header__slot--right')!.textContent).toContain('Nouvelle conversation');
+  });
+
   it('puts the conversations in a drawer on small screens', async () => {
+    screen(true);
     const { el, flush } = await setup();
     // Top left of the page header, and the drawer slides in from that side.
     const host = el.querySelector<HTMLElement>('.page-header__slot--left .history-toggle')!;

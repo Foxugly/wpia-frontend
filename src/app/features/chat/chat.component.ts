@@ -21,6 +21,17 @@ import { AskStream } from './ask-stream';
 import { atBottom, keyboardInset } from './follow';
 import { segments } from './segments';
 
+const PANEL_KEY = 'chat.history';
+/** Below this width the side panel leaves no room: the drawer replaces it (see the SCSS). */
+const isNarrow = (): boolean => window.matchMedia?.('(max-width: 900px)').matches ?? false;
+function readPanel(): boolean {
+  try {
+    return localStorage.getItem(PANEL_KEY) !== 'hidden';
+  } catch {
+    return true;
+  }
+}
+
 type Shown = Pick<Message, 'role' | 'text' | 'covered' | 'citations' | 'reported'> & { id: number | null };
 
 /** `/chat?c=<conversation>`: ask, read the sources, find old questions again. */
@@ -70,6 +81,11 @@ export class ChatComponent {
   protected readonly keyboard = signal(0);
   /** Small screens: the conversations are in a drawer. */
   protected readonly drawer = signal(false);
+  /** Wide screens: the conversations are a panel on the left, kept as the reader left it. */
+  protected readonly panel = signal(readPanel());
+  protected readonly narrow = signal(isNarrow());
+  /** What the top-left button shows or hides is open. */
+  protected readonly expanded = computed(() => (this.narrow() ? this.drawer() : this.panel()));
 
   /** The answer being read, or the conversation being loaded. */
   private running?: Subscription;
@@ -140,6 +156,21 @@ export class ChatComponent {
     if (key.shiftKey || key.isComposing) return;
     event.preventDefault();
     this.send();
+  }
+
+  protected toggleHistory(): void {
+    this.narrow.set(isNarrow());
+    if (this.narrow()) {
+      this.drawer.update((open) => !open);
+      return;
+    }
+    const shown = !this.panel();
+    this.panel.set(shown);
+    try {
+      localStorage.setItem(PANEL_KEY, shown ? 'shown' : 'hidden');
+    } catch {
+      // localStorage unavailable (private mode): the choice lasts this visit.
+    }
   }
 
   protected newQuestion(): void {
@@ -310,6 +341,7 @@ export class ChatComponent {
   /** Where the reader is, and what the keyboard hides. */
   private measure(): void {
     this.keyboard.set(keyboardInset(window));
+    this.narrow.set(isNarrow());
     const end = this.bottom()?.nativeElement;
     if (end) this.following.set(atBottom(end.getBoundingClientRect().bottom, window));
   }

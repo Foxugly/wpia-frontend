@@ -94,7 +94,7 @@
 
 // Too narrow for two labels: the right-hand action keeps its icon only (its
 // aria-label still names it).
-@media (max-width: 420px) {
+@media (max-width: 460px) {
   :host(.actions-row) .page-header__slot--right ::ng-deep .p-button-label {
     display: none;
   }

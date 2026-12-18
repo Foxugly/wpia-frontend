@@ -169,7 +169,7 @@
   "chat": {
     "empty_title": "Posez votre question sur le règlement",
     "empty_subtitle": "La réponse cite les articles sur lesquels elle s'appuie.",
-    "new": "Nouvelle question",
+    "new": "Nouvelle conversation",
     "placeholder": "Votre question",
     "send": "Envoyer",
     "thinking": "Recherche dans le règlement…",

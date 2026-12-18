@@ -30,13 +30,11 @@
 .history__list li { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; }
 .history__list li a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); }
 .history__list li.active a { color: var(--accent-strong); font-weight: 600; }
-.history-toggle { display: none; }
 
 @media (max-width: 900px) {
   // No room for the side panel: the conversations go into the drawer, opened
   // from the top-left of the header.
   .chat > .history { display: none; }
-  .history-toggle { display: inline-flex; }
 }
 
 /* A phone: the popover is a sheet above the question box, never off-screen. */
