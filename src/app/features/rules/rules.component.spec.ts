@@ -53,10 +53,36 @@ describe('rules', () => {
     expect(el.textContent).not.toContain('Text 2');
   });
 
+  it('comes back to the article read, its chapter open', async () => {
+    const { el, http, flush } = await setup('/rules');
+    const list = () => http.expectOne((r) => r.url.endsWith('/rules/')).flush([V]);
+    const read = () => http.expectOne((r) => r.url.endsWith('/rules/1/')).flush({ ...V, articles: [article(1, 'A', '1'), article(2, 'B', '2'), article(3, 'C', '3')] });
+    list();
+    await flush();
+    read();
+    await flush();
+    el.querySelector<HTMLButtonElement>('.section__head')!.click();
+    await flush();
+    el.querySelector<HTMLAnchorElement>('#rule-1 a')!.click();
+    await flush();
+    // Paged to the next rule, in another chapter.
+    await TestBed.inject(Router).navigateByUrl('/rules/article/2');
+    await flush();
+    await TestBed.inject(Router).navigateByUrl('/rules?v=1');
+    await flush();
+    list();
+    await flush();
+    read();
+    await flush();
+    expect([...el.querySelectorAll('.section__head')].map((b) => b.getAttribute('aria-expanded'))).toEqual(['true', 'true', 'false']);
+    expect(el.querySelector('#rule-2')).not.toBeNull();
+  });
+
   it('searches from the address', async () => {
     const { el, http, flush } = await setup('/rules?q=splash');
     const req = http.expectOne((r) => r.url.endsWith('/rules/search/'));
     expect(req.request.params.get('q')).toBe('splash');
+    expect(el.querySelector('.waiting')).not.toBeNull();
     req.flush([{ version: V, article: 5, number: '2.1', title: '', text: 'Hit text' }]);
     await flush();
     expect(el.querySelector('.hit a')!.getAttribute('href')).toBe('/rules/article/5');

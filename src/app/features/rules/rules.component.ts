@@ -1,16 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
+import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { Subscription } from 'rxjs';
 
 import { Article, Hit, RuleVersion, RulesService } from '../../api';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/errors/api-errors';
+import { Piece, highlight } from './highlight';
+import { ReadingPlace } from './reading-place';
 
 export interface Section {
   title: string;
@@ -34,7 +38,7 @@ export function bySection(articles: readonly Article[]): Section[] {
 @Component({
   selector: 'app-rules',
   standalone: true,
-  imports: [FormsModule, RouterLink, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, EmptyStateComponent, PageHeaderComponent],
+  imports: [FormsModule, NgTemplateOutlet, RouterLink, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, SkeletonModule, EmptyStateComponent, PageHeaderComponent],
   template: `
     <app-page-header [title]="'chrome.nav.rules' | transloco" icon="pi-book" />
     <form class="rules-search" role="search" (ngSubmit)="search()">
@@ -48,12 +52,14 @@ export function bySection(articles: readonly Article[]): Section[] {
       @if (hits(); as list) {
         @for (h of list; track $index) {
           <article class="hit">
-            <a [routerLink]="['/rules/article', h.article]">{{ h.version.source }} {{ h.version.edition }} · {{ h.number }} {{ h.title }}</a>
-            <p>{{ h.text }}</p>
+            <a [routerLink]="['/rules/article', h.article]">{{ h.version.source }} {{ h.version.edition }} · {{ h.number }} <ng-container *ngTemplateOutlet="marked; context: { $implicit: h.title }" /></a>
+            <p><ng-container *ngTemplateOutlet="marked; context: { $implicit: h.text }" /></p>
           </article>
         } @empty {
           <app-empty-state icon="pi-search" tone="gray" [title]="'rules.no_hit' | transloco" />
         }
+      } @else if (!errorKey()) {
+        <ng-container *ngTemplateOutlet="waiting" />
       }
     } @else {
       <nav class="versions" [attr.aria-label]="'rules.versions' | transloco">
@@ -64,6 +70,7 @@ export function bySection(articles: readonly Article[]): Section[] {
       @if (loaded() && !versions().length) {
         <app-empty-state icon="pi-book" tone="gray" [title]="'rules.none' | transloco" />
       }
+      @if (!sections().length && !errorKey() && (!loaded() || versions().length)) { <ng-container *ngTemplateOutlet="waiting" /> }
       @for (s of sections(); track $index; let i = $index) {
         <section class="section">
           <h2>
@@ -74,8 +81,8 @@ export function bySection(articles: readonly Article[]): Section[] {
           </h2>
           @if (open().has(i)) {
             @for (a of s.articles; track a.id) {
-              <div class="rule">
-                <a [routerLink]="['/rules/article', a.id]">{{ a.number }}</a>
+              <div class="rule" [id]="'rule-' + a.id">
+                <a [routerLink]="['/rules/article', a.id]" (click)="place.leaveFor(a.id)">{{ a.number }}</a>
                 <div>
                   @if (a.title) { <strong>{{ a.title }}</strong> }
                   <p>{{ a.text }}</p>
@@ -86,6 +93,13 @@ export function bySection(articles: readonly Article[]): Section[] {
         </section>
       }
     }
+
+    <ng-template #marked let-text>@for (p of pieces(text); track $index) {@if (p.hit) {<mark>{{ p.text }}</mark>} @else {{{ p.text }}}}</ng-template>
+    <ng-template #waiting>
+      <div class="waiting" role="status" [attr.aria-label]="'common.loading' | transloco">
+        @for (i of [1, 2, 3, 4]; track i) { <p-skeleton height="3rem" /> }
+      </div>
+    </ng-template>
   `,
   styles: `
     .rules-search { display: flex; gap: .5rem; margin-bottom: 1rem; }
@@ -98,6 +112,9 @@ export function bySection(articles: readonly Article[]): Section[] {
     .section__head { width: 100%; padding: .75rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
     .rule { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--border); }
     .rule p, .hit p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .rule { scroll-margin-top: 6rem; }
+    .waiting { display: grid; gap: .5rem; }
+    mark { padding: 0 .1em; border-radius: 3px; background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
     .hit { margin-bottom: .5rem; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
     /* A phone: the number goes above its text, which keeps the whole width. */
     @media (max-width: 640px) {
@@ -111,6 +128,7 @@ export function bySection(articles: readonly Article[]): Section[] {
 export class RulesComponent {
   private readonly api = inject(RulesService);
   private readonly router = inject(Router);
+  protected readonly place = inject(ReadingPlace);
   private readonly lang: string = inject(TranslocoService).getActiveLang();
 
   readonly v = input<string>();
@@ -145,9 +163,12 @@ export class RulesComponent {
       untracked(() => {
         this.articles?.unsubscribe();
         this.sections.set([]);
-        this.open.set(new Set());
+        this.open.set(this.place.open(id));
         this.articles = this.api.rulesRetrieve({ id }).subscribe({
-          next: (version) => this.sections.set(bySection(version.articles)),
+          next: (version) => {
+            this.sections.set(bySection(version.articles));
+            this.comeBack();
+          },
           error: fail,
         });
       });
@@ -169,11 +190,27 @@ export class RulesComponent {
     void this.router.navigate(['/rules'], { queryParams: q ? { q } : {} });
   }
 
+  protected pieces(text: string): Piece[] {
+    return highlight(text, this.q() ?? '');
+  }
+
+  /** Back from an article: its chapter is open, and it is on the screen. */
+  private comeBack(): void {
+    const article = this.place.back();
+    if (article === null) return;
+    const chapter = this.sections().findIndex((s) => s.articles.some((a) => a.id === article));
+    if (chapter < 0) return;
+    if (!this.open().has(chapter)) this.toggle(chapter);
+    setTimeout(() => document.getElementById(`rule-${article}`)?.scrollIntoView?.({ block: 'start' }));
+  }
+
   protected toggle(index: number): void {
     this.open.update((set) => {
       const next = new Set(set);
       if (!next.delete(index)) next.add(index);
       return next;
     });
+    const version = this.shown();
+    if (version !== null) this.place.remember(version, this.open());
   }
 }

@@ -184,7 +184,18 @@
     "disclaimer": "The assistant can be wrong: only the rules are authoritative.",
     "quota_left": "{{n}} of {{limit}} question(s) left today.",
     "quota_none": "You have used all your questions for today. New questions at {{time}}.",
-    "to_end": "Go to the end of the answer"
+    "to_end": "Go to the end of the answer",
+    "example_1": "How long does an exclusion last?",
+    "example_2": "When does the referee award a penalty?",
+    "example_3": "May the goalkeeper go past the half-way line?",
+    "example_4": "How many time-outs does each team have?",
+    "examples": "For example:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copy_failed": "Copying failed.",
+    "sources": "Articles cited:",
+    "stop": "Stop",
+    "stopped": "Answer stopped: it is not kept, but the question counts for today."
   },
   "rules": {
     "search": "Search the rules",

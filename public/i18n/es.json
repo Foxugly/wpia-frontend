@@ -184,7 +184,18 @@
     "disclaimer": "El asistente puede equivocarse: solo el reglamento es válido.",
     "quota_left": "Te quedan {{n}} de {{limit}} preguntas hoy.",
     "quota_none": "Has usado todas tus preguntas de hoy. Nuevas preguntas a las {{time}}.",
-    "to_end": "Ir al final de la respuesta"
+    "to_end": "Ir al final de la respuesta",
+    "example_1": "¿Cuánto dura una expulsión?",
+    "example_2": "¿Cuándo concede el árbitro un penalti?",
+    "example_3": "¿Puede el portero pasar del medio campo?",
+    "example_4": "¿Cuántos tiempos muertos tiene cada equipo?",
+    "examples": "Por ejemplo:",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copy_failed": "No se ha podido copiar.",
+    "sources": "Artículos citados:",
+    "stop": "Detener",
+    "stopped": "Respuesta detenida: no se guarda, pero la pregunta cuenta para hoy."
   },
   "rules": {
     "search": "Buscar en el reglamento",

@@ -184,7 +184,18 @@
     "disclaimer": "De assistent kan zich vergissen: alleen het reglement is bindend.",
     "quota_left": "U hebt vandaag nog {{n}} van {{limit}} vraag/vragen.",
     "quota_none": "U hebt al uw vragen van vandaag gebruikt. Nieuwe vragen om {{time}}.",
-    "to_end": "Naar het einde van het antwoord"
+    "to_end": "Naar het einde van het antwoord",
+    "example_1": "Hoe lang duurt een uitsluiting?",
+    "example_2": "Wanneer geeft de scheidsrechter een strafworp?",
+    "example_3": "Mag de doelman voorbij het midden van het speelveld?",
+    "example_4": "Hoeveel time-outs heeft elke ploeg?",
+    "examples": "Bijvoorbeeld:",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "copy_failed": "Kopiëren is mislukt.",
+    "sources": "Geciteerde artikels:",
+    "stop": "Stoppen",
+    "stopped": "Antwoord gestopt: het wordt niet bewaard, maar de vraag telt mee voor vandaag."
   },
   "rules": {
     "search": "Zoeken in het reglement",

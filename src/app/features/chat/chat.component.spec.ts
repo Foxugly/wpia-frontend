@@ -325,6 +325,55 @@ describe('ChatComponent', () => {
     expect(asked).toEqual([['splashes', 4]]);
   });
 
+  it('asks an example of the empty page', async () => {
+    const { el, flush } = await setup();
+    const example = el.querySelector<HTMLButtonElement>('.example')!;
+    const text = example.textContent!.trim();
+    expect(text).toMatch(/ \?$/);
+    example.click();
+    await flush();
+    expect(asked).toEqual([[text, null]]);
+    expect(el.querySelector('.example')).toBeNull();
+  });
+
+  it('offers no example without a question left', async () => {
+    const { el, http, flush } = await setup();
+    http.expectOne((r) => r.url.endsWith('/usage/')).flush({ plan: 'Gratuit', limit: 5, used: 5, remaining: 0, resets_at: '2030-01-02T00:00:00Z' });
+    await flush();
+    expect(el.querySelector('.example')).toBeNull();
+  });
+
+  it('stops an answer and gives the question back', async () => {
+    const { el, flush, send } = await setup();
+    await send('splashes');
+    streams[0].next({ kind: 'start', conversation: 7 });
+    streams[0].next({ kind: 'delta', text: 'Ou' });
+    await flush();
+    el.querySelector<HTMLButtonElement>('.stop button')!.click();
+    await flush();
+    await flush();
+    expect(streams[0].observed).toBe(false);
+    expect(el.querySelector('.msg')).toBeNull();
+    expect(el.querySelector('.stopped')).not.toBeNull();
+    expect(el.querySelector<HTMLTextAreaElement>('.ask textarea')!.value).toBe('splashes');
+    await send('kicks');
+    expect(asked[1]).toEqual(['kicks', null]);
+    expect(el.querySelector('.stopped')).toBeNull();
+  });
+
+  it('copies an answer with the articles it cites', async () => {
+    const { el, http, flush } = await setup('/chat?c=4');
+    http.expectOne((r) => r.url.endsWith('/conversations/4/')).flush({ id: 4, title: 'x', messages: [{ ...ANSWER, text: '**Oui**. [1]', citations: [CITATION, NOTE] }] });
+    await flush();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    el.querySelector<HTMLButtonElement>('.copy button')!.click();
+    vi.unstubAllGlobals();
+    expect(writeText).toHaveBeenCalledWith('Oui. [1]\n\nArticles cités :\n[1] WA 2030, 2.1');
+    await flush();
+    expect(el.querySelector('.copy')!.textContent).toContain('Copié');
+  });
+
   it('reports a wrong answer', async () => {
     const { el, http, flush } = await setup('/chat?c=4');
     http.expectOne((r) => r.url.endsWith('/conversations/4/')).flush({ id: 4, title: 'x', messages: [ANSWER] });

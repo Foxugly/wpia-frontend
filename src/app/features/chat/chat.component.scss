@@ -5,7 +5,8 @@
 .msg--user { justify-self: end; max-width: 85%; border-color: var(--accent); }
 .msg__text { line-height: 1.6; overflow-wrap: anywhere; }
 .msg__text span, .msg__text strong { white-space: pre-wrap; }
-.msg__foot { margin-top: 0.5rem; }
+.msg__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin-top: 0.5rem; }
+.report-form { flex: 1 1 100%; }
 .thinking, .reported, .disclaimer { color: var(--muted); font-size: 0.85rem; }
 .disclaimer { margin: 0; text-align: center; }
 .not-covered { margin: 0 0 0.5rem; font-weight: 600; color: var(--muted); }
@@ -48,6 +49,8 @@
 
 @media (max-width: 640px) {
   .chat__main { gap: 0.75rem; }
+  // The examples stay above the question box.
+  app-empty-state ::ng-deep .empty-state { padding-block: 0.5rem 1rem; }
   .msg { padding: 0.65rem 0.8rem; }
   .msg--user { max-width: 92%; }
   // Thumb-sized citation markers (≥ 32 px).
