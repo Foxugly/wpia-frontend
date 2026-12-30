@@ -9,6 +9,7 @@ import { AdminService, ArticleDetail, ArticleLink, ArticlesService, SubArticle }
 import { AuthService } from '../../core/auth/auth.service';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/errors/api-errors';
+import { ReadingPlace } from './reading-place';
 
 /** `/rules/article/:id`: one article, what a citation links to. */
 @Component({
@@ -137,6 +138,7 @@ export class ArticleComponent {
   private readonly adminApi = inject(AdminService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly place = inject(ReadingPlace);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly id = input.required<string>();
@@ -163,6 +165,7 @@ export class ArticleComponent {
         // From the previous / next link at the bottom: start at the top.
         if (this.article()) this.host.nativeElement.scrollIntoView?.({ block: 'start' });
         this.article.set(null);
+        this.place.turnedTo(id);
         this.fetch(id);
       });
     });

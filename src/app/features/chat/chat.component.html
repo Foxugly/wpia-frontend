@@ -14,7 +14,11 @@
   }
   <section class="chat__main">
     @if (!messages().length && !current()) {
-      <app-empty-state icon="pi-comments" [title]="'chat.empty_title' | transloco" [subtitle]="'chat.empty_subtitle' | transloco" />
+      <app-empty-state icon="pi-comments" [title]="'chat.empty_title' | transloco" [subtitle]="'chat.empty_subtitle' | transloco">
+        @if (usage()?.remaining !== 0) {
+          <app-chat-examples (picked)="ask($event)" />
+        }
+      </app-empty-state>
     }
     @for (m of messages(); track $index; let last = $last; let mi = $index) {
       <article class="msg" [class]="'msg--' + m.role">
@@ -54,6 +58,7 @@
         </div>
         @if (m.role === assistant && m.id !== null) {
           <footer class="msg__foot">
+            <p-button class="copy" size="small" severity="secondary" [text]="true" [icon]="copied() === m.id ? 'pi pi-check' : 'pi pi-copy'" [label]="(copied() === m.id ? 'chat.copied' : 'chat.copy') | transloco" (onClick)="copy(m)" />
             @if (m.reported) {
               <span class="reported"><i class="pi pi-flag" aria-hidden="true"></i> {{ 'chat.reported' | transloco }}</span>
             } @else if (reporting() === m.id) {
@@ -75,12 +80,19 @@
     @if (errorKey(); as key) {
       <p-message severity="error" [text]="key | transloco" role="alert" />
     }
+    @if (stopped()) {
+      <p-message class="stopped" severity="info" [text]="'chat.stopped' | transloco" role="status" />
+    }
     <form class="ask" (ngSubmit)="send()">
       @if (jump()) {
         <p-button class="jump" icon="pi pi-arrow-down" [rounded]="true" severity="secondary" [ariaLabel]="'chat.to_end' | transloco" (onClick)="toEnd()" />
       }
       <textarea pTextarea name="question" rows="2" [attr.maxlength]="maxQuestion" [(ngModel)]="question" [placeholder]="'chat.placeholder' | transloco" [attr.aria-label]="'chat.placeholder' | transloco" (keydown.enter)="onEnter($event)"></textarea>
-      <p-button type="submit" icon="pi pi-send" [ariaLabel]="'chat.send' | transloco" [loading]="busy() || loading()" />
+      @if (busy()) {
+        <p-button class="stop" type="button" severity="secondary" icon="pi pi-stop" [ariaLabel]="'chat.stop' | transloco" [pTooltip]="'chat.stop' | transloco" tooltipPosition="top" (onClick)="stop()" />
+      } @else {
+        <p-button type="submit" icon="pi pi-send" [ariaLabel]="'chat.send' | transloco" [loading]="loading()" />
+      }
     </form>
     @if (usage(); as u) {
       @if (u.remaining !== null) {

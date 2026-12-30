@@ -184,7 +184,18 @@
     "disclaimer": "L'assistente può sbagliare: fa fede solo il regolamento.",
     "quota_left": "Ti restano {{n}} domande su {{limit}} oggi.",
     "quota_none": "Hai usato tutte le domande di oggi. Nuove domande alle {{time}}.",
-    "to_end": "Vai alla fine della risposta"
+    "to_end": "Vai alla fine della risposta",
+    "example_1": "Quanto dura un'espulsione?",
+    "example_2": "Quando l'arbitro concede un rigore?",
+    "example_3": "Il portiere può superare la metà campo?",
+    "example_4": "Quanti time-out ha ogni squadra?",
+    "examples": "Per esempio:",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "copy_failed": "Copia non riuscita.",
+    "sources": "Articoli citati:",
+    "stop": "Interrompi",
+    "stopped": "Risposta interrotta: non viene conservata, ma la domanda conta per oggi."
   },
   "rules": {
     "search": "Cerca nel regolamento",

@@ -9,6 +9,7 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
+import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { Subscription } from 'rxjs';
 
 import { Citation, Conversation, ConversationsService, FeedbackService, Message, RoleEnum, Usage, UsageService } from '../../api';
@@ -19,6 +20,8 @@ import { LocalDatePipe } from '../../core/i18n/local-date';
 import { apiErrorKey } from '../../shared/errors/api-errors';
 import { AskStream } from './ask-stream';
 import { atBottom, keyboardInset } from './follow';
+import { ChatExamplesComponent } from './chat-examples.component';
+import { copyText } from './copy-text';
 import { segments } from './segments';
 
 const PANEL_KEY = 'chat.history';
@@ -38,7 +41,7 @@ type Shown = Pick<Message, 'role' | 'text' | 'covered' | 'citations' | 'reported
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [LocalDatePipe, NgTemplateOutlet, FormsModule, RouterLink, TranslocoPipe, ButtonModule, DrawerModule, MessageModule, TextareaModule, EmptyStateComponent, PageHeaderComponent, CitationLabelPipe],
+  imports: [LocalDatePipe, NgTemplateOutlet, FormsModule, RouterLink, TranslocoPipe, ButtonModule, DrawerModule, MessageModule, TextareaModule, TooltipModule, EmptyStateComponent, PageHeaderComponent, CitationLabelPipe, ChatExamplesComponent],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,6 +71,10 @@ export class ChatComponent {
   protected readonly errorKey = signal<string | null>(null);
   /** The opened mark (its place in the text), with the message it belongs to. */
   protected readonly opened = signal<{ message: Shown; mark: number; pinned: boolean } | null>(null);
+  /** The answer just copied, for its « Copied » label. */
+  protected readonly copied = signal<number | null>(null);
+  /** The reader stopped the answer: nothing of it is kept. */
+  protected readonly stopped = signal(false);
   protected readonly reporting = signal<number | null>(null);
   protected readonly current = signal<number | null>(null);
   protected readonly question = signal('');
@@ -125,6 +132,7 @@ export class ChatComponent {
     this.running?.unsubscribe();
     this.question.set('');
     this.errorKey.set(null);
+    this.stopped.set(false);
     this.busy.set(true);
     const common = { id: null, covered: null, citations: [], reported: false };
     this.messages.update((list) => [
@@ -149,6 +157,32 @@ export class ChatComponent {
       },
       error: (err: unknown) => this.failed(question, err),
     });
+  }
+
+  /** An example of the empty page. */
+  protected ask(question: string): void {
+    this.question.set(question);
+    this.send();
+  }
+
+  /** The API forgets a question whose reader left: it goes back to the box, as after a failure. */
+  protected stop(): void {
+    const question = this.messages().at(-2)?.text;
+    if (!this.busy() || question === undefined) return;
+    this.running?.unsubscribe();
+    this.takeBack(question);
+    this.stopped.set(true);
+  }
+
+  protected copy(message: Shown): void {
+    const text = copyText(message.text, message.citations, this.i18n.translate('chat.sources'));
+    navigator.clipboard.writeText(text).then(
+      () => {
+        this.copied.set(message.id);
+        setTimeout(() => this.copied.update((id) => (id === message.id ? null : id)), 2000);
+      },
+      () => this.errorKey.set('chat.copy_failed'),
+    );
   }
 
   protected onEnter(event: Event): void {
@@ -271,6 +305,7 @@ export class ChatComponent {
     this.running?.unsubscribe();
     this.busy.set(false);
     this.errorKey.set(null);
+    this.stopped.set(false);
     this.opened.set(null);
     this.reporting.set(null);
     this.messages.set([]);
@@ -301,10 +336,14 @@ export class ChatComponent {
 
   /** The question goes back to the box. */
   private failed(question: string, err: unknown): void {
+    this.errorKey.set(apiErrorKey(err));
+    this.takeBack(question);
+  }
+
+  private takeBack(question: string): void {
     this.busy.set(false);
     this.messages.update((list) => list.slice(0, -2));
     this.question.update((typed) => typed || question);
-    this.errorKey.set(apiErrorKey(err));
     this.loadUsage();
     if (this.messages().length) return;
     // The API deletes a conversation left without an answer: start a new one.

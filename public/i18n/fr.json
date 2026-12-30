@@ -184,7 +184,18 @@
     "disclaimer": "L'assistant peut se tromper : seul le règlement fait foi.",
     "quota_left": "Il vous reste {{n}} question(s) sur {{limit}} aujourd'hui.",
     "quota_none": "Vous avez utilisé toutes vos questions du jour. Nouvelles questions à {{time}}.",
-    "to_end": "Aller à la fin de la réponse"
+    "to_end": "Aller à la fin de la réponse",
+    "example_1": "Combien de temps dure une exclusion ?",
+    "example_2": "Quand l'arbitre accorde-t-il un penalty ?",
+    "example_3": "Le gardien peut-il dépasser le milieu du terrain ?",
+    "example_4": "Combien de temps morts a chaque équipe ?",
+    "examples": "Par exemple :",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copy_failed": "La copie a échoué.",
+    "sources": "Articles cités :",
+    "stop": "Arrêter",
+    "stopped": "Réponse arrêtée : elle n'est pas gardée, mais la question compte pour aujourd'hui."
   },
   "rules": {
     "search": "Chercher dans le règlement",
